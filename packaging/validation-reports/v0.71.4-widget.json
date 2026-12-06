@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "validated_at": "2026-12-06",
+  "version": "0.71.4",
+  "widget_id": "a-weather-app.weather",
+  "installation": "Official clean plugin checkout and managed published v0.71.4 runtime",
+  "source_widget_sha256": "535751865ea85f877b72f42bf52b71f2469dcc0467123d21d8625052c4a489e6",
+  "installed_widget_matches_source": true,
+  "packaged_widget_matches_verified_runtime": true,
+  "isolated_interaction_tests": {
+    "test": "TestQuickshellWidgetUpdateActions",
+    "source_widget": "passed",
+    "packaged_widget": "passed",
+    "update_actions": "passed",
+    "live_language_switching": "passed"
+  },
+  "live_checks": {
+    "weather_and_alert_count_displayed": true,
+    "right_click_panel_shows_installed_0_71_4": true,
+    "manual_update_check_completed_current": true,
+    "left_click_hides_and_restores_forecast": true,
+    "panel_open_forecast_restores_hidden_window": true,
+    "unit_change_updates_within_one_second": true,
+    "original_control_preferences_restored": true,
+    "runtime_qml_errors": 0,
+    "temporary_input_device_disconnected": true
+  },
+  "bar_configuration": {
+    "replaced": "omarchy.weather",
+    "enabled": "a-weather-app.weather",
+    "section": "centerEnd",
+    "same_position": true,
+    "all_other_configuration_unchanged": true
+  }
+}
