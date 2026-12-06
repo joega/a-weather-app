@@ -1160,6 +1160,11 @@ Astronomiczny (−18°): %3</translation>
       <translation>Zwarty</translation>
     </message>
     <message>
+      <location filename="../quickshell/a-weather-app.weather/WeatherWidget.qml" />
+      <source>Compact bar display</source>
+      <translation>Kompaktowy widok na pasku</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/EffectsDrawer.qml" />
       <source>Compare outdoor windows using your temperature, rain and wind preferences.</source>
       <translation>Porównaj przedziały aktywności według preferencji temperatury, deszczu i wiatru.</translation>
@@ -1813,6 +1818,11 @@ Astronomiczny (−18°): %3</translation>
         <numerusform>Cała doba · %1 z %n godzin</numerusform>
         <numerusform>Cała doba · %1 z %n godzin</numerusform>
       </translation>
+    </message>
+    <message>
+      <location filename="../quickshell/a-weather-app.weather/WeatherWidget.qml" />
+      <source>Full details in the tooltip</source>
+      <translation>Pełne szczegóły w podpowiedzi</translation>
     </message>
     <message>
       <location filename="../translations/extra-sources.json" />

@@ -1043,5 +1043,7 @@
   "weather service did not exit": "天気サービスが終了しませんでした",
   "wind": "風",
   "wrong runtime answered after restart": "再起動後に異なる実行環境が応答しました",
-  "© OpenStreetMap contributors (ODbL)": "© OpenStreetMap contributors (ODbL)"
+  "© OpenStreetMap contributors (ODbL)": "© OpenStreetMap contributors (ODbL)",
+  "Compact bar display": "バーのコンパクト表示",
+  "Full details in the tooltip": "詳細はツールチップに表示"
 }

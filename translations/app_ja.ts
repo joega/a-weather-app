@@ -1146,6 +1146,11 @@ Astronomical (−18°): %3</source>
       <translation>コンパクト</translation>
     </message>
     <message>
+      <location filename="../quickshell/a-weather-app.weather/WeatherWidget.qml" />
+      <source>Compact bar display</source>
+      <translation>バーのコンパクト表示</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/EffectsDrawer.qml" />
       <source>Compare outdoor windows using your temperature, rain and wind preferences.</source>
       <translation>気温、雨、風の条件で屋外活動の時間帯を比較します。</translation>
@@ -1797,6 +1802,11 @@ Astronomical (−18°): %3</source>
       <translation>
         <numerusform>1日全体 · %n時間中%1時間</numerusform>
       </translation>
+    </message>
+    <message>
+      <location filename="../quickshell/a-weather-app.weather/WeatherWidget.qml" />
+      <source>Full details in the tooltip</source>
+      <translation>詳細はツールチップに表示</translation>
     </message>
     <message>
       <location filename="../translations/extra-sources.json" />

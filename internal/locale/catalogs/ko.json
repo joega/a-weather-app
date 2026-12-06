@@ -225,6 +225,7 @@
   "Collapse": "접기",
   "Collapse radar map": "레이더 지도 접기",
   "Compact": "좁게",
+  "Compact bar display": "간결한 표시줄 표시",
   "Compare outdoor windows using your temperature, rain and wind preferences.": "기온, 비, 바람 조건에 맞춰 야외 활동 시간대를 비교하세요.",
   "Compare the latest forecast with the one you previously viewed.": "최신 예보를 이전에 본 예보와 비교하세요.",
   "Comparison unavailable for this forecast.": "이 예보는 비교할 수 없습니다.",
@@ -353,6 +354,7 @@
   "Full day · %1 of %n hours": [
     "하루 전체 · %n시간 중 %1시간"
   ],
+  "Full details in the tooltip": "도구 설명에 전체 정보 표시",
   "Future": "미래",
   "Gap": "간격",
   "Geographic background unavailable": "배경 지도를 사용할 수 없음",

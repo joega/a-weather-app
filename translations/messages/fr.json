@@ -1053,5 +1053,7 @@
   "launcher was edited during update": "le lanceur a été modifié pendant la mise à jour",
   "existing managed release differs from the running bundle": "la version gérée existante diffère du paquet en cours d’exécution",
   "reopen the installed version before updating": "rouvrez la version installée avant de mettre à jour",
-  "running runtime version does not match its manifest": "la version de l’environnement d’exécution actif ne correspond pas à son manifeste"
+  "running runtime version does not match its manifest": "la version de l’environnement d’exécution actif ne correspond pas à son manifeste",
+  "Compact bar display": "Affichage compact dans la barre",
+  "Full details in the tooltip": "Tous les détails dans l’infobulle"
 }

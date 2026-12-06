@@ -381,6 +381,14 @@ the small repository launcher uses the separately installed release runtime;
 an extracted package.
 
 The widget defaults to the center section; existing user placement is preserved.
+For a smaller horizontal widget, right-click it and enable **Compact bar display**.
+It shows a condition icon and the selected-unit temperature, with a badge for
+active alerts. Hover for the saved location, full condition and alert details.
+`◷` marks stale weather; a `?` badge means the current alert status is unknown.
+The full text display remains the default. You can also set the preference with
+`omarchy bar set a-weather-app.weather compact true --json` (use `false` to
+restore full text). An older runtime without compact data retains its full label.
+
 Stop desktop effects and quit before switching runtime versions or changing a
 local plugin link. A fully built source checkout also works for development.
 

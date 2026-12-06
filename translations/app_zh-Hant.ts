@@ -1146,6 +1146,11 @@ Astronomical (−18°): %3</source>
       <translation>緊湊</translation>
     </message>
     <message>
+      <location filename="../quickshell/a-weather-app.weather/WeatherWidget.qml" />
+      <source>Compact bar display</source>
+      <translation>精簡列顯示</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/EffectsDrawer.qml" />
       <source>Compare outdoor windows using your temperature, rain and wind preferences.</source>
       <translation>按溫度、降雨和風的偏好比較戶外活動時段。</translation>
@@ -1797,6 +1802,11 @@ Astronomical (−18°): %3</source>
       <translation>
         <numerusform>全天 · %n 小時中有 %1 小時</numerusform>
       </translation>
+    </message>
+    <message>
+      <location filename="../quickshell/a-weather-app.weather/WeatherWidget.qml" />
+      <source>Full details in the tooltip</source>
+      <translation>在工具提示中顯示完整詳細資訊</translation>
     </message>
     <message>
       <location filename="../translations/extra-sources.json" />

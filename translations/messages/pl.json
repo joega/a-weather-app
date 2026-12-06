@@ -1063,5 +1063,7 @@
   "launcher was edited during update": "program uruchamiający edytowano podczas aktualizacji",
   "existing managed release differs from the running bundle": "istniejące zarządzane wydanie różni się od działającego pakietu",
   "reopen the installed version before updating": "otwórz zainstalowaną wersję przed aktualizacją",
-  "running runtime version does not match its manifest": "wersja działającego środowiska uruchomieniowego nie pasuje do manifestu"
+  "running runtime version does not match its manifest": "wersja działającego środowiska uruchomieniowego nie pasuje do manifestu",
+  "Compact bar display": "Kompaktowy widok na pasku",
+  "Full details in the tooltip": "Pełne szczegóły w podpowiedzi"
 }

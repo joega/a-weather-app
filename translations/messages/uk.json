@@ -1065,5 +1065,7 @@
   "weather service did not exit": "погодна служба не завершила роботу",
   "wind": "вітер",
   "wrong runtime answered after restart": "після перезапуску відповіло неправильне середовище виконання",
-  "© OpenStreetMap contributors (ODbL)": "© OpenStreetMap contributors (ODbL)"
+  "© OpenStreetMap contributors (ODbL)": "© OpenStreetMap contributors (ODbL)",
+  "Compact bar display": "Компактний вигляд на панелі",
+  "Full details in the tooltip": "Усі подробиці в підказці"
 }

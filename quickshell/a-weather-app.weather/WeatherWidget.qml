@@ -12,6 +12,7 @@ OmarchyUi.BarWidget {
     readonly property var barHost: root.bar
     readonly property var fontTokens: Commons.Style.font
     readonly property var popupColors: Commons.Color.popups
+    readonly property var barColors: Commons.Color.bar
     // Resolve from this entry point, never the shared shell's working directory.
     // Explicit settings remain supported for earlier development installations.
     readonly property string projectPath: safePath(setting("projectPath", sourceRoot()))
@@ -22,6 +23,12 @@ OmarchyUi.BarWidget {
     readonly property bool opened: windowVisible
     property bool windowVisible: false
     property bool windowActionsSupported: false
+    property var compactWeather: null
+    property string freshness: "unavailable"
+    readonly property bool compact: setting("compact", false) === true && compactWeather !== null
+    readonly property bool canSetCompact: !!(barHost && barHost.shell && typeof barHost.shell.updateEntryInline === "function")
+    readonly property string alertBadge: !compact || compactWeather.alert_count === 0 ? "" : compactWeather.alert_count === null ? "?" : compactWeather.alert_count > 99 ? "99+" : String(compactWeather.alert_count)
+    readonly property string displayLabel: (vertical ? (compact ? conditionIcon() : "☁") : compact ? conditionIcon() + " " + compactWeather.temperature + (freshness === "stale" ? " ◷" : "") : label) + (updateNotice ? " ↑" : "")
     readonly property string shellLanguage: Commons.I18n.language
     readonly property var languageEnvironment: ({
             LANGUAGE: root.shellLanguage
@@ -37,12 +44,52 @@ OmarchyUi.BarWidget {
     function tr(source, args) {
         return Translations.text(language, source, args);
     }
+    function setCompact(value) {
+        if (typeof value !== "boolean" || !canSetCompact)
+            return false;
+        const entry = Object.assign({}, root.settings, {
+            compact: value
+        });
+        if (root.barHost.shell.updateEntryInline(root.moduleName, entry) !== true)
+            return false;
+        root.settings = entry;
+        return true;
+    }
+    function conditionIcon() {
+        if (!compactWeather)
+            return "☁";
+        const night = !compactWeather.is_day;
+        // Nerd Fonts weather glyphs used by Omarchy's built-in weather panel.
+        switch (compactWeather.condition) {
+        case "clear":
+            return night ? "" : "";
+        case "partly_cloudy":
+            return night ? "" : "";
+        case "cloudy":
+            return "";
+        case "fog":
+            return night ? "" : "";
+        case "drizzle":
+            return night ? "" : "";
+        case "rain":
+            return "";
+        case "snow":
+            return "";
+        case "sleet":
+            return "";
+        case "thunderstorm":
+            return "";
+        default:
+            return "?";
+        }
+    }
     property string label: "A Weather App"
     property string tooltip: tr("Open A Weather App to choose a location")
     property string buffer: ""
     property bool rejected: false
     property bool pendingOpen: false
     property bool pendingRead: false
+    property int visibilityReads: 0
     property var update: ({
             state: "unsupported",
             installed: "",
@@ -55,7 +102,7 @@ OmarchyUi.BarWidget {
     property string updateError: ""
     readonly property bool updateBusy: updateInstaller.running || waitingForUpdater || ["downloading", "verifying", "restarting"].indexOf(update.state) >= 0
     readonly property bool updateNotice: ["available", "failed", "rolled_back", "downloading", "verifying", "restarting"].indexOf(update.state) >= 0
-    implicitWidth: textItem.implicitWidth + Commons.Style.space(14)
+    implicitWidth: barContent.implicitWidth + Commons.Style.space(14)
     implicitHeight: barSize
     activeFocusOnTab: configured
     Accessible.role: Accessible.Button
@@ -118,6 +165,12 @@ OmarchyUi.BarWidget {
         reader.running = true;
         readDeadline.restart();
     }
+    function settleVisibility() {
+        // Window events are asynchronous. Observe a bounded startup/activation
+        // window rather than waiting for the ordinary 30-second weather poll.
+        visibilityReads = windowActionsSupported ? 12 : 1;
+        visibilityPoll.restart();
+    }
     function open() {
         if (!configured || windowShow.running)
             return;
@@ -135,6 +188,7 @@ OmarchyUi.BarWidget {
             return;
         }
         app.running = true;
+        settleVisibility();
     }
     function close() {
         if (windowActionsSupported && !windowHide.running) {
@@ -161,6 +215,9 @@ OmarchyUi.BarWidget {
                 language = value.language;
             label = plain(value.label, 96);
             tooltip = plain(value.tooltip, 256);
+            freshness = value.freshness;
+            const c = value.compact;
+            compactWeather = c && typeof c === "object" && !Array.isArray(c) && typeof c.temperature === "string" && /^(?:--|-?[0-9]{1,3})°$/.test(c.temperature) && ["clear", "partly_cloudy", "cloudy", "fog", "drizzle", "rain", "snow", "sleet", "thunderstorm", "unknown"].indexOf(c.condition) >= 0 && typeof c.is_day === "boolean" && (c.alert_count === null || (typeof c.alert_count === "number" && isFinite(c.alert_count) && Math.floor(c.alert_count) === c.alert_count && c.alert_count >= 0 && c.alert_count <= 256)) ? c : null;
             windowVisible = value.window_visible === true;
             windowActionsSupported = Array.isArray(value.window_actions) && value.window_actions.length <= 3 && value.window_actions.indexOf("show") >= 0 && value.window_actions.indexOf("hide") >= 0;
             const u = value.update;
@@ -178,6 +235,8 @@ OmarchyUi.BarWidget {
                 }
             }
         } catch (error) {
+            compactWeather = null;
+            windowVisible = false;
             label = "—° · " + root.tr("Unavailable");
             tooltip = tr("A Weather App forecast unavailable");
         }
@@ -231,6 +290,16 @@ OmarchyUi.BarWidget {
             updateChecker.signal(15);
         if (updateInstaller.running)
             updateInstaller.signal(15);
+    }
+    Timer {
+        id: visibilityPoll
+        interval: 250
+        repeat: true
+        onTriggered: {
+            root.refresh();
+            if (--root.visibilityReads <= 0)
+                stop();
+        }
     }
     Timer {
         interval: 30000
@@ -354,7 +423,7 @@ OmarchyUi.BarWidget {
         command: [root.projectPath + "/a-weather-app", "--toggle-window", "--state-dir", root.statePath]
         onExited: code => {
             toggleDeadline.stop();
-            root.refresh();
+            root.settleVisibility();
         }
     }
     Process {
@@ -363,7 +432,7 @@ OmarchyUi.BarWidget {
         command: [root.projectPath + "/a-weather-app", "--show-window", "--state-dir", root.statePath]
         onExited: code => {
             showDeadline.stop();
-            root.refresh();
+            root.settleVisibility();
         }
     }
     Process {
@@ -372,7 +441,7 @@ OmarchyUi.BarWidget {
         command: [root.projectPath + "/a-weather-app", "--hide-window", "--state-dir", root.statePath]
         onExited: code => {
             hideDeadline.stop();
-            root.refresh();
+            root.settleVisibility();
         }
     }
     Process {
@@ -401,6 +470,8 @@ OmarchyUi.BarWidget {
             if (code === 0 && !root.rejected)
                 root.acceptRead();
             else {
+                root.compactWeather = null;
+                root.windowVisible = false;
                 root.label = "—° · " + root.tr("Unavailable");
                 root.tooltip = root.tr("A Weather App forecast unavailable");
             }
@@ -466,16 +537,39 @@ OmarchyUi.BarWidget {
                 args.push("--output", root.output);
             return args;
         }
-        onExited: code => root.refresh()
+        onExited: code => root.settleVisibility()
     }
-    Text {
-        id: textItem
+    Row {
+        id: barContent
         anchors.centerIn: parent
-        textFormat: Text.PlainText
-        text: (root.vertical ? "☁" : root.label) + (root.updateNotice ? " ↑" : "")
-        color: root.barHost ? root.barHost.barForeground : "#eef4fc"
-        font.family: root.barHost ? root.barHost.fontFamily : "sans-serif"
-        font.pixelSize: root.fontTokens.body
+        spacing: Commons.Style.space(4)
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            textFormat: Text.PlainText
+            text: root.displayLabel
+            color: root.vertical && root.compact && root.compactWeather.alert_count > 0 ? Commons.Color.urgent : root.barHost ? root.barHost.barForeground : root.barColors.text
+            font.family: root.barHost ? root.barHost.fontFamily : "monospace"
+            font.pixelSize: root.fontTokens.body
+        }
+        Rectangle {
+            visible: !root.vertical && root.alertBadge !== ""
+            anchors.verticalCenter: parent.verticalCenter
+            implicitHeight: badgeText.implicitHeight + Commons.Style.space(2)
+            implicitWidth: Math.max(implicitHeight, badgeText.implicitWidth + Commons.Style.space(6))
+            radius: Commons.Style.cornerRadius > 0 ? height / 2 : 0
+            color: "transparent"
+            border.width: 1
+            border.color: badgeText.color
+            Text {
+                id: badgeText
+                anchors.centerIn: parent
+                textFormat: Text.PlainText
+                text: root.alertBadge
+                color: root.compactWeather && root.compactWeather.alert_count > 0 ? Commons.Color.urgent : Commons.Color.muted
+                font.family: root.barHost ? root.barHost.fontFamily : "monospace"
+                font.pixelSize: root.fontTokens.caption
+            }
+        }
     }
     MouseArea {
         anchors.fill: parent
@@ -555,6 +649,14 @@ OmarchyUi.BarWidget {
                     updatePopup.open = false;
                     root.open();
                 }
+            }
+            OmarchyUi.Toggle {
+                width: parent.width
+                label: root.tr("Compact bar display")
+                description: root.tr("Full details in the tooltip")
+                checked: root.setting("compact", false) === true
+                enabled: root.canSetCompact
+                onClicked: root.setCompact(!checked)
             }
             OmarchyUi.Button {
                 text: root.tr("Close")

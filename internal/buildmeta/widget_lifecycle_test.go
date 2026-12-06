@@ -185,6 +185,7 @@ import Quickshell.Io
 ShellRoot {
     property int step: 0
     property int ticks: 0
+    property int hiddenTick: 0
     function fail() { console.error("LIFECYCLE_FAILURE step=" + step); Qt.quit(); }
     FloatingWindow {
         implicitWidth: 500; implicitHeight: 50
@@ -220,20 +221,22 @@ ShellRoot {
                     if (ticks % 10 === 0 && widget.opened) { widget.toggle(); step++; }
                     break;
                 case 5:
-                    if (!widget.opened) { changeUnits.running = true; step++; }
+                    if (!widget.opened) { hiddenTick = ticks; step++; }
                     break;
                 case 6:
+                    // Let the bounded visibility observations finish first,
+                    // so they cannot mask a broken saved-settings watcher.
+                    if (ticks - hiddenTick >= 35) { changeUnits.running = true; step++; }
+                    break;
+                case 7:
                     // No explicit refresh here: the real core's atomic save
                     // must notify the widget while its app remains hidden.
                     if (widget.label.startsWith("15°")) { widget.toggle(); step++; }
                     break;
-                case 7:
+                case 8:
                     if (widget.opened) { console.log("WEATHER_REAL_WIDGET_LIFECYCLE_OK"); Qt.quit(); }
                     break;
                 }
-                // Observe completed native show/hide commands; the separate
-                // units step deliberately relies solely on the file watcher.
-                if (step !== 6 && ticks % 3 === 0) widget.refresh();
             }
         }
     }

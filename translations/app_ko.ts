@@ -1146,6 +1146,11 @@ Astronomical (−18°): %3</source>
       <translation>좁게</translation>
     </message>
     <message>
+      <location filename="../quickshell/a-weather-app.weather/WeatherWidget.qml" />
+      <source>Compact bar display</source>
+      <translation>간결한 표시줄 표시</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/EffectsDrawer.qml" />
       <source>Compare outdoor windows using your temperature, rain and wind preferences.</source>
       <translation>기온, 비, 바람 조건에 맞춰 야외 활동 시간대를 비교하세요.</translation>
@@ -1797,6 +1802,11 @@ Astronomical (−18°): %3</source>
       <translation>
         <numerusform>하루 전체 · %n시간 중 %1시간</numerusform>
       </translation>
+    </message>
+    <message>
+      <location filename="../quickshell/a-weather-app.weather/WeatherWidget.qml" />
+      <source>Full details in the tooltip</source>
+      <translation>도구 설명에 전체 정보 표시</translation>
     </message>
     <message>
       <location filename="../translations/extra-sources.json" />

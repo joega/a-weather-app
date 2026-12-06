@@ -25,6 +25,8 @@ func Bar(state *safeio.Directory, now time.Time) M {
 	}
 	tr := func(source string) string { return locale.T(language, source) }
 	r := M{"schema_version": 1.0, "language": language, "label": "--° · " + tr("Unavailable"), "tooltip": tr("Weather and alerts unavailable"), "freshness": "unavailable"}
+	compact := M{"temperature": "--°", "condition": "unknown", "is_day": true, "alert_count": nil}
+	r["compact"] = compact
 	if state == nil {
 		return r
 	}
@@ -65,6 +67,9 @@ func Bar(state *safeio.Directory, now time.Time) M {
 		degrees = fmt.Sprintf("%.0f", math.Floor(t+0.5))
 	}
 	condition := tr(friendlyConditions[stringOf(current["condition"])])
+	compact["temperature"] = degrees + "°"
+	compact["condition"] = current["condition"]
+	compact["is_day"] = current["is_day"] != false
 	label := degrees + "° · " + condition
 	if fresh == "stale" {
 		label += " · " + tr("Stale")
@@ -76,6 +81,7 @@ func Bar(state *safeio.Directory, now time.Time) M {
 		alertText = tr("Alerts not supported here")
 	}
 	if country == "US" && alerts["status"] == "available" {
+		compact["alert_count"] = len(items)
 		if len(items) > 0 {
 			label += " · " + locale.N(language, "%n alert(s)", len(items))
 		}
@@ -101,6 +107,9 @@ func Bar(state *safeio.Directory, now time.Time) M {
 		alertText = tr("Cached alert feed; current status unavailable")
 	}
 	r["label"] = plainText(label, 96)
+	if fresh == "stale" {
+		condition += " · " + tr("Stale")
+	}
 	r["tooltip"] = plainText(plainText(location["name"], 244)+" · "+condition+" · "+alertText, 256)
 	return r
 }

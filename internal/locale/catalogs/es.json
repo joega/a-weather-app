@@ -232,6 +232,7 @@
   "Collapse": "Contraer",
   "Collapse radar map": "Contraer mapa de radar",
   "Compact": "Compacto",
+  "Compact bar display": "Visualización compacta en la barra",
   "Compare outdoor windows using your temperature, rain and wind preferences.": "Compara intervalos al aire libre según tus preferencias de temperatura, lluvia y viento.",
   "Compare the latest forecast with the one you previously viewed.": "Compara el pronóstico más reciente con el que viste anteriormente.",
   "Comparison unavailable for this forecast.": "No hay comparación disponible para este pronóstico.",
@@ -361,6 +362,7 @@
     "Día completo · %1 de %n hora",
     "Día completo · %1 de %n horas"
   ],
+  "Full details in the tooltip": "Detalles completos en la información emergente",
   "Future": "Futuro",
   "Gap": "Intervalo",
   "Geographic background unavailable": "Fondo geográfico no disponible",

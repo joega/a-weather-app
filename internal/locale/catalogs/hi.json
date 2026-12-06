@@ -232,6 +232,7 @@
   "Collapse": "समेटें",
   "Collapse radar map": "रडार मानचित्र समेटें",
   "Compact": "सघन",
+  "Compact bar display": "बार में संक्षिप्त प्रदर्शन",
   "Compare outdoor windows using your temperature, rain and wind preferences.": "तापमान, बारिश और हवा की पसंद से बाहर जाने की अवधियों की तुलना करें।",
   "Compare the latest forecast with the one you previously viewed.": "नवीनतम पूर्वानुमान की पहले देखे गए पूर्वानुमान से तुलना करें।",
   "Comparison unavailable for this forecast.": "इस पूर्वानुमान की तुलना उपलब्ध नहीं है।",
@@ -361,6 +362,7 @@
     "पूरा दिन · %n घंटे में से %1",
     "पूरा दिन · %n घंटों में से %1"
   ],
+  "Full details in the tooltip": "पूरी जानकारी टूलटिप में",
   "Future": "भविष्य में",
   "Gap": "अंतर",
   "Geographic background unavailable": "भौगोलिक पृष्ठभूमि उपलब्ध नहीं",

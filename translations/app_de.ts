@@ -1153,6 +1153,11 @@ Astronomische Dämmerung (−18°): %3</translation>
       <translation>Kompakt</translation>
     </message>
     <message>
+      <location filename="../quickshell/a-weather-app.weather/WeatherWidget.qml" />
+      <source>Compact bar display</source>
+      <translation>Kompakte Leistenanzeige</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/EffectsDrawer.qml" />
       <source>Compare outdoor windows using your temperature, rain and wind preferences.</source>
       <translation>Vergleichen Sie Zeitfenster im Freien anhand Ihrer Temperatur-, Regen- und Windpräferenzen.</translation>
@@ -1805,6 +1810,11 @@ Astronomische Dämmerung (−18°): %3</translation>
         <numerusform>Ganzer Tag · %1 von %n Stunde</numerusform>
         <numerusform>Ganzer Tag · %1 von %n Stunden</numerusform>
       </translation>
+    </message>
+    <message>
+      <location filename="../quickshell/a-weather-app.weather/WeatherWidget.qml" />
+      <source>Full details in the tooltip</source>
+      <translation>Alle Details im Tooltip</translation>
     </message>
     <message>
       <location filename="../translations/extra-sources.json" />

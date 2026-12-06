@@ -1053,5 +1053,7 @@
   "launcher was edited during update": "o iniciador foi editado durante a atualização",
   "existing managed release differs from the running bundle": "a versão gerenciada existente difere do pacote em execução",
   "reopen the installed version before updating": "reabra a versão instalada antes de atualizar",
-  "running runtime version does not match its manifest": "a versão do ambiente de execução ativo não corresponde ao manifesto"
+  "running runtime version does not match its manifest": "a versão do ambiente de execução ativo não corresponde ao manifesto",
+  "Compact bar display": "Exibição compacta na barra",
+  "Full details in the tooltip": "Detalhes completos na dica de ferramenta"
 }

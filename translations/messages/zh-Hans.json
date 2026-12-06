@@ -1043,5 +1043,7 @@
   "weather service did not exit": "天气服务未退出",
   "wind": "风",
   "wrong runtime answered after restart": "重启后由错误的运行时响应",
-  "© OpenStreetMap contributors (ODbL)": "© OpenStreetMap contributors (ODbL)"
+  "© OpenStreetMap contributors (ODbL)": "© OpenStreetMap contributors (ODbL)",
+  "Compact bar display": "精简栏显示",
+  "Full details in the tooltip": "在工具提示中显示完整详情"
 }

@@ -1146,6 +1146,11 @@ Astronomis (−18°): %3</translation>
       <translation>Ringkas</translation>
     </message>
     <message>
+      <location filename="../quickshell/a-weather-app.weather/WeatherWidget.qml" />
+      <source>Compact bar display</source>
+      <translation>Tampilan bilah ringkas</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/EffectsDrawer.qml" />
       <source>Compare outdoor windows using your temperature, rain and wind preferences.</source>
       <translation>Bandingkan rentang luar ruangan menurut preferensi suhu, hujan, dan angin.</translation>
@@ -1797,6 +1802,11 @@ Astronomis (−18°): %3</translation>
       <translation>
         <numerusform>Sehari penuh · %1 dari %n jam</numerusform>
       </translation>
+    </message>
+    <message>
+      <location filename="../quickshell/a-weather-app.weather/WeatherWidget.qml" />
+      <source>Full details in the tooltip</source>
+      <translation>Detail lengkap di tooltip</translation>
     </message>
     <message>
       <location filename="../translations/extra-sources.json" />

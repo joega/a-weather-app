@@ -232,6 +232,7 @@
   "Collapse": "Collapse",
   "Collapse radar map": "Collapse radar map",
   "Compact": "Compact",
+  "Compact bar display": "Compact bar display",
   "Compare outdoor windows using your temperature, rain and wind preferences.": "Compare outdoor windows using your temperature, rain and wind preferences.",
   "Compare the latest forecast with the one you previously viewed.": "Compare the latest forecast with the one you previously viewed.",
   "Comparison unavailable for this forecast.": "Comparison unavailable for this forecast.",
@@ -361,6 +362,7 @@
     "Full day · %1 of %n hour",
     "Full day · %1 of %n hours"
   ],
+  "Full details in the tooltip": "Full details in the tooltip",
   "Future": "Future",
   "Gap": "Gap",
   "Geographic background unavailable": "Geographic background unavailable",

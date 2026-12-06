@@ -1153,6 +1153,11 @@ Astronomical (−18°): %3</source>
       <translation>सघन</translation>
     </message>
     <message>
+      <location filename="../quickshell/a-weather-app.weather/WeatherWidget.qml" />
+      <source>Compact bar display</source>
+      <translation>बार में संक्षिप्त प्रदर्शन</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/EffectsDrawer.qml" />
       <source>Compare outdoor windows using your temperature, rain and wind preferences.</source>
       <translation>तापमान, बारिश और हवा की पसंद से बाहर जाने की अवधियों की तुलना करें।</translation>
@@ -1805,6 +1810,11 @@ Astronomical (−18°): %3</source>
         <numerusform>पूरा दिन · %n घंटे में से %1</numerusform>
         <numerusform>पूरा दिन · %n घंटों में से %1</numerusform>
       </translation>
+    </message>
+    <message>
+      <location filename="../quickshell/a-weather-app.weather/WeatherWidget.qml" />
+      <source>Full details in the tooltip</source>
+      <translation>पूरी जानकारी टूलटिप में</translation>
     </message>
     <message>
       <location filename="../translations/extra-sources.json" />

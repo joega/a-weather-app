@@ -239,6 +239,7 @@
   "Collapse": "Zwiń",
   "Collapse radar map": "Zwiń mapę radarową",
   "Compact": "Zwarty",
+  "Compact bar display": "Kompaktowy widok na pasku",
   "Compare outdoor windows using your temperature, rain and wind preferences.": "Porównaj przedziały aktywności według preferencji temperatury, deszczu i wiatru.",
   "Compare the latest forecast with the one you previously viewed.": "Porównaj najnowszą prognozę z poprzednio wyświetlaną.",
   "Comparison unavailable for this forecast.": "Porównanie niedostępne dla tej prognozy.",
@@ -369,6 +370,7 @@
     "Cała doba · %1 z %n godzin",
     "Cała doba · %1 z %n godzin"
   ],
+  "Full details in the tooltip": "Pełne szczegóły w podpowiedzi",
   "Future": "Przyszłe",
   "Gap": "Przerwa",
   "Geographic background unavailable": "Tło geograficzne niedostępne",

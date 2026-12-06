@@ -1055,5 +1055,7 @@
   "weather service did not exit": "मौसम सेवा बंद नहीं हुई",
   "wind": "हवा",
   "wrong runtime answered after restart": "फिर शुरू करने पर गलत रनटाइम ने उत्तर दिया",
-  "© OpenStreetMap contributors (ODbL)": "© OpenStreetMap contributors (ODbL)"
+  "© OpenStreetMap contributors (ODbL)": "© OpenStreetMap contributors (ODbL)",
+  "Compact bar display": "बार में संक्षिप्त प्रदर्शन",
+  "Full details in the tooltip": "पूरी जानकारी टूलटिप में"
 }

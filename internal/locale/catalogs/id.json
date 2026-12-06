@@ -225,6 +225,7 @@
   "Collapse": "Ciutkan",
   "Collapse radar map": "Ciutkan peta radar",
   "Compact": "Ringkas",
+  "Compact bar display": "Tampilan bilah ringkas",
   "Compare outdoor windows using your temperature, rain and wind preferences.": "Bandingkan rentang luar ruangan menurut preferensi suhu, hujan, dan angin.",
   "Compare the latest forecast with the one you previously viewed.": "Bandingkan prakiraan terbaru dengan yang sebelumnya dilihat.",
   "Comparison unavailable for this forecast.": "Perbandingan tidak tersedia untuk prakiraan ini.",
@@ -353,6 +354,7 @@
   "Full day · %1 of %n hours": [
     "Sehari penuh · %1 dari %n jam"
   ],
+  "Full details in the tooltip": "Detail lengkap di tooltip",
   "Future": "Mendatang",
   "Gap": "Celah",
   "Geographic background unavailable": "Latar geografis tidak tersedia",

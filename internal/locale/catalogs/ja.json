@@ -225,6 +225,7 @@
   "Collapse": "折りたたむ",
   "Collapse radar map": "レーダー地図を折りたたむ",
   "Compact": "コンパクト",
+  "Compact bar display": "バーのコンパクト表示",
   "Compare outdoor windows using your temperature, rain and wind preferences.": "気温、雨、風の条件で屋外活動の時間帯を比較します。",
   "Compare the latest forecast with the one you previously viewed.": "最新の予報を前回表示した予報と比較します。",
   "Comparison unavailable for this forecast.": "この予報は比較できません。",
@@ -353,6 +354,7 @@
   "Full day · %1 of %n hours": [
     "1日全体 · %n時間中%1時間"
   ],
+  "Full details in the tooltip": "詳細はツールチップに表示",
   "Future": "今後",
   "Gap": "間隔",
   "Geographic background unavailable": "地図の背景なし",

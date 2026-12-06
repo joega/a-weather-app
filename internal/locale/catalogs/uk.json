@@ -239,6 +239,7 @@
   "Collapse": "Згорнути",
   "Collapse radar map": "Згорнути карту радара",
   "Compact": "Компактно",
+  "Compact bar display": "Компактний вигляд на панелі",
   "Compare outdoor windows using your temperature, rain and wind preferences.": "Порівнюйте інтервали для перебування надворі за вподобаннями температури, дощу й вітру.",
   "Compare the latest forecast with the one you previously viewed.": "Порівнюйте найновіший прогноз із раніше переглянутим.",
   "Comparison unavailable for this forecast.": "Порівняння для цього прогнозу недоступне.",
@@ -369,6 +370,7 @@
     "Повна доба · %1 із %n годин",
     "Повна доба · %1 із %n годин"
   ],
+  "Full details in the tooltip": "Усі подробиці в підказці",
   "Future": "У майбутньому",
   "Gap": "Прогалина",
   "Geographic background unavailable": "Географічне тло недоступне",

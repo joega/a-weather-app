@@ -1,6 +1,6 @@
 {
   "en": {
-    "translated": 1025,
+    "translated": 1027,
     "missing": [],
     "obsolete": [],
     "identical_source": [
@@ -209,6 +209,7 @@
       "Collapse",
       "Collapse radar map",
       "Compact",
+      "Compact bar display",
       "Compare outdoor windows using your temperature, rain and wind preferences.",
       "Compare the latest forecast with the one you previously viewed.",
       "Comparison unavailable for this forecast.",
@@ -334,6 +335,7 @@
       "From",
       "Full",
       "Full alert details appear below the alert list.",
+      "Full details in the tooltip",
       "Future",
       "Gap",
       "Geographic background unavailable",
@@ -1022,7 +1024,7 @@
     ]
   },
   "es": {
-    "translated": 1025,
+    "translated": 1027,
     "missing": [],
     "obsolete": [],
     "identical_source": [
@@ -1052,7 +1054,7 @@
     ]
   },
   "fr": {
-    "translated": 1025,
+    "translated": 1027,
     "missing": [],
     "obsolete": [],
     "identical_source": [
@@ -1093,7 +1095,7 @@
     ]
   },
   "de": {
-    "translated": 1025,
+    "translated": 1027,
     "missing": [],
     "obsolete": [],
     "identical_source": [
@@ -1141,7 +1143,7 @@
     ]
   },
   "pt": {
-    "translated": 1025,
+    "translated": 1027,
     "missing": [],
     "obsolete": [],
     "identical_source": [
@@ -1175,7 +1177,7 @@
     ]
   },
   "ja": {
-    "translated": 1025,
+    "translated": 1027,
     "missing": [],
     "obsolete": [],
     "identical_source": [
@@ -1192,7 +1194,7 @@
     ]
   },
   "zh-Hans": {
-    "translated": 1025,
+    "translated": 1027,
     "missing": [],
     "obsolete": [],
     "identical_source": [
@@ -1209,7 +1211,7 @@
     ]
   },
   "zh-Hant": {
-    "translated": 1025,
+    "translated": 1027,
     "missing": [],
     "obsolete": [],
     "identical_source": [
@@ -1226,7 +1228,7 @@
     ]
   },
   "uk": {
-    "translated": 1025,
+    "translated": 1027,
     "missing": [],
     "obsolete": [
       "Sunrise ",
@@ -1249,7 +1251,7 @@
     ]
   },
   "hi": {
-    "translated": 1025,
+    "translated": 1027,
     "missing": [],
     "obsolete": [
       "Sunrise ",
@@ -1272,7 +1274,7 @@
     ]
   },
   "it": {
-    "translated": 1025,
+    "translated": 1027,
     "missing": [],
     "obsolete": [],
     "identical_source": [
@@ -1305,7 +1307,7 @@
     ]
   },
   "ko": {
-    "translated": 1025,
+    "translated": 1027,
     "missing": [],
     "obsolete": [],
     "identical_source": [
@@ -1323,7 +1325,7 @@
     ]
   },
   "id": {
-    "translated": 1025,
+    "translated": 1027,
     "missing": [],
     "obsolete": [],
     "identical_source": [
@@ -1358,7 +1360,7 @@
     ]
   },
   "pl": {
-    "translated": 1025,
+    "translated": 1027,
     "missing": [],
     "obsolete": [],
     "identical_source": [

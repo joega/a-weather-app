@@ -306,7 +306,7 @@ class BarFixture {
             QFINDTESTDATA("../../../quickshell/a-weather-app.weather/Translations.js");
         if (widget.isEmpty() || translations.isEmpty())
             return false;
-        for (const auto& folder : QStringList{"Widget", "Commons", "Ui", "runtime", "cache"})
+        for (const auto& folder : QStringList{"Widget", "runtime", "cache", "config"})
             if (!QDir().mkdir(directory.path() + "/" + folder))
                 return false;
         QFile::setPermissions(directory.path() + "/runtime",
@@ -314,28 +314,11 @@ class BarFixture {
         if (!QFile::copy(widget, directory.path() + "/Widget/WeatherWidget.qml") ||
             !QFile::copy(translations, directory.path() + "/Widget/Translations.js"))
             return false;
-        if (!write("Commons/qmldir", "module qs.Commons\nsingleton Style 1.0 Style.qml\nsingleton "
-                                     "Color 1.0 Color.qml\n") ||
-            !write("Commons/Color.qml", "pragma Singleton\nimport QtQuick\nQtObject { readonly "
-                                        "property color foreground: 'white' }\n") ||
-            !write("Commons/Style.qml",
-                   "pragma Singleton\nimport QtQuick\nQtObject { readonly property var font: "
-                   "({body:14}); function space(n) { return n; } }\n") ||
-            !write("Ui/qmldir", "module qs.Ui\nBarWidget 1.0 BarWidget.qml\nPopupCard 1.0 "
-                                "PopupCard.qml\nButton 1.0 Button.qml\n") ||
-            !write("Ui/PopupCard.qml",
-                   "import QtQuick\nItem { property var anchorItem; property var bar; property "
-                   "bool open:false; property real contentWidth; property real contentHeight; "
-                   "visible:open; function fittedContentWidth(n) { return n; } function "
-                   "fittedContentHeight(n) { return n; } }\n") ||
-            !write("Ui/Button.qml", "import QtQuick\nItem { property string text; property bool "
-                                    "focusable; property bool bordered; signal clicked(); }\n") ||
-            !write("Ui/BarWidget.qml",
-                   "import QtQuick\nItem { property QtObject bar:null; property string moduleName; "
-                   "property var settings: ({}); readonly property bool vertical:false; readonly "
-                   "property int barSize:32; function setting(name,fallback) { return "
-                   "settings[name]===undefined?fallback:settings[name]; } }\n") ||
-            !write("a-weather-app",
+        const auto shell = qEnvironmentVariable("OMARCHY_SHELL_ROOT", "/usr/share/omarchy/shell");
+        for (const auto& module : QStringList{"Commons", "Ui"})
+            if (!QFile::link(shell + "/" + module, directory.path() + "/" + module))
+                return false;
+        if (!write("a-weather-app",
                    "#!/bin/sh\nfor argument in \"$@\"; do\n  case \"$argument\" in "
                    "--refresh-bar|--check-updates) exit 0;; esac\ndone\nif \"$WEATHER_BAR_APP\" "
                    "\"$@\"; then sleep 0.15; else exit $?; fi\n") ||
@@ -357,6 +340,11 @@ ShellRoot {
         auto env = QProcessEnvironment::systemEnvironment();
         env.insert("XDG_RUNTIME_DIR", directory.path() + "/runtime");
         env.insert("XDG_CACHE_HOME", directory.path() + "/cache");
+        env.insert("HOME", directory.path());
+        env.insert("XDG_CONFIG_HOME", directory.path() + "/config");
+        env.remove("HYPRLAND_INSTANCE_SIGNATURE");
+        env.remove("WAYLAND_DISPLAY");
+        env.remove("DISPLAY");
         env.insert("WEATHER_BAR_APP", qEnvironmentVariable("GO_APP"));
         env.insert("WEATHER_BAR_PROJECT", directory.path());
         env.insert("WEATHER_BAR_STATE", state);

@@ -232,6 +232,7 @@
   "Collapse": "Einklappen",
   "Collapse radar map": "Radarkarte einklappen",
   "Compact": "Kompakt",
+  "Compact bar display": "Kompakte Leistenanzeige",
   "Compare outdoor windows using your temperature, rain and wind preferences.": "Vergleichen Sie Zeitfenster im Freien anhand Ihrer Temperatur-, Regen- und Windpräferenzen.",
   "Compare the latest forecast with the one you previously viewed.": "Vergleichen Sie die aktuelle Vorhersage mit der zuvor angezeigten.",
   "Comparison unavailable for this forecast.": "Für diese Vorhersage ist kein Vergleich verfügbar.",
@@ -361,6 +362,7 @@
     "Ganzer Tag · %1 von %n Stunde",
     "Ganzer Tag · %1 von %n Stunden"
   ],
+  "Full details in the tooltip": "Alle Details im Tooltip",
   "Future": "Zukünftig",
   "Gap": "Lücke",
   "Geographic background unavailable": "Geografischer Hintergrund nicht verfügbar",

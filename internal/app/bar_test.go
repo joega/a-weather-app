@@ -47,6 +47,8 @@ func TestBarFollowsSavedTemperatureUnits(t *testing.T) {
 				}
 				if bar := Bar(d, now); !strings.HasPrefix(stringOf(bar["label"]), degrees+"° · Clear") {
 					t.Fatalf("app selected %s, bar = %v; want %s°", units, bar, degrees)
+				} else if object(bar["compact"])["temperature"] != degrees+"°" {
+					t.Fatal("compact bar ignored the selected units", bar)
 				}
 			}
 			reopened, err := New(d, Options{Offline: true, Now: a.options.Now})
@@ -110,6 +112,20 @@ func TestBarFreshnessAndAlerts(t *testing.T) {
 		if s["freshness"] != c.fresh || s["label"] != c.label {
 			t.Fatalf("%v: %v", c.delta, s)
 		}
+		compact := object(s["compact"])
+		if c.fresh == "fresh" {
+			if compact["alert_count"] != 1 || compact["condition"] != "clear" {
+				t.Fatal("compact bar lost current alerts", s)
+			}
+		} else if compact["alert_count"] != nil {
+			t.Fatal("compact bar treated an old alert feed as current", s)
+		}
+		if c.fresh == "stale" && !strings.Contains(stringOf(s["tooltip"]), "Stale") {
+			t.Fatal("tooltip omitted stale conditions", s)
+		}
+		if c.fresh != "fresh" && c.fresh != "stale" && compact["temperature"] != "--°" {
+			t.Fatal("compact bar exposed expired conditions", s)
+		}
 	}
 	s := Bar(d, now)
 	if s["tooltip"] != "New York, NY · Clear · Rain" {
@@ -172,6 +188,10 @@ func TestBarCoverageDoesNotTrustLegacyAllClear(t *testing.T) {
 			}
 			if Bar(d, now)["tooltip"] != "New York, NY · Clear · "+expected {
 				t.Fatal("bar misrepresented country coverage", Bar(d, now))
+			}
+			count := object(Bar(d, now)["compact"])["alert_count"]
+			if country == "US" && count != 0 || country != "US" && count != nil {
+				t.Fatal("compact bar misrepresented alert coverage", Bar(d, now))
 			}
 		})
 	}

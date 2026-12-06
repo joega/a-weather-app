@@ -1160,6 +1160,11 @@ Astronomical (−18°): %3</source>
       <translation>Компактно</translation>
     </message>
     <message>
+      <location filename="../quickshell/a-weather-app.weather/WeatherWidget.qml" />
+      <source>Compact bar display</source>
+      <translation>Компактний вигляд на панелі</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/EffectsDrawer.qml" />
       <source>Compare outdoor windows using your temperature, rain and wind preferences.</source>
       <translation>Порівнюйте інтервали для перебування надворі за вподобаннями температури, дощу й вітру.</translation>
@@ -1813,6 +1818,11 @@ Astronomical (−18°): %3</source>
         <numerusform>Повна доба · %1 із %n годин</numerusform>
         <numerusform>Повна доба · %1 із %n годин</numerusform>
       </translation>
+    </message>
+    <message>
+      <location filename="../quickshell/a-weather-app.weather/WeatherWidget.qml" />
+      <source>Full details in the tooltip</source>
+      <translation>Усі подробиці в підказці</translation>
     </message>
     <message>
       <location filename="../translations/extra-sources.json" />

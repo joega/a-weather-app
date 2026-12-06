@@ -225,6 +225,7 @@
   "Collapse": "收起",
   "Collapse radar map": "收起雷達地圖",
   "Compact": "緊湊",
+  "Compact bar display": "精簡列顯示",
   "Compare outdoor windows using your temperature, rain and wind preferences.": "按溫度、降雨和風的偏好比較戶外活動時段。",
   "Compare the latest forecast with the one you previously viewed.": "將最新預報與先前查看的預報比較。",
   "Comparison unavailable for this forecast.": "此預報無法比較。",
@@ -353,6 +354,7 @@
   "Full day · %1 of %n hours": [
     "全天 · %n 小時中有 %1 小時"
   ],
+  "Full details in the tooltip": "在工具提示中顯示完整詳細資訊",
   "Future": "未來",
   "Gap": "間距",
   "Geographic background unavailable": "地理背景不可用",

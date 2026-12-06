@@ -668,6 +668,9 @@
   "Compact": [
     "ui/qml/DashboardEditor.qml"
   ],
+  "Compact bar display": [
+    "quickshell/a-weather-app.weather/WeatherWidget.qml"
+  ],
   "Compare outdoor windows using your temperature, rain and wind preferences.": [
     "ui/qml/EffectsDrawer.qml"
   ],
@@ -1064,6 +1067,9 @@
   ],
   "Full day · %1 of %n hours": [
     "ui/qml/Precipitation.js"
+  ],
+  "Full details in the tooltip": [
+    "quickshell/a-weather-app.weather/WeatherWidget.qml"
   ],
   "Future": [
     "translations/extra-sources.json"

@@ -76,9 +76,62 @@ fi
 import Quickshell
 import Quickshell.Io
 import qs.Commons as Commons
+import qs.Ui as OmarchyUi
 ShellRoot {
     FloatingWindow {
+        id: fixtureWindow
         implicitWidth: 500; implicitHeight: 50
+        OmarchyUi.PluginBarApi {
+            id: fixtureBar
+            pluginId: "a-weather-app.weather"
+            moduleName: pluginId
+            barSize: 30
+            shell: QtObject {
+                property int writes: 0
+                function updateEntryInline(id, entry) {
+                    if (id !== "a-weather-app.weather" || entry.projectPath !== "" || entry.retained !== "yes" || typeof entry.compact !== "boolean") throw "invalid compact settings write";
+                    writes++;
+                    return true;
+                }
+            }
+        }
+        WeatherWidget {
+            id: compactWidget
+            visible: false
+            bar: fixtureBar
+            settings: ({projectPath: "", retained: "yes"})
+        }
+        function testCompact() {
+            const snapshot = {schema_version: 1, label: "59° · Clear · 2 alerts", tooltip: "Saved place · Clear · Flood warning", freshness: "fresh", compact: {temperature: "59°", condition: "clear", is_day: true, alert_count: 2}};
+            function accept() { compactWidget.buffer = JSON.stringify(snapshot); compactWidget.acceptRead(); }
+            accept();
+            if (compactWidget.compact || compactWidget.displayLabel !== snapshot.label) throw "compact must be optional";
+            if (!compactWidget.setCompact(true) || !compactWidget.compact || compactWidget.alertBadge !== "2" || !compactWidget.displayLabel.endsWith(" 59°")) throw "compact display did not activate";
+            if (compactWidget.tooltip !== snapshot.tooltip || fixtureBar.shell.writes !== 1) throw "compact lost details or did not persist";
+            const day = compactWidget.conditionIcon();
+            snapshot.compact.is_day = false; accept();
+            if (compactWidget.conditionIcon() === day) throw "missing night icon";
+            for (const condition of ["clear", "partly_cloudy", "cloudy", "fog", "drizzle", "rain", "snow", "sleet", "thunderstorm", "unknown"]) {
+                snapshot.compact.condition = condition; accept();
+                if (!compactWidget.compact || !compactWidget.conditionIcon()) throw "missing condition icon";
+            }
+            snapshot.freshness = "stale"; snapshot.compact.alert_count = null; accept();
+            if (compactWidget.alertBadge !== "?" || !compactWidget.displayLabel.endsWith(" ◷")) throw "compact lost uncertainty or freshness";
+            snapshot.freshness = "fresh"; snapshot.compact.alert_count = 0; accept();
+            if (compactWidget.alertBadge !== "") throw "zero alerts should not have a badge";
+            snapshot.compact.alert_count = 256; accept();
+            if (compactWidget.alertBadge !== "99+") throw "unbounded alert badge";
+            for (const invalid of [-1, 257, 1.5, "2", false]) {
+                snapshot.compact.alert_count = invalid; accept();
+                if (compactWidget.compact || compactWidget.displayLabel !== snapshot.label) throw "invalid compact count accepted";
+            }
+            snapshot.compact.alert_count = 2; snapshot.compact.temperature = "<img src=x>"; accept();
+            if (compactWidget.compact) throw "invalid compact temperature accepted";
+            delete snapshot.compact; accept();
+            if (compactWidget.compact || compactWidget.displayLabel !== snapshot.label) throw "old runtime lost full label";
+            if (!compactWidget.setCompact(false) || fixtureBar.shell.writes !== 2 || compactWidget.settings.retained !== "yes") throw "compact preference did not persist";
+            console.log("WEATHER_BAR_COMPACT_OK");
+        }
         FileView {
             id: languageWriter
             path: Quickshell.env("XDG_CONFIG_HOME") + "/omarchy/language"
@@ -89,6 +142,7 @@ ShellRoot {
             settings: ({projectPath: Quickshell.env("HOME") + "/helper", statePath: Quickshell.env("HOME") + "/state"})
         }
         Timer { interval: 800; running: true; onTriggered: {
+            fixtureWindow.testCompact();
             if (widget.update.installed !== "0.51.5" || widget.update.available !== "0.51.9" || !widget.updateNotice) throw "missing update notice";
             if (widget.shellLanguage !== "es") throw "missing Omarchy language";
             if (widget.tr("Check for updates") === "Check for updates") throw "missing bundled translations";
@@ -117,7 +171,7 @@ ShellRoot {
 	cmd := exec.CommandContext(ctx, qs, "--path", filepath.Join(dir, "shell.qml"), "--no-color")
 	cmd.Env = append(os.Environ(), "HOME="+dir, "XDG_CONFIG_HOME="+filepath.Join(dir, "config"), "XDG_STATE_HOME="+filepath.Join(dir, "state"), "XDG_RUNTIME_DIR="+filepath.Join(dir, "runtime"), "HYPRLAND_INSTANCE_SIGNATURE=", "WAYLAND_DISPLAY=", "DISPLAY=", "QT_QPA_PLATFORM=offscreen", "QT_QPA_PLATFORMTHEME=generic", "QT_QUICK_CONTROLS_STYLE=Basic", "QT_IM_MODULE=none", "QT_QUICK_BACKEND=software")
 	output, e := cmd.CombinedOutput()
-	if e != nil || !strings.Contains(string(output), "WEATHER_BAR_UPDATE_ACTIONS_OK") {
+	if e != nil || !strings.Contains(string(output), "WEATHER_BAR_UPDATE_ACTIONS_OK") || !strings.Contains(string(output), "WEATHER_BAR_COMPACT_OK") {
 		t.Fatal("bar fixture failed", e, string(output))
 	}
 	for _, problem := range []string{"TypeError:", "ReferenceError:", "Unable to assign", "missing update notice"} {

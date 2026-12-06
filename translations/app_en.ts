@@ -1153,6 +1153,11 @@ Astronomical (−18°): %3</translation>
       <translation>Compact</translation>
     </message>
     <message>
+      <location filename="../quickshell/a-weather-app.weather/WeatherWidget.qml" />
+      <source>Compact bar display</source>
+      <translation>Compact bar display</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/EffectsDrawer.qml" />
       <source>Compare outdoor windows using your temperature, rain and wind preferences.</source>
       <translation>Compare outdoor windows using your temperature, rain and wind preferences.</translation>
@@ -1805,6 +1810,11 @@ Astronomical (−18°): %3</translation>
         <numerusform>Full day · %1 of %n hour</numerusform>
         <numerusform>Full day · %1 of %n hours</numerusform>
       </translation>
+    </message>
+    <message>
+      <location filename="../quickshell/a-weather-app.weather/WeatherWidget.qml" />
+      <source>Full details in the tooltip</source>
+      <translation>Full details in the tooltip</translation>
     </message>
     <message>
       <location filename="../translations/extra-sources.json" />
