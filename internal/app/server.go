@@ -372,10 +372,16 @@ func (s *Server) handle(p *peer) {
 			}
 			continue // Private one-way report; no QML request ID or reply.
 		}
-		if request["op"] == "toggle_window" && len(request) == 3 && request["version"] == 1.0 {
+		op, _ := request["op"].(string)
+		if (op == "show_window" || op == "hide_window" || op == "toggle_window" || op == "window_status") && len(request) == 3 && request["version"] == 1.0 {
 			if id, ok := request["request_id"].(float64); ok && id >= 0 && id <= 2147483647 && id == float64(int64(id)) {
-				s.broadcast(M{"version": 1.0, "event": "toggle_window"})
-				if s.send(p, M{"version": 1.0, "request_id": id, "ok": true}) != nil {
+				reply := M{"version": 1.0, "request_id": id, "ok": true}
+				if op == "window_status" {
+					reply["visible"] = s.hasPresentation()
+				} else {
+					s.broadcast(M{"version": 1.0, "event": op})
+				}
+				if s.send(p, reply) != nil {
 					return
 				}
 				continue

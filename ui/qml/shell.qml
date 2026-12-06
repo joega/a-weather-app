@@ -440,6 +440,14 @@ QtObject {
     }
     readonly property bool watchingPrecipitation: bridge.snapshot !== null && bridge.snapshot.notifications.settings.enabled
     readonly property bool watchingWarnings: bridge.snapshot !== null && bridge.snapshot.warning_notifications.settings.enabled
+    function revealWindow() {
+        if (window.visibility === Window.Minimized)
+            window.showNormal();
+        else
+            window.show();
+        window.raise();
+        window.requestActivate();
+    }
     function dismissWindow() {
         if ((root.liveDesktop || root.watchingPrecipitation || root.watchingWarnings) && bridge.available) {
             root.effectsOpen = false;
@@ -533,14 +541,13 @@ QtObject {
         presentationActive: window.visible && window.visibility !== Window.Hidden && window.visibility !== Window.Minimized
         forecastVisible: presentationActive && !root.effectsOpen && !root.locationsOpen && !root.warningOpen && !root.outdoorOpen && !root.dashboardOpen && !root.changesOpen && !root.astronomyOpen && !root.precipitationOpen && !root.airOutlookOpen && !root.shareOpen && !details.visible && forecastScroll.flickable.contentY < forecastColumn.y + headerBody.height - 80
         onClosed: exitCode => Qt.exit(exitCode)
+        onShowWindow: root.revealWindow()
+        onHideWindow: root.dismissWindow()
         onToggleWindow: {
-            if (window.visible)
+            if (window.visible && window.visibility !== Window.Minimized)
                 root.dismissWindow();
-            else {
-                window.show();
-                window.raise();
-                window.requestActivate();
-            }
+            else
+                root.revealWindow();
         }
         onWarningRequested: (reference, activationToken) => root.openWarning(reference, true, activationToken)
         onSnapshotChanged: {

@@ -520,6 +520,63 @@ func TestSocketSubscriptionAndToggle(t *testing.T) {
 		}
 	}
 }
+
+func TestSocketExplicitWindowActionsAndObservedVisibility(t *testing.T) {
+	f := serveFixture(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	status := func(want bool) {
+		t.Helper()
+		r, err := ipc.Call(ctx, f.path, M{"op": "window_status"})
+		if err != nil || r["ok"] != true || r["visible"] != want || r["snapshot"] != nil {
+			t.Fatalf("observed visibility want %v: %v (%v)", want, r, err)
+		}
+	}
+	status(false)
+	subscriber := connect(t, f.path)
+	reader := bufio.NewReader(subscriber)
+	if err := ipc.Send(subscriber, request("subscribe", nil), ipc.RequestLimit); err != nil {
+		t.Fatal(err)
+	}
+	if r := readReply(t, reader); r["ok"] != true {
+		t.Fatal(r)
+	}
+	status(true)
+	for _, action := range []string{"show_window", "show_window", "hide_window"} {
+		r, err := ipc.Call(ctx, f.path, M{"op": action})
+		if err != nil || r["ok"] != true {
+			t.Fatalf("%s failed: %v (%v)", action, r, err)
+		}
+		for {
+			raw, err := reader.ReadBytes('\n')
+			if err != nil {
+				t.Fatal(err)
+			}
+			event, err := safeio.Object(raw, ipc.ResponseLimit)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if event["event"] == action {
+				break
+			}
+		}
+	}
+	// A command is not proof of visibility; wait for the frontend's report.
+	status(true)
+	if err := ipc.Send(subscriber, request("set_presentation", M{"active": false}), ipc.RequestLimit); err != nil {
+		t.Fatal(err)
+	}
+	if r := readReply(t, reader); r["ok"] != true {
+		t.Fatal(r)
+	}
+	status(false)
+	for _, action := range []string{"window_status", "show_window", "hide_window"} {
+		r, err := ipc.Call(ctx, f.path, M{"op": action, "extra": true})
+		if err != nil || r["ok"] != false {
+			t.Fatalf("malformed %s accepted: %v (%v)", action, r, err)
+		}
+	}
+}
 func TestSocketPeerLimitAndOversize(t *testing.T) {
 	f := serveFixture(t)
 	clients := []net.Conn{}

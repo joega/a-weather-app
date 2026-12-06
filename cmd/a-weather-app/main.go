@@ -149,6 +149,12 @@ func launch(args []string) error {
 			defer state.Close()
 		}
 		value := app.Bar(state, time.Now())
+		value["window_actions"] = []string{"show", "hide", "toggle"}
+		// Observational only: unlike snapshot, this request never starts a fetch.
+		ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
+		window, windowErr := ipc.Call(ctx, socket, M{"op": "window_status"})
+		cancel()
+		value["window_visible"] = windowErr == nil && window["ok"] == true && window["visible"] == true
 		status := updates.Status()
 		value["update"] = status.Map()
 		if status.State == "available" {
@@ -244,7 +250,12 @@ func launch(args []string) error {
 		return refreshSavedBar(root, statePath, runtimeDir)
 	}
 	if !options.service {
-		op := "toggle_window"
+		op := "show_window"
+		if options.toggle {
+			op = "toggle_window"
+		} else if options.hide {
+			op = "hide_window"
+		}
 		budget := 2 * time.Second
 		if options.stop {
 			op = "stop_effects"
@@ -263,10 +274,13 @@ func launch(args []string) error {
 			}
 			return nil
 		}
-		if options.stop || options.quit {
+		if options.hide && errors.Is(err, os.ErrNotExist) {
+			return nil
+		}
+		if options.stop || options.quit || options.hide {
 			return errors.New("weather service unavailable")
 		}
-		if options.toggle && !mayStartAfterIPCError(socket, err) {
+		if (options.toggle || options.show) && !mayStartAfterIPCError(socket, err) {
 			return fmt.Errorf("toggle unavailable: %w", err)
 		}
 	}

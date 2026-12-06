@@ -19,7 +19,9 @@ OmarchyUi.BarWidget {
     readonly property string instance: safeSelector(setting("instance", ""), /^[a-f0-9]+_[0-9]+_[0-9]+$/)
     readonly property string output: safeSelector(setting("output", ""), /^[A-Za-z0-9_.:-]{1,128}$/)
     readonly property bool configured: projectPath !== "" && statePath !== ""
-    readonly property bool opened: app.running
+    readonly property bool opened: windowVisible
+    property bool windowVisible: false
+    property bool windowActionsSupported: false
     readonly property string shellLanguage: Commons.I18n.language
     readonly property var languageEnvironment: ({
             LANGUAGE: root.shellLanguage
@@ -117,8 +119,15 @@ OmarchyUi.BarWidget {
         readDeadline.restart();
     }
     function open() {
-        if (!configured || app.running)
+        if (!configured || windowShow.running)
             return;
+        if (app.running) {
+            if (windowActionsSupported) {
+                windowShow.running = true;
+                showDeadline.restart();
+            }
+            return;
+        }
         if (backgroundRefresh.running) {
             pendingOpen = true;
             backgroundRefresh.signal(15);
@@ -128,7 +137,10 @@ OmarchyUi.BarWidget {
         app.running = true;
     }
     function close() {
-        if (app.running)
+        if (windowActionsSupported && !windowHide.running) {
+            windowHide.running = true;
+            hideDeadline.restart();
+        } else if (!windowActionsSupported && app.running)
             app.signal(15);
     }
     function toggle() {
@@ -149,6 +161,8 @@ OmarchyUi.BarWidget {
                 language = value.language;
             label = plain(value.label, 96);
             tooltip = plain(value.tooltip, 256);
+            windowVisible = value.window_visible === true;
+            windowActionsSupported = Array.isArray(value.window_actions) && value.window_actions.length <= 3 && value.window_actions.indexOf("show") >= 0 && value.window_actions.indexOf("hide") >= 0;
             const u = value.update;
             if (u && typeof u === "object" && !Array.isArray(u) && ["idle", "current", "available", "publishing", "failed", "checking", "downloading", "verifying", "restarting", "updated", "rolled_back", "development", "unsupported"].indexOf(u.state) >= 0 && typeof u.installed === "string" && u.installed.length <= 32 && typeof u.available === "string" && u.available.length <= 32 && typeof u.message === "string" && u.message.length <= 512 && typeof u.checked_at === "number" && isFinite(u.checked_at) && u.checked_at >= 0 && Math.floor(u.checked_at) === u.checked_at) {
                 update = {
@@ -201,6 +215,10 @@ OmarchyUi.BarWidget {
         checkUpdates();
     }
     Component.onDestruction: {
+        if (windowShow.running)
+            windowShow.signal(15);
+        if (windowHide.running)
+            windowHide.signal(15);
         if (windowToggle.running)
             windowToggle.signal(15);
         if (reader.running)
@@ -296,6 +314,22 @@ OmarchyUi.BarWidget {
         }
     }
     Timer {
+        id: showDeadline
+        interval: 3000
+        onTriggered: {
+            if (windowShow.running)
+                windowShow.signal(9);
+        }
+    }
+    Timer {
+        id: hideDeadline
+        interval: 3000
+        onTriggered: {
+            if (windowHide.running)
+                windowHide.signal(9);
+        }
+    }
+    Timer {
         id: refreshDeadline
         interval: 35000
         onTriggered: {
@@ -318,7 +352,28 @@ OmarchyUi.BarWidget {
         environment: root.languageEnvironment
         // Let the launcher resolve symlinks just as it does when starting Qt.
         command: [root.projectPath + "/a-weather-app", "--toggle-window", "--state-dir", root.statePath]
-        onExited: code => toggleDeadline.stop()
+        onExited: code => {
+            toggleDeadline.stop();
+            root.refresh();
+        }
+    }
+    Process {
+        id: windowShow
+        environment: root.languageEnvironment
+        command: [root.projectPath + "/a-weather-app", "--show-window", "--state-dir", root.statePath]
+        onExited: code => {
+            showDeadline.stop();
+            root.refresh();
+        }
+    }
+    Process {
+        id: windowHide
+        environment: root.languageEnvironment
+        command: [root.projectPath + "/a-weather-app", "--hide-window", "--state-dir", root.statePath]
+        onExited: code => {
+            hideDeadline.stop();
+            root.refresh();
+        }
     }
     Process {
         id: reader
@@ -403,6 +458,8 @@ OmarchyUi.BarWidget {
         environment: root.languageEnvironment
         command: {
             let args = [root.projectPath + "/a-weather-app", "--state-dir", root.statePath];
+            if (root.windowActionsSupported)
+                args.push("--show-window");
             if (root.instance !== "")
                 args.push("--instance", root.instance);
             if (root.output !== "")

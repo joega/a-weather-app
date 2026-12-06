@@ -71,6 +71,7 @@ func TestInvalidCLIInputsDoNotCreateState(t *testing.T) {
 		{"--demo-location", "boston", "--zip-code", "02115"},
 		{"--instance", "bad\nsignature"}, {"--output", "--evil"},
 		{"--state-dir", "/tmp/../tmp/bad"}, {"unexpected"},
+		{"--show-window", "--toggle-window"}, {"--show-window", "--hide-window"}, {"--hide-window", "--toggle-window"},
 	} {
 		t.Run(args[0]+args[len(args)-1], func(t *testing.T) {
 			root := t.TempDir()

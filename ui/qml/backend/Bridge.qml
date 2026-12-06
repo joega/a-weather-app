@@ -282,6 +282,8 @@ Item {
     }
     signal closed(int exitCode)
     signal toggleWindow
+    signal showWindow
+    signal hideWindow
     signal warningRequested(var reference, string activationToken)
     function loadOutdoor(preferences) {
         outdoorGeneration++;
@@ -763,6 +765,10 @@ Item {
             if (value.event !== undefined) {
                 if (value.event === "toggle_window")
                     toggleWindow();
+                else if (value.event === "show_window")
+                    showWindow();
+                else if (value.event === "hide_window")
+                    hideWindow();
                 else if (value.event === "warning_open") {
                     const reference = (Forecast.warningReference(value.warning));
                     if (!closing)

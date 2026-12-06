@@ -3120,6 +3120,22 @@ class ServiceFrontendTest : public QObject {
         QVERIFY(toggleProcess.waitForFinished(3000));
         QCOMPARE(toggleProcess.exitCode(), 0);
         QTRY_VERIFY_WITH_TIMEOUT(window->isVisible() && window->isExposed(), 3000);
+        // Showing an existing window is idempotent, including when background
+        // notification work keeps the service alive after dismissal.
+        for (const QString& action : {QString("--show-window"), QString("--show-window"),
+                                      QString("--hide-window"), QString("--show-window")}) {
+            QProcess command;
+            command.start(qEnvironmentVariable("GO_APP"), {action, "--state-dir", fixture.state});
+            QVERIFY(command.waitForFinished(3000));
+            QCOMPARE(command.exitCode(), 0);
+            QTRY_COMPARE_WITH_TIMEOUT(window->isVisible(), action != "--hide-window", 3000);
+            QCOMPARE(fixture.service.state(), QProcess::Running);
+        }
+        QProcess normalLaunch;
+        normalLaunch.start(qEnvironmentVariable("GO_APP"), {"--state-dir", fixture.state});
+        QVERIFY(normalLaunch.waitForFinished(3000));
+        QCOMPARE(normalLaunch.exitCode(), 0);
+        QTRY_VERIFY(window->isVisible());
         QSignalSpy exit(engine.get(), SIGNAL(exit(int)));
         eval("bridge.shutdown()");
         QTRY_COMPARE_WITH_TIMEOUT(exit.size(), 1, 5000);

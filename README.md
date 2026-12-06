@@ -142,6 +142,11 @@ update. Open **Settings → Application → Check for updates** for a manual che
 Right-click the weather widget to open its update panel, or click its update
 notice. The panel also has **Open forecast**.
 
+**Open forecast** shows and focuses the window even when the app is already
+running or hidden for background notifications or desktop effects. Clicking the
+weather widget still toggles the window. From a terminal, `--show-window` and
+`--hide-window` select those actions explicitly; `--toggle-window` toggles it.
+
 An available-update notice shows both the installed and available versions.
 Choose **Update and restart** to download and verify the release, stop owned
 desktop effects, close the app, refresh the bar, and open the new app. The app

@@ -19,6 +19,8 @@ class ProtocolTest : public QObject {
             R"({"version":1,"event":"snapshot","snapshot":{"snapshot_revision":9007199254740991}})",
             &o));
         QVERIFY(decodeProtocol(R"({"version":1,"event":"toggle_window"})", &o));
+        QVERIFY(decodeProtocol(R"({"version":1,"event":"show_window"})", &o));
+        QVERIFY(decodeProtocol(R"({"version":1,"event":"hide_window"})", &o));
         QVERIFY(decodeProtocol(R"({"version":1,"event":"service_stopped","ok":true})", &o));
         QVERIFY(decodeProtocol(
             R"({"version":1,"event":"service_stopped","ok":false,"error":"cleanup_failed"})", &o));
