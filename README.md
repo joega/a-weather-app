@@ -100,9 +100,10 @@ and Polski. Follows your system language automatically, or switch instantly in
 
 ## Install on Omarchy
 
-Source builds target Omarchy 4.6 with Qt 6.12.1 and Omarchy's Hyprland 0.57.2-12
-package. The currently pinned v0.71.2 runtime targets Omarchy 4.5; its desktop
-effects require a matching new release on Omarchy 4.6.
+**v0.71.3 targets Omarchy 4.6**, with Qt 6.12.1 and Omarchy's Hyprland
+0.57.2-12 package. The previous v0.71.2 runtime targets Omarchy 4.5. After
+upgrading Omarchy, update both this plugin and its compiled runtime before
+starting desktop effects; see [Upgrading to Omarchy 4.6](#upgrading-to-omarchy-46).
 The bar follows Omarchy's live display-language selection; an explicit language
 chosen in the app takes precedence. Native desktop effects require a build
 matching the running compositor and are checked before activation.
@@ -172,6 +173,25 @@ download is retained. Generated application-menu launchers and default command
 symlinks that point to the exact previous executable follow the managed
 `current` selector after an update or rollback. Custom launcher files and
 commands are preserved.
+
+### Upgrading to Omarchy 4.6
+
+Stop **Live desktop** and quit the app before updating Omarchy. Complete the
+Omarchy update and any requested reboot before checking effects compatibility:
+newly installed Hyprland libraries can differ from the compositor still running
+in your current session.
+
+Update the weather plugin through Omarchy's plugin interface, or run
+`omarchy plugin update a-weather-app.weather`. Then use **Update and restart**
+in the weather widget's update panel to install the matching runtime. Under
+**Settings → Application**, confirm version **0.71.3 or newer**; the release
+must also support your running compositor. Updating the plugin alone does not
+replace the compiled app.
+
+Your saved locations, settings and bar placement are retained. Start
+**Live desktop** again after the update when you want effects running. If the
+release is still being published, wait for the supported release pin rather
+than bypassing compatibility or checksum checks.
 
 ### One-time bootstrap for existing installations
 
@@ -356,7 +376,7 @@ package directory, not the symlink itself.
 
 ## Desktop effects
 
-New effects builds target **Omarchy's Hyprland 0.57.2-12** (the exact source build is
+The v0.71.3 effects build targets **Omarchy's Hyprland 0.57.2-12** (the exact source build is
 recorded in `packaging/runtime.json`). Settings checks compatibility before
 activation, and incompatible compositor builds are refused before loading the
 plugin. After a Hyprland update, effects may remain unavailable until a matching
@@ -364,8 +384,9 @@ A Weather App release is available; forecast viewing continues to work.
 
 Omarchy's bundled `hyprbars` titlebar plugin can remain loaded. Weather effects
 preserve its exact plugin identity and include reserved titlebar geometry in
-their window masks. Other native plugins require a compatibility review;
-the app never unloads them to make room for weather effects.
+their window masks. Other native plugins cause the compatibility check to refuse
+activation until their compatibility has been reviewed; the app never unloads
+them to make room for weather effects.
 
 Desktop effects default to the monitor containing the app window when started.
 In Settings, check compatibility and optionally choose a specific enabled monitor;
@@ -688,7 +709,10 @@ diagnostic directory after inspecting its exact path.
 
 - **Missing or changed packaged files:** quit the app, then update or reinstall it.
 - **Effects unavailable:** use the compatibility check; verify the running
-  compositor version, current monitor and a matching app release.
+  compositor version, current monitor and a matching app release. If you just
+  updated Omarchy, complete its requested reboot first; installed packages can
+  be newer than the compositor still running. On Omarchy 4.6, update both the
+  plugin and runtime using the [upgrade steps](#upgrading-to-omarchy-46).
 - **Effects worker crash:** guarded recovery stops only an acknowledged native
   session. The app reports cleanup failure and retains diagnostic files rather
   than silently retrying. Quit and reopen the app after cleanup; a changed or
