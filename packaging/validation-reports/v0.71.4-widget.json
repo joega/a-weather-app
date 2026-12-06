@@ -23,7 +23,9 @@
     "unit_change_updates_within_one_second": true,
     "original_control_preferences_restored": true,
     "runtime_qml_errors": 0,
-    "temporary_input_device_disconnected": true
+    "temporary_input_device_disconnected": true,
+    "cold_launch_from_closed_app": true,
+    "show_hide_after_widget_owned_launch": true
   },
   "bar_configuration": {
     "replaced": "omarchy.weather",
