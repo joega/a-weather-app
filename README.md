@@ -100,7 +100,9 @@ and Polski. Follows your system language automatically, or switch instantly in
 
 ## Install on Omarchy
 
-The current compatibility target is Omarchy 4.5 with Qt 6.12 and Hyprland 0.56.2.
+Source builds target Omarchy 4.6 with Qt 6.12.1 and Omarchy's Hyprland 0.57.2-12
+package. The currently pinned v0.71.2 runtime targets Omarchy 4.5; its desktop
+effects require a matching new release on Omarchy 4.6.
 The bar follows Omarchy's live display-language selection; an explicit language
 chosen in the app takes precedence. Native desktop effects require a build
 matching the running compositor and are checked before activation.
@@ -354,11 +356,16 @@ package directory, not the symlink itself.
 
 ## Desktop effects
 
-The bundled effects target **Hyprland 0.56.2** (the exact source build is
+New effects builds target **Omarchy's Hyprland 0.57.2-12** (the exact source build is
 recorded in `packaging/runtime.json`). Settings checks compatibility before
 activation, and incompatible compositor builds are refused before loading the
 plugin. After a Hyprland update, effects may remain unavailable until a matching
 A Weather App release is available; forecast viewing continues to work.
+
+Omarchy's bundled `hyprbars` titlebar plugin can remain loaded. Weather effects
+preserve its exact plugin identity and include reserved titlebar geometry in
+their window masks. Other native plugins require a compatibility review;
+the app never unloads them to make room for weather effects.
 
 Desktop effects default to the monitor containing the app window when started.
 In Settings, check compatibility and optionally choose a specific enabled monitor;

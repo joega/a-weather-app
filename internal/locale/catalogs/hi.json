@@ -138,7 +138,7 @@
   "All severities, including unknown": "अज्ञात सहित सभी गंभीरता स्तर",
   "Allow urgent interruptions": "अत्यावश्यक सूचनाओं की अनुमति दें",
   "An existing launcher or icon differs. Nothing was overwritten. See the README launcher instructions to resolve it.": "मौजूदा लॉन्चर या आइकन अलग है। कुछ भी बदला नहीं गया। समाधान के लिए README के लॉन्चर निर्देश देखें।",
-  "Another native Hyprland plugin is loaded. Effects require an otherwise empty native plugin list; no plugins will be removed by this check.": "दूसरा मूल Hyprland प्लगइन लोड है। प्रभावों के लिए मूल प्लगइन सूची अन्यथा खाली होनी चाहिए; यह जाँच कोई प्लगइन नहीं हटाती।",
+  "Another native Hyprland plugin is loaded. Effects support Omarchy's titlebars only; no plugins will be removed by this check.": "एक अन्य मूल Hyprland प्लगइन लोड है। प्रभाव केवल Omarchy की टाइटल बार का समर्थन करते हैं; यह जाँच किसी भी प्लगइन को नहीं हटाएगी।",
   "App updates": "ऐप के अपडेट",
   "Appearance": "रूप",
   "Application": "अनुप्रयोग",

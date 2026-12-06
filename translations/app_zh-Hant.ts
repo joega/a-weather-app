@@ -672,8 +672,8 @@ Until %3 · %4</source>
     </message>
     <message>
       <location filename="../ui/qml/EffectsDrawer.qml" />
-      <source>Another native Hyprland plugin is loaded. Effects require an otherwise empty native plugin list; no plugins will be removed by this check.</source>
-      <translation>已加載其他原生 Hyprland 插件。特效要求沒有其他原生插件；此檢查不會移除任何插件。</translation>
+      <source>Another native Hyprland plugin is loaded. Effects support Omarchy's titlebars only; no plugins will be removed by this check.</source>
+      <translation>已載入其他 Hyprland 原生外掛。特效僅支援 Omarchy 的標題列；此檢查不會移除任何外掛。</translation>
     </message>
     <message>
       <location filename="../ui/qml/UpdatePanel.qml" />

@@ -338,11 +338,11 @@ SegmentPass::SegmentPass(std::shared_ptr<SegmentGPU> gpu, Vector2D logicalSize,
     validateSnapshot(m_size.x, m_size.y, m_segments, m_masks, m_maskedPrefix, m_far);
 }
 
-std::optional<CBox> SegmentPass::boundingBox() {
+std::optional<CBox> SegmentPass::boundingBox(Render::CRenderContext&) {
     return CBox{{0, 0}, m_size};
 }
 
-std::vector<UP<IPassElement>> SegmentPass::draw() try {
+std::vector<UP<IPassElement>> SegmentPass::draw(Render::CRenderContext& context) try {
     auto& gpu = *m_gpu->m_impl;
     if (gpu.stopped) {
         gpu.suppression = "stopped";
@@ -352,11 +352,11 @@ std::vector<UP<IPassElement>> SegmentPass::draw() try {
         gpu.suppression = {};
         return {};
     }
-    if (!g_pHyprRenderer || g_pHyprRenderer->m_bRenderingSnapshot) {
+    if (!g_pHyprRenderer || context.m_renderingSnapshot || context.m_renderingCapture) {
         gpu.suppression = "renderer_unavailable";
         return {};
     }
-    const auto& data = g_pHyprRenderer->renderData();
+    const auto& data = context.m_data;
     const auto monitor = data.pMonitor.lock();
     // glBackend() is weak over the compositor's unique-owned backend, so it
     // cannot be promoted to shared ownership. The synchronous render callback
@@ -373,8 +373,7 @@ std::vector<UP<IPassElement>> SegmentPass::draw() try {
         monitor->isMirror() || monitor->m_transform != WL_OUTPUT_TRANSFORM_NORMAL ||
         data.projectionType != Render::RPT_MONITOR ||
         (data.renderModif.enabled && !data.renderModif.modifs.empty()) ||
-        data.mouseZoomFactor != 1.0f ||
-        &g_pHyprRenderer->currentPass() != &g_pHyprRenderer->m_renderPass ||
+        data.mouseZoomFactor != 1.0f || &g_pHyprRenderer->currentPass(context) != &context.m_pass ||
         std::abs(monitor->m_size.x - m_size.x) > 0.01 ||
         std::abs(monitor->m_size.y - m_size.y) > 0.01) {
         gpu.suppression = "unsupported_transform";
@@ -405,7 +404,7 @@ std::vector<UP<IPassElement>> SegmentPass::draw() try {
     for (auto& segment : converted) {
         const float alpha = segment[8];
         const auto color = g_pHyprRenderer->getConvertedColor(
-            CHyprColor(segment[5] * alpha, segment[6] * alpha, segment[7] * alpha, alpha));
+            context, CHyprColor(segment[5] * alpha, segment[6] * alpha, segment[7] * alpha, alpha));
         if (!std::isfinite(color.r) || !std::isfinite(color.g) || !std::isfinite(color.b) ||
             !std::isfinite(color.a)) {
             gpu.suppression = "nonfinite_color";
@@ -417,7 +416,7 @@ std::vector<UP<IPassElement>> SegmentPass::draw() try {
         segment[8] = color.a;
     }
     const auto projection =
-        g_pHyprRenderer->projectBoxToTarget(CBox{{0, 0}, monitor->m_transformedSize})
+        g_pHyprRenderer->projectBoxToTarget(context, CBox{{0, 0}, monitor->m_transformedSize})
             .transpose()
             .getMatrix();
     glUseProgram(gpu.program);
@@ -431,7 +430,8 @@ std::vector<UP<IPassElement>> SegmentPass::draw() try {
     glBindBuffer(GL_ARRAY_BUFFER, gpu.buffer);
     if (!converted.empty())
         glBufferSubData(GL_ARRAY_BUFFER, 0, converted.size() * sizeof(Segment), converted.data());
-    const auto farColor = g_pHyprRenderer->getConvertedColor(CHyprColor(0.62f, 0.83f, 1.0f, 1.0f));
+    const auto farColor =
+        g_pHyprRenderer->getConvertedColor(context, CHyprColor(0.62f, 0.83f, 1.0f, 1.0f));
     glUniform4f(gpu.farParameters, m_far.speed, m_far.wind, m_far.length, m_far.width);
     glUniform3f(gpu.farColor, farColor.r, farColor.g, farColor.b);
     glUniform1f(gpu.farTime, m_far.time);

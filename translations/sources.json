@@ -381,7 +381,7 @@
   "An existing launcher or icon differs. Nothing was overwritten. See the README launcher instructions to resolve it.": [
     "ui/qml/EffectsDrawer.qml"
   ],
-  "Another native Hyprland plugin is loaded. Effects require an otherwise empty native plugin list; no plugins will be removed by this check.": [
+  "Another native Hyprland plugin is loaded. Effects support Omarchy's titlebars only; no plugins will be removed by this check.": [
     "ui/qml/EffectsDrawer.qml"
   ],
   "App updates": [

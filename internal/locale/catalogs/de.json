@@ -138,7 +138,7 @@
   "All severities, including unknown": "Alle Schweregrade, einschließlich unbekannter",
   "Allow urgent interruptions": "Dringende Unterbrechungen erlauben",
   "An existing launcher or icon differs. Nothing was overwritten. See the README launcher instructions to resolve it.": "Ein vorhandener Starter oder ein Symbol weicht ab. Es wurde nichts überschrieben. Folgen Sie zur Behebung der Starter-Anleitung in der README.",
-  "Another native Hyprland plugin is loaded. Effects require an otherwise empty native plugin list; no plugins will be removed by this check.": "Ein anderes natives Hyprland-Plugin ist geladen. Effekte benötigen eine ansonsten leere Liste nativer Plugins; diese Prüfung entfernt keine Plugins.",
+  "Another native Hyprland plugin is loaded. Effects support Omarchy's titlebars only; no plugins will be removed by this check.": "Ein weiteres natives Hyprland-Plugin ist geladen. Die Effekte unterstützen nur die Titelleisten von Omarchy; diese Prüfung entfernt keine Plugins.",
   "App updates": "App-Updates",
   "Appearance": "Darstellung",
   "Application": "Anwendung",

@@ -132,7 +132,7 @@
   "All severities, including unknown": "알 수 없음을 포함한 모든 심각도",
   "Allow urgent interruptions": "긴급 알림 허용",
   "An existing launcher or icon differs. Nothing was overwritten. See the README launcher instructions to resolve it.": "기존 실행 아이콘 또는 이미지가 다릅니다. 덮어쓴 내용은 없습니다. README의 실행 아이콘 안내를 확인해 주세요.",
-  "Another native Hyprland plugin is loaded. Effects require an otherwise empty native plugin list; no plugins will be removed by this check.": "다른 네이티브 Hyprland 플러그인이 로드되어 있습니다. 효과를 사용하려면 다른 네이티브 플러그인이 없어야 하며 이 확인으로 플러그인을 제거하지는 않습니다.",
+  "Another native Hyprland plugin is loaded. Effects support Omarchy's titlebars only; no plugins will be removed by this check.": "다른 Hyprland 네이티브 플러그인이 로드되어 있습니다. 효과는 Omarchy의 제목 표시줄만 지원하며, 이 확인에서는 플러그인을 제거하지 않습니다.",
   "App updates": "앱 업데이트",
   "Appearance": "화면 표시",
   "Application": "앱",

@@ -55,6 +55,7 @@ type nativeBackend struct {
 	root, instance, output, starttime, display string
 	pid                                        int
 	inventoryValue                             []any
+	baselineValue                              []any
 	env                                        []string
 }
 
@@ -137,7 +138,7 @@ func (b *nativeBackend) native(ctx context.Context, command string) (object, err
 		return nil, e
 	}
 	if b.inventoryValue == nil {
-		if command == "status" && len(inventory) == 0 {
+		if command == "status" && ValidatePluginBaseline(inventory) == nil {
 			return object{"enabled": false}, nil
 		}
 		return nil, errors.New("plugin ownership unknown")
@@ -280,9 +281,13 @@ func (b *nativeBackend) preflight(ctx context.Context, instance, output string) 
 		return 0, e
 	}
 	inventory, e := b.inventory(ctx)
-	if e != nil || len(inventory) != 0 {
-		return 0, errors.New("plugin inventory must be empty")
+	if e != nil {
+		return 0, e
 	}
+	if e = ValidatePluginBaseline(inventory); e != nil {
+		return 0, e
+	}
+	b.baselineValue = inventory
 	v, e := b.ctl(ctx, true, "monitors", "all")
 	if e != nil {
 		return 0, e
@@ -313,6 +318,10 @@ func (b *nativeBackend) preflight(ctx context.Context, instance, output string) 
 	return int(id), nil
 }
 func (b *nativeBackend) load(ctx context.Context) error {
+	before, e := b.inventory(ctx)
+	if e != nil || !reflect.DeepEqual(before, b.baselineValue) {
+		return errors.New("plugin baseline changed before load")
+	}
 	reply, loadError := b.ctl(ctx, false, "plugin", "load", filepath.Join(b.root, pluginRelative))
 	if loadError == nil && strings.ToLower(text(reply)) != "ok" {
 		loadError = errors.New("plugin load rejected")
@@ -321,7 +330,7 @@ func (b *nativeBackend) load(ctx context.Context) error {
 	if e != nil {
 		return e
 	}
-	if len(inventory) != 1 || obj(inventory[0])["name"] != "a-weather-app-frame-alignment" {
+	if !pluginLoadMatches(b.baselineValue, inventory) {
 		return errors.New("unexpected plugin inventory after load")
 	}
 	b.inventoryValue = inventory
@@ -332,7 +341,7 @@ func (b *nativeBackend) unload(ctx context.Context) error {
 	if e != nil {
 		return e
 	}
-	if len(inventory) == 0 {
+	if reflect.DeepEqual(inventory, b.baselineValue) {
 		b.inventoryValue = nil
 		return nil
 	}
@@ -344,7 +353,7 @@ func (b *nativeBackend) unload(ctx context.Context) error {
 		return e
 	}
 	inventory, e = b.inventory(ctx)
-	if e != nil || strings.ToLower(text(reply)) != "ok" || len(inventory) != 0 {
+	if e != nil || strings.ToLower(text(reply)) != "ok" || !reflect.DeepEqual(inventory, b.baselineValue) {
 		return errors.New("owned plugin unload verification failed")
 	}
 	b.inventoryValue = nil

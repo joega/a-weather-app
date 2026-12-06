@@ -1,6 +1,6 @@
 #include <hyprland/src/plugins/PluginAPI.hpp>
 #include <hyprland/src/desktop/state/WindowState.hpp>
-#include <hyprland/src/desktop/view/Window.hpp>
+#include <hyprland/src/desktop/view/window/Window.hpp>
 #include <hyprland/src/render/Renderer.hpp>
 #include <hyprland/src/managers/fullscreen/FullscreenController.hpp>
 #include <hyprland/src/protocols/SessionLock.hpp>
@@ -25,8 +25,8 @@ struct Target {
     PHLMONITORREF previousMonitor;
 };
 HANDLE handle = nullptr;
-SP<SHyprCtlCommand> command;
-SP<SHyprCtlCommand> rainCommand;
+SP<IPC::Socket1::SCommand> command;
+SP<IPC::Socket1::SCommand> rainCommand;
 CHyprSignalListener preListener, prepareListener, stageListener;
 std::array<Target, 8> targets;
 std::size_t count = 0;
@@ -57,7 +57,7 @@ std::optional<CBox> rule(const Target& target, PHLMONITOR monitor) {
     for (const auto& window : windows) {
         if (!window || reinterpret_cast<std::uintptr_t>(window.get()) != target.address)
             continue;
-        if (window->m_stableID != target.stable || !window->m_isMapped ||
+        if (window->metadata().stableID() != target.stable || !window->mapped() ||
             window->m_monitor != monitor || window->m_workspace != monitor->m_activeWorkspace ||
             !g_pHyprRenderer->shouldRenderWindow(window, monitor))
             return {};
@@ -93,13 +93,14 @@ void precheck(PHLMONITOR monitor) {
         }
     }
 }
-void stage(eRenderStage stage) {
-    if (stage == RENDER_POST_WINDOWS)
-        AWeatherApp::rainStage();
-    if (stage != RENDER_POST_WINDOWS || !active() || !g_pHyprRenderer ||
-        g_pHyprRenderer->m_bRenderingSnapshot)
+void stage(Event::SRenderStageEvent event) {
+    if (event.stage != RENDER_POST_WINDOWS || !event.context)
         return;
-    const auto monitor = g_pHyprRenderer->renderData().pMonitor.lock();
+    auto& context = event.context->get();
+    AWeatherApp::rainStage(context);
+    if (!active() || !g_pHyprRenderer || context.m_renderingSnapshot || context.m_renderingCapture)
+        return;
+    const auto monitor = context.m_data.pMonitor.lock();
     ++stageFrames;
     for (std::size_t i = 0; i < count; ++i) {
         auto box = rule(targets[i], monitor);
@@ -110,7 +111,7 @@ void stage(eRenderStage stage) {
         CRectPassElement::SRectData data;
         data.box = box->translate(-monitor->m_position).scale(monitor->m_scale);
         data.color = CHyprColor(1.0, 0.0, 1.0, 0.85);
-        g_pHyprRenderer->addPassElement(makeUnique<CRectPassElement>(data));
+        g_pHyprRenderer->addPassElement(context, makeUnique<CRectPassElement>(data));
         ++rulesEmitted;
     }
 }
@@ -121,7 +122,8 @@ std::string status() {
            ",\"stage_frames\":" + std::to_string(stageFrames) +
            ",\"rules_emitted\":" + std::to_string(rulesEmitted) + "}";
 }
-std::string request(eHyprCtlOutputFormat, std::string input) {
+IPC::Socket1::SResponse request(const IPC::Socket1::SRequest& request) {
+    const auto& input = request.command;
     if (input.size() > 1024)
         return "{\"error\":\"request_limit\"}";
     std::istringstream stream(input);
@@ -165,10 +167,10 @@ std::string request(eHyprCtlOutputFormat, std::string input) {
                 return "{\"error\":\"duplicate_address\"}";
         bool found = false;
         for (const auto& window : windows) {
-            if (window && window->m_isMapped &&
+            if (window && window->mapped() &&
                 reinterpret_cast<std::uintptr_t>(window.get()) == address) {
                 next[nextCount].address = address;
-                next[nextCount].stable = window->m_stableID;
+                next[nextCount].stable = window->metadata().stableID();
                 found = true;
                 break;
             }
@@ -213,13 +215,17 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE pluginHandle) {
             "a-weather-app alignment: compositor globals unavailable or privately bound");
     handle = pluginHandle;
     command =
-        HyprlandAPI::registerHyprCtlCommand(handle, {"a-weather-app:alignment", false, request});
+        HyprlandAPI::registerHyprCtlCommand(handle, {.name = "a-weather-app:alignment",
+                                                     .match = IPC::Socket1::COMMAND_MATCH_PREFIX,
+                                                     .handler = request});
     if (!command)
         throw std::runtime_error("a-weather-app alignment: registration failed");
     rainCommand = HyprlandAPI::registerHyprCtlCommand(
-        handle, {"a-weather-app:rain", false, [](eHyprCtlOutputFormat, std::string input) {
+        handle, {.name = "a-weather-app:rain",
+                 .match = IPC::Socket1::COMMAND_MATCH_PREFIX,
+                 .handler = [](const IPC::Socket1::SRequest& request) -> IPC::Socket1::SResponse {
                      try {
-                         return AWeatherApp::rainRequest(std::move(input));
+                         return AWeatherApp::rainRequest(request.command);
                      } catch (...) {
                          return std::string("{\"error\":\"rain_request_failed\"}");
                      }

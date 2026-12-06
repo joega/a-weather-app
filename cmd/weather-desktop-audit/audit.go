@@ -37,6 +37,8 @@ type audit struct {
 	crashWorker, crashInjected                        bool
 	previewOnly                                       bool
 	previewRounds                                     int
+	verifyRendering, renderingVerified                bool
+	renderCondition                                   string
 	crashRecoveryVerified, crashRestartVerified       bool
 	expectedGuardianFailure                           bool
 	guardCancel                                       context.CancelFunc
@@ -327,6 +329,34 @@ func (a *audit) liveStatus(ctx context.Context, generation float64, controls obj
 
 var errControlsPending = errors.New("native control acknowledgement pending")
 
+func renderingObserved(native object) bool {
+	return numberOf(objectOf(native["performance"])["geometry_accepted"]) > 2 &&
+		numberOf(native["draw_calls"]) > 0 && native["gpu_suppression"] == ""
+}
+
+func (a *audit) awaitRendering(ctx context.Context, generation float64) error {
+	ctx, cancel := context.WithTimeout(ctx, 8*time.Second)
+	defer cancel()
+	var native object
+	for {
+		value, err := a.ctl(ctx, "a-weather-app:rain", "status")
+		if err != nil {
+			return err
+		}
+		native = objectOf(value)
+		if native["enabled"] != true || numberOf(native["session_generation"]) != generation {
+			return errors.New("render preview generation changed")
+		}
+		if renderingObserved(native) {
+			a.renderingVerified = true
+			return a.record("assertion", object{"phase": "native-rendering", "condition": a.renderCondition, "native": native})
+		}
+		if err = wait(ctx, 250*time.Millisecond); err != nil {
+			return fmt.Errorf("native rendering not observed: %w; last status: %v", err, native)
+		}
+	}
+}
+
 func (a *audit) awaitControls(ctx context.Context, generation float64, controls object) error {
 	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
@@ -345,7 +375,7 @@ func (a *audit) awaitControls(ctx context.Context, generation float64, controls 
 }
 
 func (a *audit) exercise(ctx context.Context) error {
-	initial := object{"mode": "manual", "manual": object{"condition": "rain"}, "strength": "subtle", "lightning_enabled": false, "reduced_motion": false, "fps": float64(30), "window_physics": false, "accumulation": false, "pause_fullscreen": true}
+	initial := object{"mode": "manual", "manual": object{"condition": a.renderCondition}, "strength": "subtle", "lightning_enabled": false, "reduced_motion": false, "fps": float64(30), "window_physics": false, "accumulation": false, "pause_fullscreen": true}
 	if e := a.controls(ctx, initial); e != nil {
 		return e
 	}
@@ -353,7 +383,11 @@ func (a *audit) exercise(ctx context.Context) error {
 		if e := a.check(ctx); e != nil {
 			return e
 		}
-		reply, e := a.request(ctx, 45*time.Second, "start_effects", object{"duration": float64(2)})
+		duration := 2.
+		if a.verifyRendering {
+			duration = 12
+		}
+		reply, e := a.request(ctx, 45*time.Second, "start_effects", object{"duration": duration})
 		if e != nil {
 			return e
 		}
@@ -363,6 +397,11 @@ func (a *audit) exercise(ctx context.Context) error {
 		}
 		if e = a.captureTree(); e != nil {
 			return e
+		}
+		if a.verifyRendering {
+			if e = a.awaitRendering(ctx, numberOf(state["session_generation"])); e != nil {
+				return e
+			}
 		}
 		if e = a.stopped(ctx, fmt.Sprintf("finite-preview-%d", round)); e != nil {
 			return e

@@ -1,5 +1,38 @@
 package effects
 
+import "strconv"
+
+type workspaceRef struct {
+	kind, address string
+}
+
+// Hyprland 0.57 uses typed addresses and omits numeric IDs for named workspaces.
+// Retain the old ID form for recorded fixtures and earlier compositor replies.
+func workspaceReference(value any) (workspaceRef, bool) {
+	m := obj(value)
+	if kind, typed := m["type"]; typed {
+		address, ok := m["address"].(string)
+		if !ok || len(address) > 255 {
+			return workspaceRef{}, false
+		}
+		if kind == "" && address == "" {
+			return workspaceRef{}, true
+		}
+		if (kind != "normal" && kind != "special") || address == "" {
+			return workspaceRef{}, false
+		}
+		return workspaceRef{kind: text(kind), address: address}, true
+	}
+	id, ok := signedInteger(m["id"])
+	if !ok {
+		return workspaceRef{}, false
+	}
+	if id == 0 {
+		return workspaceRef{}, true
+	}
+	return workspaceRef{kind: "legacy", address: strconv.FormatInt(id, 10)}, true
+}
+
 // policyDecision mirrors the native host's fail-closed presentation contract.
 func policyDecision(monitors, clients any, output string, lock object) string {
 	metadata := policyMetadataDecision(monitors, clients, output)
@@ -59,11 +92,11 @@ func policyMetadataDecision(monitors, clients any, output string) string {
 	if !power {
 		return "dpms_off"
 	}
-	ws, wok := signedInteger(obj(m["activeWorkspace"])["id"])
-	if !wok {
+	ws, wok := workspaceReference(m["activeWorkspace"])
+	if !wok || ws == (workspaceRef{}) {
 		return "invalid_metadata"
 	}
-	special, sok := signedInteger(obj(m["specialWorkspace"])["id"])
+	special, sok := workspaceReference(m["specialWorkspace"])
 	for _, v := range cs {
 		c := obj(v)
 		monitor, valid := signedInteger(c["monitor"])
@@ -81,12 +114,12 @@ func policyMetadataDecision(monitors, clients any, output string) string {
 		if c["mapped"] != true || c["hidden"] == true {
 			continue
 		}
-		cws, valid := signedInteger(obj(c["workspace"])["id"])
+		cws, valid := workspaceReference(c["workspace"])
 		full, fok := integer(c["fullscreen"])
 		if !valid || !fok || full > 2 {
 			return "invalid_metadata"
 		}
-		if (c["pinned"] == true || cws == ws || (sok && special != 0 && cws == special)) && full == 2 {
+		if (c["pinned"] == true || cws == ws || (sok && special != (workspaceRef{}) && cws == special)) && full == 2 {
 			return "fullscreen"
 		}
 	}

@@ -132,7 +132,7 @@
   "All severities, including unknown": "所有嚴重程度，包括未知",
   "Allow urgent interruptions": "允許緊急通知打斷",
   "An existing launcher or icon differs. Nothing was overwritten. See the README launcher instructions to resolve it.": "現有啓動器或圖標不同。沒有覆蓋任何內容。請查看 README 中的啓動器說明來解決。",
-  "Another native Hyprland plugin is loaded. Effects require an otherwise empty native plugin list; no plugins will be removed by this check.": "已加載其他原生 Hyprland 插件。特效要求沒有其他原生插件；此檢查不會移除任何插件。",
+  "Another native Hyprland plugin is loaded. Effects support Omarchy's titlebars only; no plugins will be removed by this check.": "已載入其他 Hyprland 原生外掛。特效僅支援 Omarchy 的標題列；此檢查不會移除任何外掛。",
   "App updates": "應用程式更新",
   "Appearance": "外觀",
   "Application": "應用程式",

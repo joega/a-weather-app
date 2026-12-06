@@ -149,7 +149,7 @@ func (m *Manager) CheckOutput(ctx context.Context, monitorHint string) object {
 		inventory, e := b.inventory(ctx)
 		if e != nil {
 			reason = "session_unavailable"
-		} else if len(inventory) > 0 {
+		} else if ValidatePluginBaseline(inventory) != nil {
 			reason = "plugin_conflict"
 		} else if _, e = os.Stat(filepath.Join(m.root, pluginRelative)); e != nil {
 			reason = "native_missing"
@@ -457,7 +457,8 @@ func (m *Manager) fallback(ctx context.Context, ownership object) error {
 	inventory, iok := ownership["plugin_inventory"].([]any)
 	instance := text(ownership["instance"])
 	start := text(ownership["starttime"])
-	if !gok || g <= 0 || !pok || pid <= 0 || pid > 2147483647 || !iok || len(inventory) != 1 || !instancePattern.MatchString(instance) || start == "" {
+	baseline, baselineErr := ownedPluginBaseline(inventory)
+	if !gok || g <= 0 || !pok || pid <= 0 || pid > 2147483647 || !iok || baselineErr != nil || !instancePattern.MatchString(instance) || start == "" {
 		return errors.New("effects ownership acknowledgement invalid")
 	}
 	b := m.backendFactory()
@@ -465,6 +466,7 @@ func (m *Manager) fallback(ctx context.Context, ownership object) error {
 	b.pid = int(pid)
 	b.starttime = start
 	b.inventoryValue = inventory
+	b.baselineValue = baseline
 	if e := b.identity(); e != nil {
 		return e
 	}
@@ -472,7 +474,7 @@ func (m *Manager) fallback(ctx context.Context, ownership object) error {
 	if e != nil {
 		return e
 	}
-	if len(current) == 0 {
+	if reflect.DeepEqual(current, baseline) {
 		return nil
 	}
 	if !reflect.DeepEqual(current, inventory) {

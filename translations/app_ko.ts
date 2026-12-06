@@ -672,8 +672,8 @@ Until %3 · %4</source>
     </message>
     <message>
       <location filename="../ui/qml/EffectsDrawer.qml" />
-      <source>Another native Hyprland plugin is loaded. Effects require an otherwise empty native plugin list; no plugins will be removed by this check.</source>
-      <translation>다른 네이티브 Hyprland 플러그인이 로드되어 있습니다. 효과를 사용하려면 다른 네이티브 플러그인이 없어야 하며 이 확인으로 플러그인을 제거하지는 않습니다.</translation>
+      <source>Another native Hyprland plugin is loaded. Effects support Omarchy's titlebars only; no plugins will be removed by this check.</source>
+      <translation>다른 Hyprland 네이티브 플러그인이 로드되어 있습니다. 효과는 Omarchy의 제목 표시줄만 지원하며, 이 확인에서는 플러그인을 제거하지 않습니다.</translation>
     </message>
     <message>
       <location filename="../ui/qml/UpdatePanel.qml" />

@@ -144,7 +144,7 @@
   "All severities, including unknown": "Усі рівні серйозності, включно з невідомим",
   "Allow urgent interruptions": "Дозволити термінові сповіщення",
   "An existing launcher or icon differs. Nothing was overwritten. See the README launcher instructions to resolve it.": "Наявний засіб запуску або значок відрізняється. Нічого не перезаписано. Для вирішення дивіться інструкції в README.",
-  "Another native Hyprland plugin is loaded. Effects require an otherwise empty native plugin list; no plugins will be removed by this check.": "Завантажено інший нативний плагін Hyprland. Для ефектів решта списку нативних плагінів має бути порожньою; ця перевірка не видаляє плагіни.",
+  "Another native Hyprland plugin is loaded. Effects support Omarchy's titlebars only; no plugins will be removed by this check.": "Завантажено інший нативний плагін Hyprland. Ефекти підтримують лише заголовки вікон Omarchy; ця перевірка не видалятиме жодних плагінів.",
   "App updates": "Оновлення програми",
   "Appearance": "Вигляд",
   "Application": "Програма",

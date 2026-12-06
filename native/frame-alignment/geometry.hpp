@@ -2,8 +2,17 @@
 #include "../physics/simulation.hpp"
 #include <hyprland/src/desktop/DesktopTypes.hpp>
 
+namespace Render {
+class CRenderContext;
+}
+
 namespace AWeatherApp {
 namespace physics = ::a_weather_app::physics;
+struct GeometryContext {
+    std::uint32_t monitor{};
+    std::array<char, 256> workspace{};
+    bool operator==(const GeometryContext&) const = default;
+};
 struct GeometrySnapshot {
     std::array<physics::Support, physics::support_cap> supports{};
     std::size_t count{};
@@ -15,7 +24,7 @@ struct GeometrySnapshot {
     // detaches their reservoir once, without resetting surviving reservoirs.
     std::array<physics::Rect, physics::support_cap> extra_masks{};
     std::size_t extra_mask_count{};
-    std::uint64_t context{};
+    GeometryContext context;
     bool valid{};
     const char* reason = "not_captured";
 };
@@ -23,5 +32,5 @@ struct GeometrySnapshot {
 // compositor windows survive this call. Coordinates are monitor-local LOGICAL
 // units, including spans; multiply by monitor scale only at presentation.
 // Invalid means reset simulation context and draw nothing, not window closure.
-GeometrySnapshot captureGeometry(PHLMONITOR monitor);
+GeometrySnapshot captureGeometry(Render::CRenderContext& context, PHLMONITOR monitor);
 } // namespace AWeatherApp

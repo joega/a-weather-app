@@ -672,8 +672,8 @@ Hingga %3 · %4</translation>
     </message>
     <message>
       <location filename="../ui/qml/EffectsDrawer.qml" />
-      <source>Another native Hyprland plugin is loaded. Effects require an otherwise empty native plugin list; no plugins will be removed by this check.</source>
-      <translation>Plugin native Hyprland lain dimuat. Efek memerlukan daftar plugin native yang kosong; pemeriksaan ini tidak menghapus plugin apa pun.</translation>
+      <source>Another native Hyprland plugin is loaded. Effects support Omarchy's titlebars only; no plugins will be removed by this check.</source>
+      <translation>Plugin native Hyprland lain sedang dimuat. Efek hanya mendukung bilah judul Omarchy; pemeriksaan ini tidak akan menghapus plugin apa pun.</translation>
     </message>
     <message>
       <location filename="../ui/qml/UpdatePanel.qml" />

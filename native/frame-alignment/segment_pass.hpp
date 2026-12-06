@@ -54,11 +54,11 @@ class SegmentPass final : public IPassElement {
     SegmentPass(std::shared_ptr<SegmentGPU> gpu, Vector2D logicalSize,
                 std::vector<Segment> segments, std::vector<Mask> masks = {},
                 std::size_t maskedPrefix = 0, Far far = {});
-    std::vector<UP<IPassElement>> draw() override;
-    bool needsLiveBlur() override {
+    std::vector<UP<IPassElement>> draw(Render::CRenderContext& context) override;
+    bool needsLiveBlur(Render::CRenderContext&) override {
         return false;
     }
-    bool needsPrecomputeBlur() override {
+    bool needsPrecomputeBlur(Render::CRenderContext&) override {
         return false;
     }
     const char* passName() override {
@@ -67,8 +67,8 @@ class SegmentPass final : public IPassElement {
     ePassElementType type() override {
         return EK_CUSTOM;
     }
-    std::optional<CBox> boundingBox() override;
-    CRegion opaqueRegion() override {
+    std::optional<CBox> boundingBox(Render::CRenderContext&) override;
+    CRegion opaqueRegion(Render::CRenderContext&) override {
         return {};
     }
 

@@ -132,7 +132,7 @@
   "All severities, including unknown": "不明を含むすべての重要度",
   "Allow urgent interruptions": "緊急の通知を許可",
   "An existing launcher or icon differs. Nothing was overwritten. See the README launcher instructions to resolve it.": "既存のランチャーまたはアイコンと異なります。上書きはしていません。READMEのランチャー手順を確認してください。",
-  "Another native Hyprland plugin is loaded. Effects require an otherwise empty native plugin list; no plugins will be removed by this check.": "別のネイティブHyprlandプラグインが読み込まれています。効果には他のネイティブプラグインがない状態が必要です。この確認でプラグインを削除することはありません。",
+  "Another native Hyprland plugin is loaded. Effects support Omarchy's titlebars only; no plugins will be removed by this check.": "別の Hyprland ネイティブプラグインが読み込まれています。エフェクトは Omarchy のタイトルバーのみをサポートします。このチェックでプラグインが削除されることはありません。",
   "App updates": "アプリの更新",
   "Appearance": "表示",
   "Application": "アプリ",

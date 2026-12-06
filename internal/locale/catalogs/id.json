@@ -132,7 +132,7 @@
   "All severities, including unknown": "Semua tingkat keparahan, termasuk tidak diketahui",
   "Allow urgent interruptions": "Izinkan interupsi mendesak",
   "An existing launcher or icon differs. Nothing was overwritten. See the README launcher instructions to resolve it.": "Peluncur atau ikon yang sudah ada berbeda. Tidak ada yang ditimpa. Lihat petunjuk peluncur di README untuk menyelesaikannya.",
-  "Another native Hyprland plugin is loaded. Effects require an otherwise empty native plugin list; no plugins will be removed by this check.": "Plugin native Hyprland lain dimuat. Efek memerlukan daftar plugin native yang kosong; pemeriksaan ini tidak menghapus plugin apa pun.",
+  "Another native Hyprland plugin is loaded. Effects support Omarchy's titlebars only; no plugins will be removed by this check.": "Plugin native Hyprland lain sedang dimuat. Efek hanya mendukung bilah judul Omarchy; pemeriksaan ini tidak akan menghapus plugin apa pun.",
   "App updates": "Pembaruan aplikasi",
   "Appearance": "Tampilan",
   "Application": "Aplikasi",

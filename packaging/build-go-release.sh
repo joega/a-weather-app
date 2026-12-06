@@ -64,6 +64,7 @@ for copy in "${release_copies[@]}"; do
       run_phase go-vet go vet ./...
       run_phase translation-coverage bash scripts/i18n_catalogs.sh --check --complete
       run_phase qt-tests make -C native/qt test
+      run_phase wayland-activation make -C native/qt test-wayland-activation
       run_phase native-format make check-native-qml-format
       run_phase native-analysis make check-native-analysis
       run_phase qml-analysis make check-qml-analysis

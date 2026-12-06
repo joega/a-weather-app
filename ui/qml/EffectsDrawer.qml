@@ -94,7 +94,7 @@ GlassPanel {
             output_unavailable: I18n.t("The selected monitor is no longer available. Check again to refresh the monitor list."),
             output_selection_required: I18n.t("Choose which monitor should show desktop effects. Other monitors stay available."),
             unsupported_output: I18n.t("Desktop effects require a physical, unrotated SDR monitor within the supported size limits. The forecast app remains available."),
-            plugin_conflict: I18n.t("Another native Hyprland plugin is loaded. Effects require an otherwise empty native plugin list; no plugins will be removed by this check."),
+            plugin_conflict: I18n.t("Another native Hyprland plugin is loaded. Effects support Omarchy's titlebars only; no plugins will be removed by this check."),
             native_missing: I18n.t("Desktop effects components are missing. Update or reinstall A Weather App, then check again."),
             native_incompatible: I18n.t("Desktop effects do not match this Hyprland build or the compatibility check failed. Update A Weather App for a matching release. Forecasts remain available."),
             activation_failed: I18n.t("The desktop changed or effects could not start. Check compatibility again before retrying.")

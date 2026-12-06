@@ -1,11 +1,13 @@
 #include "geometry.hpp"
 #include "geometry_math.hpp"
-#include <hyprland/src/desktop/Workspace.hpp>
+#include <hyprland/src/workspace/HLWorkspace.hpp>
 #include <hyprland/src/desktop/state/WindowState.hpp>
 #include <hyprland/src/desktop/state/FocusState.hpp>
 #include <hyprland/src/desktop/state/FadingOutState.hpp>
 #include <hyprland/src/desktop/state/WindowFadeout.hpp>
-#include <hyprland/src/desktop/view/Window.hpp>
+#include <hyprland/src/desktop/view/window/Window.hpp>
+#include <hyprland/src/desktop/view/window/WindowPresentation.hpp>
+#include <hyprland/src/desktop/view/window/WindowEffectsController.hpp>
 #include <hyprland/src/render/Renderer.hpp>
 #include <hyprland/src/managers/fullscreen/FullscreenController.hpp>
 #include <hyprland/src/protocols/SessionLock.hpp>
@@ -29,7 +31,7 @@ bool bounded(double value, double limit) {
 
 } // namespace
 
-GeometrySnapshot captureGeometry(PHLMONITOR monitor) {
+GeometrySnapshot captureGeometry(Render::CRenderContext& context, PHLMONITOR monitor) {
     if (!g_pHyprRenderer || !monitor || !monitor->m_enabled || monitor->isMirror() ||
         !monitor->m_dpmsStatus)
         return reject("monitor_unavailable");
@@ -37,25 +39,28 @@ GeometrySnapshot captureGeometry(PHLMONITOR monitor) {
         return reject("session_lock");
     if (!Fullscreen::controller() || Fullscreen::controller()->hasFullscreen(monitor))
         return reject("fullscreen");
-    const auto& render = g_pHyprRenderer->renderData();
-    if (g_pHyprRenderer->m_bRenderingSnapshot || render.pMonitor.lock() != monitor ||
+    const auto& render = context.m_data;
+    if (!context.active() || context.readOnlyEffects() || &context != &g_pHyprRenderer->context() ||
+        &g_pHyprRenderer->currentPass(context) != &context.m_pass || context.m_renderingSnapshot ||
+        context.m_renderingCapture || render.pMonitor.lock() != monitor ||
         render.projectionType != Render::RPT_MONITOR ||
         (render.renderModif.enabled && !render.renderModif.modifs.empty()) ||
         render.mouseZoomFactor != 1.0f || monitor->m_transform != WL_OUTPUT_TRANSFORM_NORMAL)
         return reject("render_transform");
     const auto workspace = monitor->m_activeWorkspace;
-    if (!workspace || workspace->inert() || workspace->m_isSpecialWorkspace ||
+    if (!workspace || workspace->type() == Workspace::eWorkspaceType::SPECIAL ||
         monitor->m_activeSpecialWorkspace)
         return reject("special_or_missing_workspace");
-    if (!workspace->m_visible || workspace->m_forceRendering || !workspace->m_renderOffset ||
+    if (!workspace->visible() || workspace->m_forceRendering || !workspace->m_renderOffset ||
         !workspace->m_alpha || workspace->m_renderOffset->isBeingAnimated() ||
         workspace->m_alpha->isBeingAnimated() || !zero(workspace->m_renderOffset->value()) ||
         workspace->m_alpha->value() != 1.0f)
         return reject("workspace_transition");
-    // Pack the full accepted ID domains; reject wider IDs instead of hashing
-    // potentially distinct monitor/workspace contexts into the same reset key.
+    // Workspace addresses cover numbered and named workspaces in Hyprland 0.57.
+    // Keep the bounded address itself so distinct contexts cannot hash-collide.
+    const auto& workspaceAddress = workspace->addressableName();
     if (monitor->m_id < 0 || static_cast<std::uint64_t>(monitor->m_id) > UINT32_MAX ||
-        workspace->m_id < INT32_MIN || workspace->m_id > INT32_MAX)
+        workspaceAddress.empty() || workspaceAddress.size() >= GeometryContext{}.workspace.size())
         return reject("context_id_range");
     if (!bounded(monitor->m_position.x, 32768) || !bounded(monitor->m_position.y, 32768) ||
         !bounded(monitor->m_size.x, 16384) || !bounded(monitor->m_size.y, 16384) ||
@@ -72,23 +77,25 @@ GeometrySnapshot captureGeometry(PHLMONITOR monitor) {
     std::size_t count = 0;
     GeometrySnapshot result;
     for (const auto& window : windows) {
-        if (window && window->m_isMapped) {
-            if (!window->m_stableID)
+        if (window && window->mapped()) {
+            if (!window->metadata().stableID())
                 return reject("zero_stable_id");
-            result.mapped_ids[result.mapped_count++] = window->m_stableID;
+            result.mapped_ids[result.mapped_count++] = window->metadata().stableID();
         }
-        if (!window || !window->m_isMapped || window->isHidden() ||
+        if (!window || !window->mapped() || window->isHidden() ||
             !g_pHyprRenderer->shouldRenderWindow(window, monitor))
             continue;
         // renderWindow skips a completely invisible stable-alpha client.
-        if (window->effectiveAlpha() == 0.0f && !window->alpha().isBeingAnimated())
+        if (window->presentation().alphaTotal() == 0.0f && !window->alpha().isBeingAnimated())
             continue;
         if (window->m_monitor != monitor || window->m_workspace != workspace ||
-            window->m_monitorMovedFrom != -1)
+            window->presentation().movingFromMonitor())
             return reject("cross_workspace_or_monitor");
-        if (window->m_pinned || !window->m_transformers.empty() || !zero(window->m_floatingOffset))
+        if ((window->m_state & Desktop::View::WINDOW_STATE_PINNED) ||
+            window->effects().hasActiveTransformers() ||
+            !zero(window->presentation().floatingOffset()))
             return reject("client_transform");
-        if (window->m_popupHead && window->m_popupHead->popupTreeCount() > 0)
+        if (window->popupMappedTreeSize() > 0)
             return reject("client_popup");
         // Fading client bodies are outside this first ordinary-workspace model.
         // Ordinary position/size animations remain fully supported.
@@ -96,42 +103,47 @@ GeometrySnapshot captureGeometry(PHLMONITOR monitor) {
              {Desktop::View::WINDOW_ALPHA_FADE, Desktop::View::WINDOW_ALPHA_FULLSCREEN,
               Desktop::View::WINDOW_ALPHA_LAYOUT, Desktop::View::WINDOW_ALPHA_MOVE_TO_WORKSPACE,
               Desktop::View::WINDOW_ALPHA_MOVE_FROM_WORKSPACE})
-            if (window->alphaValue(alpha) != 1.0f || window->alpha(alpha)->isBeingAnimated())
+            if (window->presentation().alphaValue(alpha) != 1.0f ||
+                window->presentation().alpha(alpha)->isBeingAnimated())
                 return reject("client_transition");
         if (count == candidates.size())
             return reject("support_limit");
-        if (!window->m_stableID)
+        if (!window->metadata().stableID())
             return reject("zero_stable_id");
         candidates[count++] = window;
     }
-    // Renderer.cpp v0.56.2 renderWorkspaceWindows: tiled registry order,
+    // Renderer.cpp v0.57.2 renderWorkspaceWindows: tiled registry order,
     // focused tiled last, then floating registry order. Pinned is separately
     // drawn above these at RENDER_POST_WINDOWS and is rejected above.
     const auto focused = Desktop::focusState()->window();
     std::size_t tiledCount = 0;
-    result.context = (static_cast<std::uint64_t>(monitor->m_id) << 32) |
-                     static_cast<std::uint32_t>(workspace->m_id);
+    result.context.monitor = static_cast<std::uint32_t>(monitor->m_id);
+    std::copy(workspaceAddress.begin(), workspaceAddress.end(), result.context.workspace.begin());
     for (int pass = 0; pass < 3; ++pass) {
         for (std::size_t i = 0; i < count; ++i) {
             const auto& window = candidates[i];
-            const int windowPass = window->m_isFloating ? 2 : (window == focused ? 1 : 0);
+            const int windowPass = window->isFloating() ? 2 : (window == focused ? 1 : 0);
             if (windowPass != pass)
                 continue;
             using Geometry = Desktop::View::IGeometric;
-            const auto pos = window->position(Geometry::GEOMETRIC_CURRENT) - monitor->m_position;
-            const auto size = window->size(Geometry::GEOMETRIC_CURRENT);
+            // Reserved solid decorations include Omarchy's floating titlebars.
+            // Rain and snow rest on their top edge and stay outside their body.
+            auto box = window->geometricBox(Geometry::GEOMETRIC_CURRENT);
+            box.addExtents(window->getFullWindowReservedArea());
+            const auto pos = box.pos() - monitor->m_position;
+            const auto size = box.size();
             if (!bounded(pos.x, 32768) || !bounded(pos.y, 32768) || !bounded(size.x, 16384) ||
                 !bounded(size.y, 16384) || size.x < 5 || size.y < 5)
                 return reject("client_geometry");
             for (std::size_t j = 0; j < result.count; ++j)
-                if (result.supports[j].id == window->m_stableID)
+                if (result.supports[j].id == window->metadata().stableID())
                     return reject("duplicate_stable_id");
             auto& support = result.supports[result.count];
-            support.id = window->m_stableID;
+            support.id = window->metadata().stableID();
             support.rect = {static_cast<float>(pos.x), static_cast<float>(pos.y),
                             static_cast<float>(size.x), static_cast<float>(size.y)};
             support.stack = static_cast<int>(result.count);
-            if (!window->m_isFloating)
+            if (!window->isFloating())
                 ++tiledCount;
             ++result.count;
         }

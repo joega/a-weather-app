@@ -29,7 +29,8 @@ struct Session {
     std::shared_ptr<SegmentGPU> gpu = std::make_shared<SegmentGPU>();
     PHLMONITORREF monitor;
     Clock::time_point deadline, last;
-    std::uint64_t context = 0, frames = 0;
+    GeometryContext context;
+    std::uint64_t frames = 0;
     bool hasContext = false;
     bool reducedMotion = false;
     Physics::InteractionOptions interactions;
@@ -360,7 +361,7 @@ void rainShutdown() {
     // Custom pass destructors live in this DSO. Remove retained frame objects
     // before unload, while their vtables and GPU owner are still available.
     if (g_pHyprRenderer)
-        g_pHyprRenderer->m_renderPass.removeAllOfType("AWeatherAppSegmentPass");
+        g_pHyprRenderer->context().m_pass.removeAllOfType("AWeatherAppSegmentPass");
     if (const auto monitor = session->monitor.lock(); monitor && g_pHyprRenderer)
         g_pHyprRenderer->damageMonitor(monitor);
     if (!session->gpu->shutdown()) {
@@ -387,10 +388,10 @@ void rainPrepareFrame(PHLMONITOR monitor) {
     monitor->m_damage.damageEntire();
 }
 
-void rainStage() {
-    if (!active() || !g_pHyprRenderer || g_pHyprRenderer->m_bRenderingSnapshot)
+void rainStage(Render::CRenderContext& context) {
+    if (!active() || !g_pHyprRenderer || context.m_renderingSnapshot || context.m_renderingCapture)
         return;
-    const auto monitor = g_pHyprRenderer->renderData().pMonitor.lock();
+    const auto monitor = context.m_data.pMonitor.lock();
     if (!monitor || session->monitor != monitor)
         return;
     if (session->reducedMotion) {
@@ -405,7 +406,7 @@ void rainStage() {
     }
     const auto started = Clock::now();
     try {
-        auto geometry = captureGeometry(monitor);
+        auto geometry = captureGeometry(context, monitor);
         auto& s = *session;
         ++s.geometryCaptures;
         if (!geometry.valid) {
@@ -520,19 +521,20 @@ void rainStage() {
             for (std::size_t i = 0; i < s.snowFrame.segment_count; ++i)
                 snowSegments.push_back(s.snowFrame.segments[i].values);
             g_pHyprRenderer->addPassElement(
-                makeUnique<SegmentPass>(s.gpu, monitor->m_size, std::move(snowSegments), masks,
-                                        s.snowFrame.masked_segments, Far{}));
+                context, makeUnique<SegmentPass>(s.gpu, monitor->m_size, std::move(snowSegments),
+                                                 masks, s.snowFrame.masked_segments, Far{}));
         }
         if (s.activityPolicy.rainPass(s.frame)) {
             std::vector<Segment> segments;
             segments.reserve(s.frame.segment_count);
             for (std::size_t i = 0; i < s.frame.segment_count; ++i)
                 segments.push_back(s.frame.segments[i].values);
-            g_pHyprRenderer->addPassElement(makeUnique<SegmentPass>(
-                s.gpu, monitor->m_size, std::move(segments), std::move(masks),
-                s.frame.masked_segments,
-                Far{static_cast<uint32_t>(far.count), far.speed, far.wind, far.length, far.width,
-                    far.opacity, static_cast<float>(s.frame.time)}));
+            g_pHyprRenderer->addPassElement(
+                context, makeUnique<SegmentPass>(s.gpu, monitor->m_size, std::move(segments),
+                                                 std::move(masks), s.frame.masked_segments,
+                                                 Far{static_cast<uint32_t>(far.count), far.speed,
+                                                     far.wind, far.length, far.width, far.opacity,
+                                                     static_cast<float>(s.frame.time)}));
         }
         ++s.frames;
         s.acceptedIntervals.observe(timestampMS(started));

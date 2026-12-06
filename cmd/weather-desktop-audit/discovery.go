@@ -14,6 +14,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/joega/a-weather-app/internal/effects"
 	"github.com/joega/a-weather-app/internal/nativebuild"
 	"github.com/joega/a-weather-app/internal/release"
 	"github.com/joega/a-weather-app/internal/safeio"
@@ -142,8 +143,11 @@ func (a *audit) preflight(ctx context.Context) error {
 		return e
 	}
 	inventory, ok := value.([]any)
-	if !ok || len(inventory) != 0 {
-		return errors.New("existing compositor plugins present; audit refuses to load or unload anything")
+	if !ok {
+		return errors.New("invalid compositor plugin inventory")
+	}
+	if e = effects.ValidatePluginBaseline(inventory); e != nil {
+		return e
 	}
 	a.baseline = inventory
 	if e = a.record("baseline", object{"compositor": a.compositor, "instance": a.instance, "wayland_display": display, "output": output, "plugin_inventory": inventory}); e != nil {
@@ -212,7 +216,7 @@ func (a *audit) inventoryRestored(ctx context.Context) error {
 		return e
 	}
 	if !reflect.DeepEqual(value, a.baseline) {
-		return errors.New("plugin inventory differs from empty baseline; no manual unload attempted")
+		return errors.New("plugin inventory differs from captured baseline; no manual unload attempted")
 	}
 	return nil
 }
