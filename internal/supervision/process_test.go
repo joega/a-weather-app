@@ -2,13 +2,55 @@ package supervision
 
 import (
 	"context"
+	"errors"
 	"os"
+	"os/exec"
 	"strconv"
 	"strings"
 	"sync"
+	"syscall"
 	"testing"
+	"testing/iotest"
 	"time"
 )
+
+func TestProcessStatDisappearsAfterOpen(t *testing.T) {
+	child := exec.Command("/bin/sleep", "30")
+	if err := child.Start(); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		// Also cover failures before the explicit kill/reap below.
+		_ = child.Process.Kill()
+		_ = child.Wait()
+	})
+	stat, err := os.Open("/proc/" + strconv.Itoa(child.Process.Pid) + "/stat")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer stat.Close()
+	if err := child.Process.Kill(); err != nil {
+		t.Fatal(err)
+	}
+	var exit *exec.ExitError
+	if err := child.Wait(); !errors.As(err, &exit) {
+		t.Fatalf("expected killed child to exit: %v", err)
+	}
+	if _, err := readProcessStat(stat); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("reaped process must be classified as disappeared: %v", err)
+	}
+}
+
+func TestProcessStatOtherReadErrorsRemainVisible(t *testing.T) {
+	for _, want := range []error{syscall.EACCES, syscall.EIO} {
+		t.Run(want.Error(), func(t *testing.T) {
+			_, err := readProcessStat(iotest.ErrReader(want))
+			if !errors.Is(err, want) || errors.Is(err, os.ErrNotExist) {
+				t.Fatalf("read error must fail cleanup, not disappear: %v", err)
+			}
+		})
+	}
+}
 
 // Short native queries are frequent while effects run. Include supervision and
 // cleanup costs, not only the child executable, in performance diagnostics.

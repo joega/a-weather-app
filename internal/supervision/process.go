@@ -178,6 +178,18 @@ func (p *Process) StopLeaderThenGroup(ctx context.Context, grace time.Duration) 
 	}
 	return p.Cleanup(ctx, 3*time.Second)
 }
+
+// An open procfs descriptor can return ESRCH if its process is reaped before
+// the read. Classify that as disappearance, just like a missing stat path;
+// permission, I/O and malformed-metadata failures must still fail cleanup.
+func readProcessStat(reader io.Reader) ([]byte, error) {
+	raw, err := io.ReadAll(io.LimitReader(reader, 4097))
+	if errors.Is(err, syscall.ESRCH) {
+		return nil, errors.Join(os.ErrNotExist, err)
+	}
+	return raw, err
+}
+
 func members(group int) ([]int, error) {
 	dir, e := os.Open("/proc")
 	if e != nil {
@@ -203,7 +215,7 @@ func members(group int) ([]int, error) {
 			}
 			f, e := os.OpenFile("/proc/"+name+"/stat", os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
 			if e != nil {
-				if os.IsNotExist(e) {
+				if os.IsNotExist(e) || errors.Is(e, syscall.ESRCH) {
 					continue
 				}
 				return nil, e
@@ -217,9 +229,12 @@ func members(group int) ([]int, error) {
 				f.Close()
 				continue
 			}
-			raw, e := io.ReadAll(io.LimitReader(f, 4097))
+			raw, e := readProcessStat(f)
 			f.Close()
 			if e != nil {
+				if errors.Is(e, os.ErrNotExist) {
+					continue
+				}
 				return nil, e
 			}
 			if len(raw) > 4096 {
