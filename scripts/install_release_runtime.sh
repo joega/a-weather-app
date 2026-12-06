@@ -59,8 +59,10 @@ if [[ -e $app_path/releases || -L $app_path/releases ]]; then
   weather_check_tree "$preflight_releases_fd"
   exec {preflight_releases_fd}<&-
 fi
+weather_private_install_directory "$app_fd"
 weather_open_child "$app_fd" releases 1 0 1
 releases_fd=$weather_child_fd
+weather_private_install_directory "$releases_fd"
 weather_install_lock "$app_fd"
 # All subsequent operations use held directory descriptors, including cleanup.
 releases_path="/proc/self/fd/$releases_fd"

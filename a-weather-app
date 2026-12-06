@@ -18,9 +18,12 @@ if [[ "$data_home" == /* && ( -e "$data_home/a-weather-app" || -L "$data_home/a-
     selection=$(readlink -- "$current") || { weather_path_error current; exit 1; }
     [[ $selection =~ ^releases/v0\.[1-9][0-9]*\.(0|[1-9][0-9]*)$ ]] || { weather_path_error current; exit 1; }
     weather_open_child "$app_fd" releases 0 0 1
+    releases_fd=$weather_child_fd
     weather_open_child "$weather_child_fd" "${selection#releases/}" 0 0 1
     release_fd=$weather_child_fd
     weather_check_tree "$release_fd"
+    weather_private_install_directory "$app_fd"
+    weather_private_install_directory "$releases_fd"
     weather_open_file "$release_fd" a-weather-app
     [[ -x /proc/self/fd/$weather_file_fd ]] || { weather_path_error a-weather-app; exit 1; }
     for argument in "$@"; do

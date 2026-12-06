@@ -74,6 +74,23 @@ weather_open_directory() {
   fi
   weather_dir_fd=$fd
 }
+
+# Only call for a selected application-owned install container, never an
+# ancestor. The descriptor keeps a replacement path from redirecting chmod.
+weather_private_install_directory() {
+  local fd=$1 mode uid links dev inode
+  local weather_path="/proc/self/fd/$fd"
+  local attributes
+  attributes=$(weather_stat -L) || return 1
+  weather_check_directory "$attributes" 0 || { weather_path_error 'install permissions'; return 1; }
+  read -r mode uid links dev inode <<< "$attributes"
+  mode=$((16#$mode))
+  (( uid == EUID && (mode & 0700) == 0700 && (mode & 07022) == 0 )) || { weather_path_error 'install ownership or permissions'; return 1; }
+  if (( (mode & 0777) != 0700 )); then
+    chmod 700 -- "$weather_path" || return 1
+  fi
+  [[ $(stat -L --printf='%u %a' -- "$weather_path") == "$EUID 700" ]] || { weather_path_error 'private install directory'; return 1; }
+}
 weather_check_file() {
   local mode uid links dev inode
   read -r mode uid links dev inode <<< "$1"

@@ -242,12 +242,11 @@ func (l *LinuxInstallation) Prepare(ctx context.Context, pin Pin, progress func(
 	if l.installLock == nil {
 		return t, errors.New("installation lock is not held")
 	}
-	if e = os.MkdirAll(filepath.Join(l.DataRoot, "releases"), 0700); e != nil {
-		return t, e
+	container, e := safeio.OpenInstallDir(filepath.Join(l.DataRoot, "releases"), true)
+	if e != nil {
+		return t, fmt.Errorf("release directory %q: %w", filepath.Join(l.DataRoot, "releases"), e)
 	}
-	if e = ownedDirectory(filepath.Join(l.DataRoot, "releases")); e != nil {
-		return t, e
-	}
+	container.Close()
 	bundle, e := l.Source.Prepare(ctx, pin, l.DataRoot, progress)
 	if e != nil {
 		return t, e
@@ -559,9 +558,9 @@ func (l *LinuxInstallation) LockInstallation() (func(), error) {
 	if l.Config.Development {
 		return nil, errors.New("development checkouts are built locally")
 	}
-	d, e := safeio.OpenDir(l.DataRoot, true)
+	d, e := safeio.OpenInstallDir(l.DataRoot, true)
 	if e != nil {
-		return nil, e
+		return nil, fmt.Errorf("app data directory %q: check its ownership and permissions: %w", l.DataRoot, e)
 	}
 	defer d.Close()
 	f, e := d.Lock(".install.lock")

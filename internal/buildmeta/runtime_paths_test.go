@@ -57,6 +57,30 @@ fi
 	}
 }
 
+func TestInstallerAndLauncherMigrateLegacyPrivateContainers(t *testing.T) {
+	f := newRuntimePathFixture(t)
+	if err := os.MkdirAll(filepath.Join(f.app, "releases"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	for _, script := range []string{"scripts/install_release_runtime.sh", "a-weather-app"} {
+		t.Run(script, func(t *testing.T) {
+			for _, path := range []string{f.app, filepath.Join(f.app, "releases")} {
+				if err := os.Chmod(path, 0755); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if output, err := f.run(t, script); err != nil {
+				t.Fatalf("legacy migration failed: %v: %s", err, output)
+			}
+			for _, path := range []string{f.app, filepath.Join(f.app, "releases")} {
+				if info, err := os.Stat(path); err != nil || info.Mode().Perm() != 0700 {
+					t.Fatalf("container %s not private: %v", path, err)
+				}
+			}
+		})
+	}
+}
+
 func TestRuntimePrepareOnlyPreservesRunningSelection(t *testing.T) {
 	for _, corrupt := range []bool{false, true} {
 		t.Run(map[bool]string{false: "verified", true: "bad_checksum"}[corrupt], func(t *testing.T) {

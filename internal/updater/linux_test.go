@@ -179,6 +179,34 @@ func TestStopPreservesOwnedStaleSocketForRestart(t *testing.T) {
 	}
 }
 
+func TestLegacyInstallPermissionsMigrateBeforePreparingUpdate(t *testing.T) {
+	l, pin := managedFixture(t)
+	for _, path := range []string{l.DataRoot, filepath.Join(l.DataRoot, "releases")} {
+		if err := os.Chmod(path, 0755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	unlock, err := l.LockInstallation()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer unlock()
+	if _, err := l.Prepare(context.Background(), pin, func(string) {}); err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{l.DataRoot, filepath.Join(l.DataRoot, "releases")} {
+		if info, err := os.Stat(path); err != nil || info.Mode().Perm() != 0700 {
+			t.Fatalf("install container %s not private: %v", path, err)
+		}
+	}
+	if current, err := os.Readlink(filepath.Join(l.DataRoot, "current")); err != nil || current != "releases/v0.51.5" {
+		t.Fatal("preparation replaced existing selection", current, err)
+	}
+	if err := release.Verify(l.RuntimeRoot); err != nil {
+		t.Fatal("old bundle changed", err)
+	}
+}
+
 type fileInstallation struct {
 	*LinuxInstallation
 	failStartup bool

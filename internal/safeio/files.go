@@ -24,6 +24,18 @@ type Directory struct {
 // It checks ancestor ownership/permissions and requires mode 0700 at the leaf.
 // If create is true, missing components are created with mode 0700.
 func OpenDir(path string, create bool) (*Directory, error) {
+	return openDir(path, create, false)
+}
+
+// OpenInstallDir also tightens a legacy user-owned installation directory to
+// mode 0700. Only a leaf with all owner permissions and no writable, special,
+// linked or untrusted components can be migrated. Other callers keep OpenDir's
+// strict rejection policy; use this only for application installation roots.
+func OpenInstallDir(path string, create bool) (*Directory, error) {
+	return openDir(path, create, true)
+}
+
+func openDir(path string, create, migrate bool) (*Directory, error) {
 	if !filepath.IsAbs(path) || filepath.Clean(path) != path || path == "/" {
 		return nil, errors.New("absolute normalized directory required")
 	}
@@ -65,7 +77,25 @@ func OpenDir(path string, create bool) (*Directory, error) {
 		}
 	}
 	var st syscall.Stat_t
-	if e = syscall.Fstat(fd, &st); e != nil || st.Uid != uint32(os.Geteuid()) || st.Mode&0777 != 0700 {
+	if e = syscall.Fstat(fd, &st); e != nil {
+		syscall.Close(fd)
+		return nil, e
+	}
+	if migrate && st.Mode&07000 != 0 {
+		syscall.Close(fd)
+		return nil, errors.New("special installation directory permissions")
+	}
+	if migrate && st.Uid == uint32(os.Geteuid()) && st.Mode&0777 != 0700 && st.Mode&0700 == 0700 && st.Mode&07022 == 0 {
+		// Change the held directory, never a pathname that could be replaced.
+		if e = syscall.Fchmod(fd, 0700); e == nil {
+			e = syscall.Fstat(fd, &st)
+		}
+		if e != nil {
+			syscall.Close(fd)
+			return nil, e
+		}
+	}
+	if st.Uid != uint32(os.Geteuid()) || st.Mode&0777 != 0700 {
 		syscall.Close(fd)
 		return nil, errors.New("directory must be owned and mode 0700")
 	}
