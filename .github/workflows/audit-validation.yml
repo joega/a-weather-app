@@ -44,7 +44,7 @@ jobs:
           BUILD_JOBS: ${{ matrix.jobs }}
         run: |
           set -euo pipefail
-          mkdir -p validation-evidence
+          mkdir -p artifacts/audit-validation
           {
             printf 'source_commit\t%s\n' "$GITHUB_SHA"
             printf 'runner_os\t%s\n' "$RUNNER_OS"
@@ -53,7 +53,7 @@ jobs:
             printf 'runner_image_version\t%s\n' "${ImageVersion:-unknown}"
             printf 'build_jobs\t%s\n' "$BUILD_JOBS"
             printf 'logical_cpus\t%s\n' "$(nproc)"
-          } > validation-evidence/comparison.tsv
+          } > artifacts/audit-validation/comparison.tsv
       - name: Run every release gate and both independent builds
         shell: bash
         env:
@@ -78,7 +78,7 @@ jobs:
         with:
           name: audit-validation-${{ github.run_id }}-jobs-${{ matrix.jobs }}
           path: |
-            validation-evidence/
+            artifacts/audit-validation/
             dist/go-migration.*/evidence/
           if-no-files-found: error
           retention-days: 30
