@@ -289,7 +289,11 @@ retained as build evidence.
 For the full test, lint, sanitizer and two-build reproducibility audit, run
 `WEATHER_VALIDATION_MODE=full bash scripts/run_go_migration_build.sh`, or select
 the **Audit validation (no publishing)** workflow in GitHub Actions. Full audits
-also exercise source and packaged widgets against pinned Omarchy modules.
+also exercise source and packaged widgets against pinned Omarchy modules,
+including the real Go/Qt app: cold launch, an already-running app, hidden-window
+reopening, repeatable show/hide actions and immediate saved-units changes.
+These offline acceptance checks run as part of `make -C native/qt test-e2e`
+after building the runtime.
 
 Before publishing a fix, the audit workflow can also build an unpublished
 candidate: enter its `0.MINOR.PATCH` version in **candidate_version**. A successful

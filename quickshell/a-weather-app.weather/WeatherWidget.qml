@@ -146,7 +146,7 @@ OmarchyUi.BarWidget {
     function toggle() {
         if (!configured || windowToggle.running)
             return;
-        if (app.running) {
+        if (app.running || windowActionsSupported) {
             windowToggle.running = true;
             toggleDeadline.restart();
         } else
