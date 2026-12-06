@@ -2,27 +2,41 @@
   "schema_version": 1,
   "limitations": [
     {
-      "recorded_at": "2026-10-07",
-      "package": "openssl",
-      "reviewed_build_version": "3.6.4-1",
-      "assessment": "September 29 OpenSSL vendor advisories include upstream 3.6.4 in affected ranges absent from the reviewed Arch feed. Arch backports and app reachability are unresolved. Retained as an explicit release warning under the owner's incremental native assessment policy; not a claim of remediation or native security clearance.",
+      "recorded_at": "2026-12-06",
+      "reviewed_inventory_sha256": "c36705b098b523b92594cfabafd774b3a05f9f57f76d8f50f9023cdaa89af135",
+      "review_record": "packaging/security-reviews/2026-12-06-native.json",
+      "review_record_sha256": "ffe6b2bc02825f3817c95dbb64045c49c1673f943b3866a31bedd7feff98fc0d",
+      "assessment": "The December 6 manual review of the exact Omarchy 4.6 build inventory found upstream fix evidence for 12 of its 14 unresolved Arch advisory groups. Two groups concern utility paths not invoked by the reviewed app. Raw tracker candidates remain unchanged. This dated review is not an allowlist for changed inventories, application source or later advisories; see the retained native-reviews/2026-12-06-native.json record.",
       "references": [
-        "https://openssl-library.org/news/secadv/20260929.txt",
-        "https://security.archlinux.org/"
+        "https://security.archlinux.org/issues/all.json",
+        "https://github.com/linux-pam/linux-pam/security/advisories/GHSA-f9p8-gjr4-j9gx",
+        "https://libtiff.gitlab.io/libtiff/releases/v4.5.0.html"
       ]
     },
     {
-      "recorded_at": "2026-10-07",
-      "package": "libjpeg-turbo",
-      "reviewed_build_version": "3.2.0-2",
-      "assessment": "CVE-2026-75466 applicability and Arch backport status remain unresolved for the reviewed libjpeg-turbo build. The app has no direct tj3LoadImage calls; indirect/plugin coverage remains incomplete. This warning does not establish that other versions are fixed or affected.",
+      "recorded_at": "2026-12-06",
+      "package": "giflib",
+      "reviewed_build_version": "6.1.3-2",
+      "assessment": "CVE-2020-23922 affects the gif2rgb utility. The reviewed application does not invoke it, and its network raster readers explicitly decode PNG. Exact giflib package-wide remediation was not independently verified. Reassess before adding GIF conversion or utility invocation; this conclusion does not cover other applications or user systems.",
       "references": [
-        "https://github.com/libjpeg-turbo/libjpeg-turbo/commit/f14656395b7c83f66ac248c48dc844caebcc1127"
+        "https://sourceforge.net/p/giflib/bugs/151/"
+      ]
+    },
+    {
+      "recorded_at": "2026-12-06",
+      "package": "xdg-utils",
+      "reviewed_build_version": "1.2.1-2",
+      "assessment": "CVE-2020-27748 affects xdg-email mailto attachment handling. The reviewed app has no xdg-email or mailto path; external links are fixed HTTPS URLs. The package is not declared fixed. Reassess before adding email, attachments or arbitrary external URL handling.",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2020-27748",
+        "https://gitlab.freedesktop.org/xdg/xdg-utils/-/issues/177"
       ]
     },
     {
       "assessment": "Native libraries are supplied by users' Omarchy systems. The build inventory and observed ELF linkage do not scan user installations or completely cover dynamically loaded Qt/QML, graphics and compositor plugins. Packages without tracker records are not declared vulnerability-free.",
-      "references": ["https://security.archlinux.org/"]
+      "references": [
+        "https://security.archlinux.org/"
+      ]
     }
   ]
 }

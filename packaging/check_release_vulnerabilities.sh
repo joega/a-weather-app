@@ -39,6 +39,12 @@ case "$mode" in
   native)
     inventory=${3:?runtime manifest}
     install -m 644 "$inventory" "$evidence/assessed-runtime.json"
+    # Dated manual reviews are historical evidence, never gate overrides. Each
+    # record carries its exact inventory and application-source scope.
+    for review in "$root"/packaging/security-reviews/*.json; do
+      [[ -f $review ]] || continue
+      install -D -m 644 "$review" "$evidence/native-reviews/${review##*/}"
+    done
     bash "$root/packaging/fetch_arch_advisories.sh" "$evidence"
     bash "$root/packaging/vulnerability_policy.sh" native "$inventory" \
       "$evidence/arch-advisories.json" "$evidence/native-assessment.json" \
