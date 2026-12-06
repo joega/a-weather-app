@@ -74,10 +74,15 @@ fi
 	writeRuntimeFixture(t, filepath.Join(dir, "helper/a-weather-app"), []byte(helper), 0700)
 	qml := `import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs.Commons as Commons
 ShellRoot {
     FloatingWindow {
         implicitWidth: 500; implicitHeight: 50
+        FileView {
+            id: languageWriter
+            path: Quickshell.env("XDG_CONFIG_HOME") + "/omarchy/language"
+        }
         WeatherWidget {
             id: widget
             width: 500; height: 50
@@ -87,8 +92,7 @@ ShellRoot {
             if (widget.update.installed !== "0.51.5" || widget.update.available !== "0.51.9" || !widget.updateNotice) throw "missing update notice";
             if (widget.shellLanguage !== "es") throw "missing Omarchy language";
             if (widget.tr("Check for updates") === "Check for updates") throw "missing bundled translations";
-            Commons.I18n.languageFile.setText("fr\n");
-            Commons.I18n.languageFile.reload();
+            languageWriter.setText("fr\n");
             widget.activateWidget();
             widget.checkUpdates(true);
         } }

@@ -279,6 +279,16 @@ func TestDockerHelperFreezesSourceAndPreservesExitStatus(t *testing.T) {
 	}
 	os.Mkdir(filepath.Join(repository, "scripts"), 0755)
 	os.WriteFile(filepath.Join(repository, "scripts/run_go_migration_build.sh"), helper, 0755)
+	profile, e := os.ReadFile("../../packaging/release-profile.sh")
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e = os.Mkdir(filepath.Join(repository, "packaging"), 0755); e != nil {
+		t.Fatal(e)
+	}
+	if e = os.WriteFile(filepath.Join(repository, "packaging/release-profile.sh"), profile, 0644); e != nil {
+		t.Fatal(e)
+	}
 	os.WriteFile(filepath.Join(repository, "main.go"), []byte("committed input"), 0644)
 	os.WriteFile(filepath.Join(repository, "deleted.go"), []byte("deleted input"), 0644)
 	git("add", ".")
