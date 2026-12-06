@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "reviewed_at": "2026-12-06",
+  "kind": "publication-verification",
+  "release": "v0.71.3",
+  "release_url": "https://github.com/joega/a-weather-app/releases/tag/v0.71.3",
+  "ci_run_url": "https://github.com/joega/a-weather-app/actions/runs/47705291927",
+  "source_commit": "a8ebda1797ebd1fbf04137709bd14562a7e78409",
+  "source_dirty": false,
+  "archive_sha256": "e42af954701b5af1f703606fc2fa1516ede7dbfb5b0666269fb1ad71116808e8",
+  "runtime_manifest_sha256": "6eb58f36fbaaa74b0f7b6a712772d26b3461cda0552df82317ef10d31e810659",
+  "inventory_sha256": "932872ebd208f560b0bf292106e0ab23ce55821d7affc65a88af15a4becd51fe",
+  "feed_sha256": "959f8fe6a95f1db49e94826aa24bdc8988a754a33056806b2c9f77657845152a",
+  "native_assessment_sha256": "1da55ad9919e0570851be350ab54502a2da2e7d905abe77c11c47f97db372a95",
+  "original_review": {
+    "path": "packaging/security-reviews/2026-12-06-native.json",
+    "sha256": "ffe6b2bc02825f3817c95dbb64045c49c1673f943b3866a31bedd7feff98fc0d"
+  },
+  "comparison_to_full_audit": {
+    "assessment": "The routine publication profile omits full-audit tooling packages and the local source snapshot's generated Qt test files. Every remaining package has the same exact version. All 14 candidate records and both supplemental-gap package versions match the reviewed full build. Every remaining selected application source has the same hash; there are no added or modified application sources. The missing generated test files do not introduce a new runtime call path.",
+    "omitted_packages": {
+      "clang": "23.1.5-1",
+      "clang-libs": "23.1.5-1",
+      "compiler-rt": "23.1.5-1",
+      "cpptrace": "1.0.4-2",
+      "gumbo-parser": "0.14.1-1",
+      "jemalloc": "1:5.4.0-1",
+      "libdwarf": "1:2.3.3-1",
+      "litehtml": "0.10-2",
+      "llvm": "23.1.5-1",
+      "llvm-lit": "23.1.5-1",
+      "noto-fonts-cjk": "20240730-1",
+      "polkit": "128-1",
+      "qt6-svg": "6.12.1-1",
+      "qt6-tools": "6.12.1-1",
+      "qt6-wayland": "6.12.1-1",
+      "quickshell": "0.3.2.r7.g2b4501a-15"
+    },
+    "omitted_generated_test_sources": [
+      "native/qt/.radar-test-build/moc_desktopwarnings.cpp",
+      "native/qt/.radar-test-build/moc_maptiles.cpp",
+      "native/qt/.radar-test-build/moc_predefs.h",
+      "native/qt/.radar-test-build/moc_radarimages.cpp",
+      "native/qt/.radar-test-build/moc_transport.cpp",
+      "native/qt/.radar-test-build/qrc_resources.cpp",
+      "native/qt/.warning-e2e-build/moc_desktopwarnings.cpp",
+      "native/qt/.warning-e2e-build/moc_predefs.h",
+      "native/qt/.warning-e2e-build/moc_transport.cpp",
+      "native/qt/.warning-e2e-build/moc_windowactivation.cpp",
+      "native/qt/.warning-e2e-build/qrc_resources.cpp",
+      "native/qt/.warnings-test-build/moc_desktopwarnings.cpp",
+      "native/qt/.warnings-test-build/moc_predefs.h",
+      "native/qt/.warnings-test-build/moc_transport.cpp",
+      "native/qt/.wayland-test-build/moc_predefs.h",
+      "native/qt/.wayland-test-build/moc_windowactivation.cpp",
+      "native/qt/.wayland-test-build/xdg-activation-protocol.c",
+      "native/qt/.wayland-test-build/xdg-activation-server.h"
+    ],
+    "application_source_directories": [
+      "cmd",
+      "internal",
+      "native",
+      "ui",
+      "quickshell",
+      "scripts",
+      "godot",
+      "translations",
+      "media"
+    ],
+    "application_source_root_files": [
+      "a-weather-app",
+      "go.mod",
+      "go.sum",
+      "manifest.json",
+      "Makefile"
+    ],
+    "publication_application_source_count": 465,
+    "publication_application_sources_sha256": "8cdba62881550874a4680d35f30ee9fb3e30b8646c4026afc8d1702bac8ad0d9"
+  },
+  "checks": {
+    "committed_pin_and_published_checksum_match": true,
+    "archive_and_external_runtime_metadata_match": true,
+    "go_source_scan_exit": 0,
+    "go_binary_scan_exit": 0,
+    "native_confirmed_affected": 0,
+    "raw_tracker_candidate_groups": 14,
+    "manual_review_dispositions": {
+      "fixed_upstream_groups": 12,
+      "not_reachable_in_reviewed_app_groups": 2
+    },
+    "manual_review_bytes_retained": true,
+    "decision": "proceed-with-warnings"
+  },
+  "limitations": "This renews the exact-inventory and application-source comparison for the published routine build. It does not override the tracker, establish package-wide remediation for giflib or xdg-utils, cover future advisories, or scan user installations."
+}
