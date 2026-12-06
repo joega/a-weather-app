@@ -286,6 +286,13 @@ For the full test, lint, sanitizer and two-build reproducibility audit, run
 the **Audit validation (no publishing)** workflow in GitHub Actions. Full audits
 also exercise source and packaged widgets against pinned Omarchy modules.
 
+Before publishing a fix, the audit workflow can also build an unpublished
+candidate: enter its `0.MINOR.PATCH` version in **candidate_version**. A successful
+full audit retains a `weather-candidate-v…` artifact with the archive, checksums
+and runtime manifest for local desktop testing. It creates no release or tag and
+does not change the supported release pin. After desktop validation, promote
+that same source commit to main for the normal publication checks.
+
 On first launch, open Locations and search for a city, choose a five-digit US ZIP, or explicitly
 choose approximate local detection. New York is the fallback location. Refresh
 failures retain cached weather with freshness indicators; unavailable alerts

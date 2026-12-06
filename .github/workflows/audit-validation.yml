@@ -13,6 +13,11 @@ on:
         type: choice
         options: ['2', '1']
         default: '2'
+      candidate_version:
+        description: Optional 0.MINOR.PATCH version for a downloadable, unpublished candidate
+        type: string
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -54,7 +59,19 @@ jobs:
         env:
           WEATHER_BUILD_JOBS: ${{ matrix.jobs }}
           WEATHER_VALIDATION_MODE: full
+          WEATHER_RELEASE_VERSION: ${{ inputs.candidate_version || '' }}
         run: bash scripts/run_go_migration_build.sh
+      - name: Retain verified candidate package without publishing
+        if: success() && github.event_name == 'workflow_dispatch' && inputs.candidate_version != ''
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: weather-candidate-v${{ inputs.candidate_version }}-jobs-${{ matrix.jobs }}
+          path: |
+            dist/go-migration.*/a-weather-app-go-qt-linux-x86_64.tar
+            dist/go-migration.*/SHA256SUMS
+            dist/go-migration.*/go-runtime.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Retain results even when a gate blocks acceptance
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
