@@ -715,6 +715,10 @@ diagnostic directory after inspecting its exact path.
 ## Troubleshooting
 
 - **Missing or changed packaged files:** quit the app, then update or reinstall it.
+- **Update reports “directory must be owned and mode 0700”:** check the app data
+  directory's owner and permissions. For a legacy installation owned by you,
+  run `chmod 700 ~/.local/share/a-weather-app`, then retry **Update and restart**.
+  If you use `XDG_DATA_HOME`, use its `a-weather-app` directory instead.
 - **Effects unavailable:** use the compatibility check; verify the running
   compositor version, current monitor and a matching app release. If you just
   updated Omarchy and it asked you to reboot, do so first; installed packages
