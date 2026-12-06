@@ -176,10 +176,10 @@ commands are preserved.
 
 ### Upgrading to Omarchy 4.6
 
-Stop **Live desktop** and quit the app before updating Omarchy. Complete the
-Omarchy update and any requested reboot before checking effects compatibility:
+Stop **Live desktop** and quit the app before updating Omarchy. If Omarchy asks
+you to reboot after its update, do so before checking effects compatibility:
 newly installed Hyprland libraries can differ from the compositor still running
-in your current session.
+in your current session. Updating A Weather App alone does not require a reboot.
 
 Update the weather plugin through Omarchy's plugin interface, or run
 `omarchy plugin update a-weather-app.weather`. Then use **Update and restart**
@@ -710,8 +710,8 @@ diagnostic directory after inspecting its exact path.
 - **Missing or changed packaged files:** quit the app, then update or reinstall it.
 - **Effects unavailable:** use the compatibility check; verify the running
   compositor version, current monitor and a matching app release. If you just
-  updated Omarchy, complete its requested reboot first; installed packages can
-  be newer than the compositor still running. On Omarchy 4.6, update both the
+  updated Omarchy and it asked you to reboot, do so first; installed packages
+  can be newer than the compositor still running. On Omarchy 4.6, update both the
   plugin and runtime using the [upgrade steps](#upgrading-to-omarchy-46).
 - **Effects worker crash:** guarded recovery stops only an acknowledged native
   session. The app reports cleanup failure and retains diagnostic files rather
