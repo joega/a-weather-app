@@ -1,0 +1,875 @@
+{
+  "schema_version": 1,
+  "reviewed_at": "2026-12-06",
+  "reviewed_source_commit": "ef92b67",
+  "scope": "Manual disposition of the 14 unresolved Arch candidate groups in the successful Omarchy 4.6 full build; this is not a comprehensive native security clearance or a tracker override.",
+  "build_binding": {
+    "inventory_sha256": "c36705b098b523b92594cfabafd774b3a05f9f57f76d8f50f9023cdaa89af135",
+    "manifest_sha256": "f5fd8d8c0714c1d2fd32cd44b7f2ac1ca91cbfb757fec6554f94f2fa4dd79feb",
+    "feed_sha256": "959f8fe6a95f1db49e94826aa24bdc8988a754a33056806b2c9f77657845152a",
+    "native_assessment_sha256": "b0721935470e87d7d2648357c1b4149bf2b117f2733c618c51fa73decd8469ef",
+    "native_linkage_sha256": "3a4d27f2db9b9c022cd564c2ea2ae3f89ca19aa1fb3a46470c643b050f6d775f",
+    "arch_snapshot": "2026/12/04",
+    "hyprland_commit": "11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947",
+    "build_image": "archlinux@sha256:917e543c9d0f1f495d70907bdf05bf53607e791b351e1b01ccd3aec2442303ed",
+    "original_source_commit": "7a2cfc411d3999b630b983006cebebced03a9d6a",
+    "original_source_dirty": true
+  },
+  "application_source_binding": {
+    "algorithm": "SHA-256 of compact, sorted-key JSON of selected runtime-manifest sources (UTF-8). Compare the complete selected path/hash map, including added and removed files, before reusing reachability conclusions.",
+    "directories": [
+      "cmd",
+      "internal",
+      "native",
+      "ui",
+      "quickshell",
+      "scripts",
+      "godot",
+      "translations",
+      "media"
+    ],
+    "root_files": [
+      "a-weather-app",
+      "go.mod",
+      "go.sum",
+      "manifest.json",
+      "Makefile"
+    ],
+    "file_count": 483,
+    "sha256": "b5ed0092cba47968faca8049e1d8c73166f41fc7da1cb547f13f698988c95916"
+  },
+  "summary": {
+    "candidate_groups": 14,
+    "unique_packages": 10,
+    "unique_cves": 36,
+    "fixed_upstream_groups": 12,
+    "not_reachable_in_reviewed_app_groups": 2,
+    "release_blocking_exposures_identified": 0,
+    "automated_decision": "proceed-with-warnings",
+    "automated_candidates_suppressed": 0
+  },
+  "runtime_scope": {
+    "observed_elf_runtime_candidates": [
+      "libtiff",
+      "libxml2",
+      "openssl"
+    ],
+    "other_candidates": [
+      "coreutils",
+      "cpio",
+      "giflib",
+      "pam",
+      "perl",
+      "systemd",
+      "xdg-utils"
+    ],
+    "assessment": "Absence from observed ELF linkage does not prove build-only status or non-reachability. Dynamic Qt/QML, graphics and compositor plugins and user machines are outside this linkage inventory."
+  },
+  "upstream_source_checks": {
+    "libtiff_v4_7_2_commit": "d01a94be176f5f6a87f7ee1c0b32e65416aa2b4d",
+    "libtiff_earlier_release_ancestry_verified": [
+      "v4.4.0",
+      "v4.5.0"
+    ],
+    "cpio_2_15_tar_sha256": "937610b97c329a1ec9268553fb780037bcfff0dcffe9725ebc4fd9c1aa9075db",
+    "perl_package_sha256": "f7170b9ac09dfc4d46decd5e953888a379215af0207e361bbd426efa53968c70",
+    "perl_packaged_module_versions": {
+      "usr/share/perl5/core_perl/CPAN.pm": "2.38",
+      "usr/lib/perl5/5.44/core_perl/Encode.pm": "3.24"
+    }
+  },
+  "reachability_evidence": [
+    {
+      "paths": [
+        "native/qt/maptiles.cpp",
+        "native/qt/radarimages.cpp",
+        "native/qt/pngvalidation.h"
+      ],
+      "assessment": "Map and radar network rasters are size-bounded PNG inputs. Readers explicitly select PNG and disable format autodetection; they do not feed GIF input to gif2rgb."
+    },
+    {
+      "paths": [
+        "ui/qml/WeatherMapCard.qml",
+        "ui/qml/AlertsPanel.qml",
+        "ui/qml/AirOutlookDetails.qml"
+      ],
+      "assessment": "The five Qt.openUrlExternally calls use fixed https:// URLs. No mailto or attachment parameters are constructed."
+    },
+    {
+      "paths": [
+        "cmd",
+        "internal",
+        "native",
+        "ui",
+        "scripts",
+        "packaging",
+        "quickshell",
+        "a-weather-app"
+      ],
+      "assessment": "Source search found no gif2rgb, xdg-email or mailto invocation. Reassess before adding GIF conversion, email links, attachments or arbitrary external URL handling."
+    }
+  ],
+  "candidates": [
+    {
+      "package": "libtiff",
+      "version": "4.7.2-2",
+      "advisory": "AVG-2842",
+      "issues": [
+        "CVE-2022-48281",
+        "CVE-2022-3970",
+        "CVE-2022-3627",
+        "CVE-2022-3599",
+        "CVE-2022-3597",
+        "CVE-2022-3570",
+        "CVE-2022-34526",
+        "CVE-2022-2953",
+        "CVE-2022-2869",
+        "CVE-2022-2868",
+        "CVE-2022-2867",
+        "CVE-2022-2521",
+        "CVE-2022-2520",
+        "CVE-2022-2519",
+        "CVE-2022-2058",
+        "CVE-2022-2057",
+        "CVE-2022-2056",
+        "CVE-2022-1623",
+        "CVE-2022-1622"
+      ],
+      "tracker_status": "Unknown",
+      "tracker_affected": "4.4.0-1",
+      "advisory_url": "https://security.archlinux.org/AVG-2842",
+      "disposition": "fixed-upstream",
+      "assessment": "The exact upstream v4.7.2 tag contains the verified fix commits or later release fixes documented per CVE. The v4.4.0 and v4.5.0 tags are ancestors of v4.7.2. No TIFF utility reachability exemption is needed.",
+      "references": [],
+      "issue_evidence": [
+        {
+          "issue": "CVE-2022-48281",
+          "cna_record": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2022/48xxx/CVE-2022-48281.json",
+          "cna_record_sha256": "93e026979ca43f57bf002d13e3c917ff90384866220e83dbf912faea8779cc24",
+          "upstream_fix_commit": "d1b6b9c1b3cae2d9e37754506c1ad8f4f7b646b5",
+          "verified_ancestor_of": "v4.7.2",
+          "references": [
+            "https://gitlab.com/libtiff/libtiff/-/commit/d1b6b9c1b3cae2d9e37754506c1ad8f4f7b646b5"
+          ]
+        },
+        {
+          "issue": "CVE-2022-3970",
+          "cna_record": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2022/3xxx/CVE-2022-3970.json",
+          "cna_record_sha256": "f282b177007a1464d4e9a8bb56fceb364a55fc46d91ef0d9aabdbad46a47cee8",
+          "upstream_fix_commit": "227500897dfb07fb7d27f7aa570050e62617e3be",
+          "verified_ancestor_of": "v4.7.2",
+          "references": [
+            "https://gitlab.com/libtiff/libtiff/-/commit/227500897dfb07fb7d27f7aa570050e62617e3be"
+          ]
+        },
+        {
+          "issue": "CVE-2022-3627",
+          "cna_record": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2022/3xxx/CVE-2022-3627.json",
+          "cna_record_sha256": "d609cb97a493f77d951e6bcf9964f7c403564cd902d919bb4ce2ac9a7380fc4c",
+          "upstream_fix_commit": "236b7191f04c60d09ee836ae13b50f812c841047",
+          "verified_ancestor_of": "v4.7.2",
+          "references": [
+            "https://gitlab.com/libtiff/libtiff/-/commit/236b7191f04c60d09ee836ae13b50f812c841047"
+          ]
+        },
+        {
+          "issue": "CVE-2022-3599",
+          "cna_record": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2022/3xxx/CVE-2022-3599.json",
+          "cna_record_sha256": "37f0d0e52c813c7108f95db0879db96138b09c068da3af1782042f3868df2670",
+          "upstream_fix_commit": "e813112545942107551433d61afd16ac094ff246",
+          "verified_ancestor_of": "v4.7.2",
+          "references": [
+            "https://gitlab.com/libtiff/libtiff/-/commit/e813112545942107551433d61afd16ac094ff246"
+          ]
+        },
+        {
+          "issue": "CVE-2022-3597",
+          "cna_record": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2022/3xxx/CVE-2022-3597.json",
+          "cna_record_sha256": "6fb3446cdf1a4ef3d3ee6455a57d1d2c3dcf5c61a6b853523c4493c07bd8ec57",
+          "upstream_fix_commit": "236b7191f04c60d09ee836ae13b50f812c841047",
+          "verified_ancestor_of": "v4.7.2",
+          "references": [
+            "https://gitlab.com/libtiff/libtiff/-/commit/236b7191f04c60d09ee836ae13b50f812c841047"
+          ]
+        },
+        {
+          "issue": "CVE-2022-3570",
+          "cna_record": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2022/3xxx/CVE-2022-3570.json",
+          "cna_record_sha256": "a6a43c8549aec27953559037df2462727c035c525f5ad94096b459e343cb5670",
+          "fixed_release_evidence": "4.5.0",
+          "assessment": "tiffcrop larger allocation; issues 381 and 386; release notes explicitly identify this CVE. The earlier CNA-linked bd94a9b commit is not an ancestor of v4.7.2 and is not used as fix evidence.",
+          "references": [
+            "https://libtiff.gitlab.io/libtiff/releases/v4.5.0.html"
+          ]
+        },
+        {
+          "issue": "CVE-2022-34526",
+          "cna_record": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2022/34xxx/CVE-2022-34526.json",
+          "cna_record_sha256": "ff8635f7117a2c9511734f04b1c1681b4c2f5f33d051cbd796f00832302d8ec4",
+          "fixed_release_evidence": "4.5.0",
+          "assessment": "codec-specific tag validation; upstream issues 433 and 486",
+          "references": [
+            "https://libtiff.gitlab.io/libtiff/releases/v4.5.0.html"
+          ]
+        },
+        {
+          "issue": "CVE-2022-2953",
+          "cna_record": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2022/2xxx/CVE-2022-2953.json",
+          "cna_record_sha256": "d6d3e472dc98ae87741bcfdb9d1731a78a099d3752c2fa89f187df6f2ebb6fe0",
+          "upstream_fix_commit": "48d6ece8389b01129e7d357f0985c8f938ce3da3",
+          "verified_ancestor_of": "v4.7.2",
+          "references": [
+            "https://gitlab.com/libtiff/libtiff/-/commit/48d6ece8389b01129e7d357f0985c8f938ce3da3"
+          ]
+        },
+        {
+          "issue": "CVE-2022-2869",
+          "cna_record": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2022/2xxx/CVE-2022-2869.json",
+          "cna_record_sha256": "46cd3b80c0a6659a7539efa27f791bed60eeb3c4d6533db78a48fe8f14b36a14",
+          "upstream_fix_commit": "07d79fcac2ead271b60e32aeb80f7b4f3be9ac8c",
+          "verified_ancestor_of": "v4.7.2",
+          "references": [
+            "https://gitlab.com/libtiff/libtiff/-/commit/07d79fcac2ead271b60e32aeb80f7b4f3be9ac8c"
+          ]
+        },
+        {
+          "issue": "CVE-2022-2868",
+          "cna_record": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2022/2xxx/CVE-2022-2868.json",
+          "cna_record_sha256": "3ac484343bd882d3ae0c3447a7daf340d44be85f1773339f48b63fcb1fad5495",
+          "upstream_fix_commit": "07d79fcac2ead271b60e32aeb80f7b4f3be9ac8c",
+          "verified_ancestor_of": "v4.7.2",
+          "references": [
+            "https://gitlab.com/libtiff/libtiff/-/commit/07d79fcac2ead271b60e32aeb80f7b4f3be9ac8c"
+          ]
+        },
+        {
+          "issue": "CVE-2022-2867",
+          "cna_record": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2022/2xxx/CVE-2022-2867.json",
+          "cna_record_sha256": "e3f86ca0a85b46c74a535558a1462f24aef6cf5b5affe47ec4a666dc8f785c49",
+          "upstream_fix_commit": "07d79fcac2ead271b60e32aeb80f7b4f3be9ac8c",
+          "verified_ancestor_of": "v4.7.2",
+          "references": [
+            "https://gitlab.com/libtiff/libtiff/-/commit/07d79fcac2ead271b60e32aeb80f7b4f3be9ac8c"
+          ]
+        },
+        {
+          "issue": "CVE-2022-2521",
+          "cna_record": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2022/2xxx/CVE-2022-2521.json",
+          "cna_record_sha256": "df7cebc419fb6dd5d88184fd060df2fcae24fa7ecdba833220f7c8af2ce49d48",
+          "fixed_release_evidence": "4.5.0",
+          "assessment": "tiffcrop mutually exclusive -S option; CNA issue 422",
+          "references": [
+            "https://libtiff.gitlab.io/libtiff/releases/v4.5.0.html"
+          ]
+        },
+        {
+          "issue": "CVE-2022-2520",
+          "cna_record": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2022/2xxx/CVE-2022-2520.json",
+          "cna_record_sha256": "77d2951a492304710fab3c6bc5fc46ed2d6693f99b6be66ff648bafbd07557f4",
+          "fixed_release_evidence": "4.5.0",
+          "assessment": "tiffcrop mutually exclusive -S option; CNA issue 424",
+          "references": [
+            "https://libtiff.gitlab.io/libtiff/releases/v4.5.0.html"
+          ]
+        },
+        {
+          "issue": "CVE-2022-2519",
+          "cna_record": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2022/2xxx/CVE-2022-2519.json",
+          "cna_record_sha256": "fe853c75064e529220daeadd7dbb570063ea4c765aba0dc15f57132d28c07834",
+          "fixed_release_evidence": "4.5.0",
+          "assessment": "tiffcrop mutually exclusive -S option; CNA issue 423",
+          "references": [
+            "https://libtiff.gitlab.io/libtiff/releases/v4.5.0.html"
+          ]
+        },
+        {
+          "issue": "CVE-2022-2058",
+          "cna_record": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2022/2xxx/CVE-2022-2058.json",
+          "cna_record_sha256": "f630806af81048b99e26e7c38d7e2eefe26c6d4926f244100c865c7e93d73249",
+          "fixed_release_evidence": "4.5.0",
+          "assessment": "tiffcrop division by zero; upstream issues 415, 427 and 428",
+          "references": [
+            "https://libtiff.gitlab.io/libtiff/releases/v4.5.0.html"
+          ]
+        },
+        {
+          "issue": "CVE-2022-2057",
+          "cna_record": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2022/2xxx/CVE-2022-2057.json",
+          "cna_record_sha256": "9607f1a5d5a4cfe18ee5ed834db9027d8d16076d74b9c8e0f8609cc86dea5b6a",
+          "fixed_release_evidence": "4.5.0",
+          "assessment": "tiffcrop division by zero; upstream issues 415, 427 and 428",
+          "references": [
+            "https://libtiff.gitlab.io/libtiff/releases/v4.5.0.html"
+          ]
+        },
+        {
+          "issue": "CVE-2022-2056",
+          "cna_record": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2022/2xxx/CVE-2022-2056.json",
+          "cna_record_sha256": "f9a2932bd2eda36f3137ba5a483c6d99edb3f7241fcc35db5e052495bb638274",
+          "fixed_release_evidence": "4.5.0",
+          "assessment": "tiffcrop division by zero; upstream issues 415, 427 and 428",
+          "references": [
+            "https://libtiff.gitlab.io/libtiff/releases/v4.5.0.html"
+          ]
+        },
+        {
+          "issue": "CVE-2022-1623",
+          "cna_record": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2022/1xxx/CVE-2022-1623.json",
+          "cna_record_sha256": "45762bf8e5d2c320a16e2630f3cb55c43ad422277d35bea76659bf1bbf8077fc",
+          "upstream_fix_commit": "b4e79bfa0c7d2d08f6f1e7ec38143fc8cb11394a",
+          "verified_ancestor_of": "v4.7.2",
+          "references": [
+            "https://gitlab.com/libtiff/libtiff/-/commit/b4e79bfa0c7d2d08f6f1e7ec38143fc8cb11394a"
+          ]
+        },
+        {
+          "issue": "CVE-2022-1622",
+          "cna_record": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2022/1xxx/CVE-2022-1622.json",
+          "cna_record_sha256": "0f67e91ad5340403b1c11346d6536ee561cd942f63c1a3d4a21d380dde45ab0e",
+          "upstream_fix_commit": "b4e79bfa0c7d2d08f6f1e7ec38143fc8cb11394a",
+          "verified_ancestor_of": "v4.7.2",
+          "references": [
+            "https://gitlab.com/libtiff/libtiff/-/commit/b4e79bfa0c7d2d08f6f1e7ec38143fc8cb11394a"
+          ]
+        }
+      ]
+    },
+    {
+      "package": "pam",
+      "version": "1.7.3-1",
+      "advisory": "AVG-2901",
+      "issues": [
+        "CVE-2025-6020"
+      ],
+      "tracker_status": "Vulnerable",
+      "tracker_affected": "1.7.0-2",
+      "advisory_url": "https://security.archlinux.org/AVG-2901",
+      "disposition": "fixed-upstream",
+      "assessment": "PAM vendor advisory lists affected versions <=1.7.0 and patched version 1.7.1; 1.7.3 is outside the affected range.",
+      "references": [
+        "https://github.com/linux-pam/linux-pam/security/advisories/GHSA-f9p8-gjr4-j9gx"
+      ],
+      "issue_evidence": [
+        {
+          "issue": "CVE-2025-6020",
+          "cna_record": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2025/6xxx/CVE-2025-6020.json",
+          "cna_record_sha256": "551e71ef22acd44d26530dea688ab390372469e540ab987e49183375710c98d4",
+          "cna_upstream_affected": [
+            {
+              "versions": [
+                {
+                  "status": "affected",
+                  "version": "0",
+                  "lessThan": "1.7.1",
+                  "versionType": "semver"
+                }
+              ],
+              "packageName": "linux-pam",
+              "collectionURL": "https://github.com/linux-pam/linux-pam",
+              "defaultStatus": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "package": "libxml2",
+      "version": "2.15.4-1",
+      "advisory": "AVG-2898",
+      "issues": [
+        "CVE-2025-6170",
+        "CVE-2025-49796",
+        "CVE-2025-49795",
+        "CVE-2025-49794"
+      ],
+      "tracker_status": "Vulnerable",
+      "tracker_affected": "2.14.4-1",
+      "advisory_url": "https://security.archlinux.org/AVG-2898",
+      "disposition": "fixed-upstream",
+      "assessment": "CNA upstream ranges end at 2.14.5 for CVE-2025-6170 and CVE-2025-49795, and 2.15.0 for CVE-2025-49794 and CVE-2025-49796. The inventory contains 2.15.4.",
+      "references": [],
+      "issue_evidence": [
+        {
+          "issue": "CVE-2025-6170",
+          "cna_record": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2025/6xxx/CVE-2025-6170.json",
+          "cna_record_sha256": "563dec6519d07346da2743aa7f2fcaafec221603d5bf5969bd6e1df02c28eb73",
+          "cna_upstream_affected": [
+            {
+              "versions": [
+                {
+                  "status": "affected",
+                  "version": "0",
+                  "lessThan": "2.14.5",
+                  "versionType": "semver"
+                }
+              ],
+              "packageName": "libxml2",
+              "collectionURL": "https://gitlab.gnome.org/GNOME/libxml2/",
+              "defaultStatus": "unaffected"
+            }
+          ]
+        },
+        {
+          "issue": "CVE-2025-49796",
+          "cna_record": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2025/49xxx/CVE-2025-49796.json",
+          "cna_record_sha256": "8efcd4d70c8750891419390de78f5357372670d356237d4267074fdcf2a5ddd6",
+          "cna_upstream_affected": [
+            {
+              "versions": [
+                {
+                  "status": "affected",
+                  "version": "0",
+                  "lessThan": "2.15.0",
+                  "versionType": "semver"
+                }
+              ],
+              "packageName": "libxml2",
+              "collectionURL": "https://gitlab.gnome.org/GNOME/libxml2/",
+              "defaultStatus": "unaffected"
+            }
+          ]
+        },
+        {
+          "issue": "CVE-2025-49795",
+          "cna_record": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2025/49xxx/CVE-2025-49795.json",
+          "cna_record_sha256": "43d670cfb01b26e75142a81ac2c1d7ca3c2795edbf41f91bea83934c330643aa",
+          "cna_upstream_affected": [
+            {
+              "repo": "https://gitlab.gnome.org/GNOME/libxml2/",
+              "vendor": "GNOME",
+              "product": "libxml2",
+              "versions": [
+                {
+                  "status": "affected",
+                  "version": "2.10.0",
+                  "lessThan": "2.14.5",
+                  "versionType": "semver"
+                }
+              ],
+              "defaultStatus": "unaffected"
+            }
+          ]
+        },
+        {
+          "issue": "CVE-2025-49794",
+          "cna_record": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2025/49xxx/CVE-2025-49794.json",
+          "cna_record_sha256": "c39fa3b1fe95ceb2c66a7ef7a33531ee3229069a8f0762ca63f58b3af65cde76",
+          "cna_upstream_affected": [
+            {
+              "versions": [
+                {
+                  "status": "affected",
+                  "version": "0",
+                  "lessThan": "2.15.0",
+                  "versionType": "semver"
+                }
+              ],
+              "packageName": "libxml2",
+              "collectionURL": "https://gitlab.gnome.org/GNOME/libxml2/",
+              "defaultStatus": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "package": "systemd",
+      "version": "262.2-1",
+      "advisory": "AVG-2893",
+      "issues": [
+        "CVE-2025-4598"
+      ],
+      "tracker_status": "Vulnerable",
+      "tracker_affected": "257.6-1",
+      "advisory_url": "https://security.archlinux.org/AVG-2893",
+      "disposition": "fixed-upstream",
+      "assessment": "The CNA upstream systemd-coredump ranges end at 252.37, 253.32, 254.25, 255.19, 256.14 and 257.6, with default status unaffected. 262.2 is outside these ranges.",
+      "references": [],
+      "issue_evidence": [
+        {
+          "issue": "CVE-2025-4598",
+          "cna_record": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2025/4xxx/CVE-2025-4598.json",
+          "cna_record_sha256": "f03a542cdcd2631991306fa7164f953c36a8e3dd72d863321c6d4cd8afa9677f",
+          "cna_upstream_affected": [
+            {
+              "versions": [
+                {
+                  "status": "affected",
+                  "version": "0",
+                  "lessThan": "252.37",
+                  "versionType": "semver"
+                },
+                {
+                  "status": "affected",
+                  "version": "253.0",
+                  "lessThan": "253.32",
+                  "versionType": "semver"
+                },
+                {
+                  "status": "affected",
+                  "version": "254.0",
+                  "lessThan": "254.25",
+                  "versionType": "semver"
+                },
+                {
+                  "status": "affected",
+                  "version": "255.0",
+                  "lessThan": "255.19",
+                  "versionType": "semver"
+                },
+                {
+                  "status": "affected",
+                  "version": "256.0",
+                  "lessThan": "256.14",
+                  "versionType": "semver"
+                },
+                {
+                  "status": "affected",
+                  "version": "257.0",
+                  "lessThan": "257.6",
+                  "versionType": "semver"
+                }
+              ],
+              "packageName": "systemd-coredump",
+              "collectionURL": "https://github.com/systemd/systemd",
+              "defaultStatus": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "package": "coreutils",
+      "version": "9.12-3",
+      "advisory": "AVG-2885",
+      "issues": [
+        "CVE-2025-5278"
+      ],
+      "tracker_status": "Vulnerable",
+      "tracker_affected": "9.7-1",
+      "advisory_url": "https://security.archlinux.org/AVG-2885",
+      "disposition": "fixed-upstream",
+      "assessment": "The CNA upstream range is coreutils >=7.2 and <9.8. The built version 9.12 is outside that range.",
+      "references": [],
+      "issue_evidence": [
+        {
+          "issue": "CVE-2025-5278",
+          "cna_record": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2025/5xxx/CVE-2025-5278.json",
+          "cna_record_sha256": "14486ea4e2c76607d301f6392d36303fd84b5fd07d8c8acd1124ffa306162857",
+          "cna_upstream_affected": [
+            {
+              "versions": [
+                {
+                  "status": "affected",
+                  "version": "7.2",
+                  "lessThan": "9.8",
+                  "versionType": "semver"
+                }
+              ],
+              "packageName": "coreutils",
+              "collectionURL": "https://cgit.git.savannah.gnu.org/cgit/coreutils.git/",
+              "defaultStatus": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "package": "openssl",
+      "version": "4.1.1-1",
+      "advisory": "AVG-2765",
+      "issues": [
+        "CVE-2022-2068"
+      ],
+      "tracker_status": "Vulnerable",
+      "tracker_affected": "1.1.1.o-1",
+      "advisory_url": "https://security.archlinux.org/AVG-2765",
+      "disposition": "fixed-upstream",
+      "assessment": "The vendor c_rehash advisory affects 1.0.2 before 1.0.2zf, 1.1.1 before 1.1.1p and 3.0 before 3.0.4. Both openssl 4.1.1 and the inventory compatibility package openssl-3 3.5.10 are outside those ranges.",
+      "references": [
+        "https://openssl-library.org/news/secadv/20220621.txt"
+      ],
+      "issue_evidence": [
+        {
+          "issue": "CVE-2022-2068",
+          "cna_record": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2022/2xxx/CVE-2022-2068.json",
+          "cna_record_sha256": "98e9b06d6aa4645095ac6e6028002e799ae15d4ced51f5e831f2abc3891db21e"
+        }
+      ]
+    },
+    {
+      "package": "libtiff",
+      "version": "4.7.2-2",
+      "advisory": "AVG-2721",
+      "issues": [
+        "CVE-2022-1355",
+        "CVE-2022-1354"
+      ],
+      "tracker_status": "Vulnerable",
+      "tracker_affected": "4.3.0-2",
+      "advisory_url": "https://security.archlinux.org/AVG-2721",
+      "disposition": "fixed-upstream",
+      "assessment": "The upstream v4.7.2 tag contains the tiffinfo fix and the v4.4.0 tiffcp mode-string fix.",
+      "references": [],
+      "issue_evidence": [
+        {
+          "issue": "CVE-2022-1355",
+          "cna_record": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2022/1xxx/CVE-2022-1355.json",
+          "cna_record_sha256": "47aae3ded15f88939ef12677376c989111543e9f38b9ee6ba124469d15d2eb89",
+          "fixed_release_evidence": "4.4.0",
+          "assessment": "tiffcp mode-string buffer overflow; upstream issue 400 and merge request 323",
+          "references": [
+            "https://libtiff.gitlab.io/libtiff/releases/v4.4.0.html"
+          ]
+        },
+        {
+          "issue": "CVE-2022-1354",
+          "cna_record": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2022/1xxx/CVE-2022-1354.json",
+          "cna_record_sha256": "da6fee77936a8cadd311ca24bf19eabce211634f1d479de353b246d7d3a8e031",
+          "upstream_fix_commit": "87f580f39011109b3bb5f6eca13fac543a542798",
+          "verified_ancestor_of": "v4.7.2",
+          "references": [
+            "https://gitlab.com/libtiff/libtiff/-/commit/87f580f39011109b3bb5f6eca13fac543a542798"
+          ]
+        }
+      ]
+    },
+    {
+      "package": "perl",
+      "version": "5.44.0-1",
+      "advisory": "AVG-2630",
+      "issues": [
+        "CVE-2020-16156"
+      ],
+      "tracker_status": "Vulnerable",
+      "tracker_affected": "5.34.0-3",
+      "advisory_url": "https://security.archlinux.org/AVG-2630",
+      "disposition": "fixed-upstream",
+      "assessment": "Perl 5.44.0 includes CPAN 2.38, independently checked in the cached Arch package. The CPAN 2.29 changelog records the signature-verification CANNOT_VERIFY fix and explicit gpg --verify handling. This reviews the CPAN module version, rather than comparing the advisory to the Perl interpreter version.",
+      "references": [
+        "https://metacpan.org/dist/CPAN/changes",
+        "https://raw.githubusercontent.com/Perl/perl5/v5.44.0/cpan/CPAN/lib/CPAN.pm"
+      ],
+      "issue_evidence": [
+        {
+          "issue": "CVE-2020-16156",
+          "cna_record": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2020/16xxx/CVE-2020-16156.json",
+          "cna_record_sha256": "2403cb0c336cc9779a88432644aa69c432b0947d7f187b51e5b57a2a4a4edbd8"
+        }
+      ]
+    },
+    {
+      "package": "perl",
+      "version": "5.44.0-1",
+      "advisory": "AVG-2264",
+      "issues": [
+        "CVE-2021-36770"
+      ],
+      "tracker_status": "Vulnerable",
+      "tracker_affected": "5.34.0-3",
+      "advisory_url": "https://security.archlinux.org/AVG-2264",
+      "disposition": "fixed-upstream",
+      "assessment": "Perl 5.44.0 includes Encode 3.24, independently checked in the cached Arch package. The Encode changelog explicitly fixes CVE-2021-36770 in 3.12.",
+      "references": [
+        "https://metacpan.org/dist/Encode/changes",
+        "https://raw.githubusercontent.com/Perl/perl5/v5.44.0/cpan/Encode/Encode.pm"
+      ],
+      "issue_evidence": [
+        {
+          "issue": "CVE-2021-36770",
+          "cna_record": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2021/36xxx/CVE-2021-36770.json",
+          "cna_record_sha256": "77b532975260cd6dd433cf5d50b58cb8c9def13c70db1ece55224b734640de9a"
+        }
+      ]
+    },
+    {
+      "package": "cpio",
+      "version": "2.15-3",
+      "advisory": "AVG-2262",
+      "issues": [
+        "CVE-2021-38185"
+      ],
+      "tracker_status": "Vulnerable",
+      "tracker_affected": "2.13-2",
+      "advisory_url": "https://security.archlinux.org/AVG-2262",
+      "disposition": "fixed-upstream",
+      "assessment": "The official cpio 2.15 source tarball contains the 2021-08-07 ds_fgetstr integer-overflow rewrite and subsequent dynamic-string allocation fixes. This is source-level fix evidence, rather than inferring safety from the package version.",
+      "references": [
+        "https://ftp.gnu.org/gnu/cpio/cpio-2.15.tar.bz2",
+        "https://git.savannah.gnu.org/cgit/cpio.git/commit/?id=dd96882877721703e19272fe25034560b794061b"
+      ],
+      "issue_evidence": [
+        {
+          "issue": "CVE-2021-38185",
+          "cna_record": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2021/38xxx/CVE-2021-38185.json",
+          "cna_record_sha256": "6433d96e57b6ae4a19dd99280107b49fa1faa1c2c37bc575429cbeaaa0f8bc48"
+        }
+      ]
+    },
+    {
+      "package": "giflib",
+      "version": "6.1.3-2",
+      "advisory": "AVG-1855",
+      "issues": [
+        "CVE-2020-23922"
+      ],
+      "tracker_status": "Vulnerable",
+      "tracker_affected": "5.2.1-2",
+      "advisory_url": "https://security.archlinux.org/AVG-1855",
+      "disposition": "not-reachable-in-reviewed-app",
+      "assessment": "CVE-2020-23922 concerns the gif2rgb command-line utility DumpScreen2RGB. The app and build scripts contain no gif2rgb invocation; network raster inputs use explicit PNG readers with autodetection disabled. Upstream ticket 151 reports a fix, but the exact giflib 6.1.3 source was not independently obtained, so package-wide remediation is not asserted.",
+      "references": [
+        "https://sourceforge.net/p/giflib/bugs/151/"
+      ],
+      "issue_evidence": [
+        {
+          "issue": "CVE-2020-23922",
+          "cna_record": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2020/23xxx/CVE-2020-23922.json",
+          "cna_record_sha256": "0191b1a4261e5bc3e95c877c5c8d66fe2919a15c6ce1f63e257ffd8c7866bc80"
+        }
+      ]
+    },
+    {
+      "package": "xdg-utils",
+      "version": "1.2.1-2",
+      "advisory": "AVG-1420",
+      "issues": [
+        "CVE-2020-27748"
+      ],
+      "tracker_status": "Vulnerable",
+      "tracker_affected": "1.1.3+19+g9816ebb-1",
+      "advisory_url": "https://security.archlinux.org/AVG-1420",
+      "disposition": "not-reachable-in-reviewed-app",
+      "assessment": "CVE-2020-27748 requires xdg-email to process mailto attachment parameters for an email client. No xdg-email or mailto path exists in the reviewed application. All five Qt.openUrlExternally calls use fixed HTTPS documentation or attribution URLs. The installed xdg-utils package is not declared fixed.",
+      "references": [
+        "https://gitlab.freedesktop.org/xdg/xdg-utils/-/issues/177"
+      ],
+      "issue_evidence": [
+        {
+          "issue": "CVE-2020-27748",
+          "cna_record": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2020/27xxx/CVE-2020-27748.json",
+          "cna_record_sha256": "a864f13116dde8fa0372235da1411184bf4d0e2fc6754b565054e3712919f70e"
+        }
+      ]
+    },
+    {
+      "package": "perl",
+      "version": "5.44.0-1",
+      "advisory": "AVG-2890",
+      "issues": [
+        "CVE-2025-40909"
+      ],
+      "tracker_status": "Vulnerable",
+      "tracker_affected": "5.40.2-1",
+      "advisory_url": "https://security.archlinux.org/AVG-2890",
+      "disposition": "fixed-upstream",
+      "assessment": "The Perl CNA affected range is >=5.13.6 and <5.41.13, with default status unaffected. The 5.42.0 delta documents the thread-cloning working-directory race fix; the build uses 5.44.0.",
+      "references": [
+        "https://perldoc.perl.org/5.42.0/perl5420delta"
+      ],
+      "issue_evidence": [
+        {
+          "issue": "CVE-2025-40909",
+          "cna_record": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2025/40xxx/CVE-2025-40909.json",
+          "cna_record_sha256": "2b5bc58b6a69fb3b8ae31521f6f892dc0117500f69b2356a4b8e3b2d3987bbc1",
+          "cna_upstream_affected": [
+            {
+              "collectionURL": "https://cpan.org/modules",
+              "defaultStatus": "unaffected",
+              "packageName": "perl",
+              "product": "perl",
+              "programRoutines": [
+                {
+                  "name": "threads"
+                }
+              ],
+              "repo": "https://github.com/perl/perl5",
+              "vendor": "perl",
+              "versions": [
+                {
+                  "lessThan": "5.41.13",
+                  "status": "affected",
+                  "version": "5.13.6",
+                  "versionType": "custom"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "package": "openssl",
+      "version": "4.1.1-1",
+      "advisory": "AVG-2882",
+      "issues": [
+        "CVE-2025-4575"
+      ],
+      "tracker_status": "Vulnerable",
+      "tracker_affected": "3.5.0-1",
+      "advisory_url": "https://security.archlinux.org/AVG-2882",
+      "disposition": "fixed-upstream",
+      "assessment": "The vendor advisory affects OpenSSL 3.5.0 and fixes the x509 -addreject issue in 3.5.1. Both openssl 4.1.1 and openssl-3 3.5.10 contain the later fixes; the exact 4.1.1 changelog retains this fix.",
+      "references": [
+        "https://openssl-library.org/news/secadv/20250522.txt",
+        "https://raw.githubusercontent.com/openssl/openssl/openssl-4.1.1/CHANGES.md"
+      ],
+      "issue_evidence": [
+        {
+          "issue": "CVE-2025-4575",
+          "cna_record": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2025/4xxx/CVE-2025-4575.json",
+          "cna_record_sha256": "30a3fded0155eb95aec2f1c7e7ca1b374b790025a04b7878019694fba2a24646",
+          "cna_upstream_affected": [
+            {
+              "defaultStatus": "unaffected",
+              "product": "OpenSSL",
+              "vendor": "OpenSSL",
+              "versions": [
+                {
+                  "lessThan": "3.5.1",
+                  "status": "affected",
+                  "version": "3.5.0",
+                  "versionType": "semver"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "previous_supplemental_gaps": [
+    {
+      "package": "openssl",
+      "reviewed_build_versions": {
+        "openssl": "4.1.1-1",
+        "openssl-3": "3.5.10-1"
+      },
+      "disposition": "fixed-upstream",
+      "assessment": "The historical October 7 review of 3.6.4 is superseded for this inventory. The September 29 advisory fixes are included in 4.1.1 and compatibility 3.5.10. The current vendor 4.1 and 3.5 vulnerability lists were also checked through their December 1 advisories; the listed affected ranges end before the installed versions. This does not assess later disclosures.",
+      "references": [
+        "https://openssl-library.org/news/secadv/20260929.txt",
+        "https://openssl-library.org/news/vulnerabilities-4.1/index.html",
+        "https://openssl-library.org/news/vulnerabilities-3.5/index.html"
+      ]
+    },
+    {
+      "package": "libjpeg-turbo",
+      "reviewed_build_version": "3.2.1-1",
+      "issues": [
+        "CVE-2026-75466"
+      ],
+      "disposition": "fixed-upstream",
+      "assessment": "The exact upstream 3.2.1 changelog explicitly fixes CVE-2026-75466. The historical 3.2.0-2 warning is superseded for this inventory.",
+      "references": [
+        "https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/3.2.1/ChangeLog.md",
+        "https://github.com/libjpeg-turbo/libjpeg-turbo/commit/f14656395b7c83f66ac248c48dc844caebcc1127"
+      ]
+    }
+  ],
+  "release_follow_up": [
+    "No application fix or package pin change is required for these 14 candidates on the reviewed inventory.",
+    "Retain raw Arch candidates and the two package-level utility warnings. These conclusions do not mark either utility package fixed.",
+    "Rerun the normal fresh advisory gates when producing the publication build. Reassess changed package versions, new advisories and changed application source; this dated review is not an allowlist."
+  ]
+}
