@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "kind": "prepublication-and-local-release-verification",
+  "reviewed_at": "2026-12-06",
+  "release": "v0.71.4",
+  "release_url": "https://github.com/joega/a-weather-app/releases/tag/v0.71.4",
+  "fix_commit": "2ee1cda",
+  "source_commit": "ceda31ba694344289796cf605bdba92d36aac6ff",
+  "archive_sha256": "8bd26372e0b3031baca8dff00483a797e33106899e4131733d5c6fdfe5960063",
+  "prepublication": {
+    "ci_run": "https://github.com/joega/a-weather-app/actions/runs/47708120077",
+    "full_audit_passed": true,
+    "independent_builds_compared": 2,
+    "artifacts_compared": 5,
+    "regression_repetitions": 100,
+    "red_green_regression": "Deterministic procfs test fails with the read fix removed via a Go build overlay, and passes against the unchanged candidate source.",
+    "supervised_commands_under_process_churn": 500,
+    "all_recorded_source_hashes_match_committed_blobs": true,
+    "audit_source_status": [
+      "?? validation-evidence/comparison.tsv"
+    ],
+    "audit_metadata_note": "The pre-existing audit workflow generated an untracked comparison.tsv timing record before freezing source. All 527 recorded source hashes were checked against committed Git blobs; no application source modifications or extra source inputs were present. Subsequent workflow maintenance moved this timing record under ignored artifacts/ to keep future candidate provenance clean.",
+    "desktop_checks": [
+      {
+        "cleanup_ok": true,
+        "fail_closed_recovery_verified": false,
+        "finished_at": "2026-12-06T22:24:35.365424768Z",
+        "fresh_service_restart_verified": false,
+        "mode": "normal_lifecycle",
+        "ok": true,
+        "preview_rounds_requested": 1,
+        "render_condition": "rain",
+        "rendering_verified": true
+      },
+      {
+        "cleanup_ok": true,
+        "fail_closed_recovery_verified": false,
+        "finished_at": "2026-12-06T22:26:18.499186032Z",
+        "fresh_service_restart_verified": false,
+        "mode": "finite_preview_stress",
+        "ok": true,
+        "preview_rounds_requested": 6,
+        "render_condition": "snow",
+        "rendering_verified": true
+      },
+      {
+        "cleanup_ok": true,
+        "fail_closed_recovery_verified": true,
+        "finished_at": "2026-12-06T22:26:42.511502835Z",
+        "fresh_service_restart_verified": true,
+        "mode": "fail_closed_recovery",
+        "ok": true,
+        "preview_rounds_requested": 2,
+        "render_condition": "rain",
+        "rendering_verified": false
+      }
+    ],
+    "snow_stress": {
+      "candidate_source_commit": "ceda31ba694344289796cf605bdba92d36aac6ff",
+      "snow_preview_rounds": 6,
+      "concurrent_process_churn_streams": 2,
+      "short_lived_processes": [
+        160665,
+        160687
+      ],
+      "churn_errors": [],
+      "audit_exit_status": 0
+    },
+    "desktop_checks_completed_at": "2026-12-06T22:27:30.639677+00:00"
+  },
+  "publication": {
+    "schema_version": 1,
+    "stage": "published-release-verification",
+    "version": "0.71.4",
+    "source_commit": "ceda31ba694344289796cf605bdba92d36aac6ff",
+    "source_dirty": false,
+    "archive_sha256": "8bd26372e0b3031baca8dff00483a797e33106899e4131733d5c6fdfe5960063",
+    "all_five_artifacts_identical_to_pretested_candidate": true,
+    "prepublication_tests_completed_at": "2026-12-06T22:27:30.639677+00:00",
+    "published_at": "2026-12-06T22:31:43Z",
+    "ci_run": "https://github.com/joega/a-weather-app/actions/runs/47710219485",
+    "native_decision": "proceed-with-warnings",
+    "native_inventory_sha256": "932872ebd208f560b0bf292106e0ab23ce55821d7affc65a88af15a4becd51fe",
+    "native_feed_sha256": "959f8fe6a95f1db49e94826aa24bdc8988a754a33056806b2c9f77657845152a",
+    "native_confirmed_affected": 0,
+    "unresolved_tracker_records": 14,
+    "go_source_scan_exit": 0,
+    "go_binary_scan_exit": 0
+  },
+  "tested_artifact_sha256": {
+    "a-weather-app": "8695efe09acf4504055c162d7f7cf2aa9e62893c2629c1d5596cefcd685ded65",
+    "native/atmosphere/a-weather-app-atmosphere": "2c28dd8a1989ce7bfcc7ab93aa20ce91875bbf387da70af36c12f3a38968cd10",
+    "native/frame-alignment/a-weather-app-frame-alignment.so": "bf1bf5fcda72ce77a5ca1e947b1d04575a52fa8867e31df39f9a60446d5a2d70",
+    "native/qt/a-weather-app-qt": "14bc7686282bd1671d75ce2b2bb764a876bf17836805f48e59043fac2c23bdfd",
+    "ui/shaders/atmosphere.frag.qsb": "08abd26eab40008f975efc0ec3ca87836503ecad0534d63c75c66fe63c2ee8d5"
+  },
+  "post_install": {
+    "installed_version": "0.71.4",
+    "installation_method": "production updater from v0.71.3, including plugin fast-forward, managed runtime selection and app restart",
+    "all_runtime_files_verified": 15,
+    "desktop_checks": [
+      {
+        "mode": "normal_lifecycle",
+        "render_condition": "rain",
+        "rendering_verified": true,
+        "cleanup_ok": true,
+        "ok": true,
+        "preview_rounds_requested": 1,
+        "fail_closed_recovery_verified": false,
+        "fresh_service_restart_verified": false,
+        "finished_at": "2026-12-06T22:35:41.817378936Z"
+      },
+      {
+        "mode": "finite_preview_stress",
+        "render_condition": "snow",
+        "rendering_verified": true,
+        "cleanup_ok": true,
+        "ok": true,
+        "preview_rounds_requested": 2,
+        "fail_closed_recovery_verified": false,
+        "fresh_service_restart_verified": false,
+        "finished_at": "2026-12-06T22:36:36.881621272Z"
+      },
+      {
+        "mode": "fail_closed_recovery",
+        "render_condition": "rain",
+        "rendering_verified": false,
+        "cleanup_ok": true,
+        "ok": true,
+        "preview_rounds_requested": 2,
+        "fail_closed_recovery_verified": true,
+        "fresh_service_restart_verified": true,
+        "finished_at": "2026-12-06T22:36:51.820029282Z"
+      }
+    ],
+    "updater_state": "current",
+    "normal_forecast_window_visually_verified": true,
+    "manual_live_forecast_refresh_passed": true,
+    "settings_and_saved_location_identities_preserved": true,
+    "bar_layout_unchanged": true,
+    "native_plugin_inventory_restored_exactly": true,
+    "old_v0_71_3_runtime_retained": true,
+    "legacy_local_permissions_adjustment": "The existing user-owned application data directory was mode 0755. The updater safely refused it; its mode was changed to 0700 and the production update then succeeded."
+  },
+  "native_review": {
+    "original_review": "packaging/security-reviews/2026-12-06-native.json",
+    "original_review_sha256": "ffe6b2bc02825f3817c95dbb64045c49c1673f943b3866a31bedd7feff98fc0d",
+    "exact_candidate_package_versions_unchanged": true,
+    "application_changes_reviewed": [
+      "Makefile",
+      "cmd/a-weather-app/main.go",
+      "internal/supervision/process.go",
+      "internal/supervision/process_test.go",
+      "manifest.json"
+    ],
+    "reachability": "The only application changes are the process-stat exit handling and regression tests, plus release version defaults. They introduce no GIF conversion, xdg-email, mailto or new external URL path. Prior scoped utility conclusions remain applicable to these exact package versions.",
+    "decision": "proceed-with-warnings",
+    "raw_unresolved_tracker_groups": 14,
+    "confirmed_affected_records": 0,
+    "limitations": "Existing native coverage limits and scoped utility conclusions remain. This record is evidence for these exact builds, not an allowlist or comprehensive clearance of user systems."
+  }
+}
