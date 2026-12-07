@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "reviewed_at": "2026-12-07",
+  "release": "v0.71.7",
+  "status": "local-fix-verified-not-published",
+  "source_commit": "30faf7df51cdaad69535ee3b7e9c1e2470ce6e52",
+  "fix_commits": [
+    "e06d9e59db55b7d882bbae424d8cae4a8c93a159",
+    "1fa6e08de095eeeddc4c0a20ef3d2bf188e38cb5",
+    "30faf7df51cdaad69535ee3b7e9c1e2470ce6e52"
+  ],
+  "problem": "Rapid clicks could be lost while a window-control command or launching helper was exiting; the live Wayland bar also delivered a rapid second action as a double-click rather than a normal click.",
+  "result": "The widget coalesces requests to the last requested visible/hidden state, serializes bounded controls, waits through helper exit and explicitly handles the second double-click action once.",
+  "source_hashes": {
+    "README.md": "1d9365473f6726bc80cb056dae0affaa2a71a81cc585f368e62aa4f12064227f",
+    "internal/buildmeta/widget_lifecycle_test.go": "74496e1e3c5469c61886488e21e718567c8bfda572b7ea151785677644ea8cbd",
+    "native/qt/Makefile": "d683a9a156a20f1bfffc7d64782b718d28785ca40fe42dcbac80feaa5b22af99",
+    "quickshell/a-weather-app.weather/WeatherWidget.qml": "a995bca072f32063c62d44b355a99c33e0b5f4fee1206cdfc107a0b1e507c22a"
+  },
+  "regressions": {
+    "original_widget_shutdown_test": "failed at step 21 before the fix; passed after the fix",
+    "original_widget_actual_qt_mouse_event_test": "failed at step 40 before the fix; passed after the fix",
+    "final_widget_cases_passed": 24,
+    "cases_by_family": {
+      "RealAppLifecycle": 4,
+      "RapidShutdownClicks": 12,
+      "WindowFailureBudget": 2,
+      "PointerDoubleClick": 2,
+      "SlowShutdownClicks": 2,
+      "UpdateActions": 2
+    },
+    "race_detector": true,
+    "race_detector_package": "./internal/buildmeta",
+    "core_used_for_isolated_tests": {
+      "version": "0.71.7",
+      "source_commit": "8427c15a2d07fefe7b7d0ecb4a6d84d4040b0a74",
+      "archive_sha256": "c4f7a4d5dcf1edc234801aeefe67471747ca54456229d67cb1f305cb97c09d61",
+      "scope": "Unmodified audited Go/Qt binary, with the final source and packaged widget code under test."
+    }
+  },
+  "bounds": {
+    "desired_state_slots": 1,
+    "maximum_attempts_per_user_request": 20,
+    "absolute_request_deadline_seconds": 10,
+    "retry_delays_ms": [
+      100,
+      200,
+      400,
+      500
+    ],
+    "short_control_deadline_seconds": 3,
+    "short_controls_require_existing_window": true,
+    "four_second_helper_exit_checked": true,
+    "permanent_failure_checked_after_seconds": 12.5,
+    "automatic_restart_without_active_user_request": false
+  },
+  "live_wayland": {
+    "host_omarchy": "4.6.0",
+    "host_qt": "6.12.1",
+    "core_version": "0.71.6",
+    "widget_sha256": "a995bca072f32063c62d44b355a99c33e0b5f4fee1206cdfc107a0b1e507c22a",
+    "immediate_close_reopen_cycles": [
+      {
+        "cycle": 1,
+        "reopen_click_completed_after_observed_close_ms": 81,
+        "additional_pause_seconds": 0,
+        "exactly_one_window": true
+      },
+      {
+        "cycle": 2,
+        "reopen_click_completed_after_observed_close_ms": 81,
+        "additional_pause_seconds": 0,
+        "exactly_one_window": true
+      },
+      {
+        "cycle": 3,
+        "reopen_click_completed_after_observed_close_ms": 81,
+        "additional_pause_seconds": 0,
+        "exactly_one_window": true
+      }
+    ],
+    "three_click_burst_ended_hidden": true,
+    "reopen_after_burst": true,
+    "published_widget_restored": true,
+    "bar_layout_preserved": true,
+    "preferences_preserved": true
+  },
+  "other_checks": {
+    "goimports": "pass",
+    "staticcheck": "pass",
+    "qmlformat": "pass",
+    "qmllint_project_findings": 0,
+    "omarchy_plugin_validate_clean_export": "pass",
+    "omarchy_agent_look_final_widget": "pass"
+  },
+  "readme_updated": true,
+  "release_gate_updated": "native/qt/Makefile test-e2e includes lifecycle, shutdown bursts, real Qt pointer events, slow exit and failure budget cases.",
+  "prior_full_audit": {
+    "source_commit": "8427c15a2d07fefe7b7d0ecb4a6d84d4040b0a74",
+    "url": "https://github.com/joega/a-weather-app/actions/runs/47854738417",
+    "note": "This prior successful two-build audit predates the widget fix. Its immutable archive was not modified and is not claimed to contain the fix."
+  },
+  "hosted_follow_up": {
+    "status": "not-run-auto-review-rejected",
+    "action": "Push codex/v0.71.7-validation and dispatch audit-validation.yml without publishing.",
+    "reason": "Automatic approval review required explicit authorization for remote source transfer and hosted workflow execution for this fix.",
+    "remaining_before_publication": "Run the full candidate audit on the final application code and verify the new release archive and pin."
+  },
+  "security_review": "packaging/security-reviews/2026-12-07-widget-shutdown.json",
+  "private_evidence": "Ignored artifacts/v0.71.7-rapid-click and /tmp/weather-rapid-*.log; no private settings, raw journal or desktop captures are committed."
+}

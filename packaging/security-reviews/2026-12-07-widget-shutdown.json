@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "reviewed_at": "2026-12-07",
+  "release": "v0.71.7",
+  "kind": "prepublication-window-control-follow-up",
+  "source_commit": "30faf7df51cdaad69535ee3b7e9c1e2470ce6e52",
+  "prior_review": "packaging/security-reviews/2026-12-07-v0.71.7.json",
+  "scope": "Source reachability and process bounds for queued window requests and double-click handling. This does not refresh the native inventory or advisory feeds.",
+  "reviewed_changed_sources": {
+    "README.md": "1d9365473f6726bc80cb056dae0affaa2a71a81cc585f368e62aa4f12064227f",
+    "internal/buildmeta/widget_lifecycle_test.go": "74496e1e3c5469c61886488e21e718567c8bfda572b7ea151785677644ea8cbd",
+    "native/qt/Makefile": "d683a9a156a20f1bfffc7d64782b718d28785ca40fe42dcbac80feaa5b22af99",
+    "quickshell/a-weather-app.weather/WeatherWidget.qml": "a995bca072f32063c62d44b355a99c33e0b5f4fee1206cdfc107a0b1e507c22a"
+  },
+  "application_source_binding": {
+    "algorithm": "SHA-256 of compact, sorted-key JSON of selected runtime-manifest sources (UTF-8). Compare the complete selected path/hash map, including added and removed files, before reusing reachability conclusions.",
+    "directories": [
+      "cmd",
+      "internal",
+      "native",
+      "ui",
+      "quickshell",
+      "scripts",
+      "godot",
+      "translations",
+      "media"
+    ],
+    "root_files": [
+      "a-weather-app",
+      "go.mod",
+      "go.sum",
+      "manifest.json",
+      "Makefile"
+    ],
+    "file_count": 467,
+    "path_set_note": "Uses the same runtime-manifest source path set as the prior clean candidate; no runtime source path was added or removed. Prebuilt outputs and demo media remain excluded.",
+    "sha256": "94d3619bc097b7fcde8206320f525b5d3728b7a6d909448d404d67d30fa6e9fa"
+  },
+  "findings": [
+    "No new network, image-decoding, external-link, email, privileged or shell-interpolated command path was introduced.",
+    "The same validated launcher and state paths feed fixed argv arrays. Short show/hide controls retain --existing-window and their three-second deadline.",
+    "A single desired-state slot bounds queued clicks. Retries back off, stop after 20 attempts or ten seconds, and cannot restart the app after that user request ends. Signals still target owned Process handles.",
+    "Regression tests exercise permanent launch failure, a four-second owned-helper exit, source/packaged variants, external/owned cores, click parity and actual Qt mouse events.",
+    "The prior 14 raw native candidate groups are not suppressed. Their existing upstream/reachability dispositions and coverage limitations remain in force; a fresh final candidate audit is required before publication."
+  ],
+  "validation": "packaging/validation-reports/2026-12-07-widget-shutdown.json",
+  "limitations": [
+    "Not a new native security clearance; the final widget source has been verified locally against the previously audited core.",
+    "Hosted follow-up audit was blocked by automatic approval review pending explicit authorization for the source push and remote workflow."
+  ]
+}

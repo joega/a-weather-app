@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "release": "v0.71.7",
-  "status": "prepublication-checks-complete",
+  "status": "superseded-by-widget-shutdown-fix",
   "reviewed_at": "2026-12-07",
   "source_commit": "8427c15a2d07fefe7b7d0ecb4a6d84d4040b0a74",
   "source_branch": "codex/short-forecast-dates",
@@ -223,5 +223,9 @@
     "Publish the audited application changes, preserving the reviewed code. Documentation-only additions may change source/archive metadata; compiled artifacts still require comparison.",
     "Verify the published runtime pin and compiled artifacts against this candidate, then install the official release.",
     "Retain the native advisory warning and its coverage limitations. This validation is not comprehensive native security clearance."
-  ]
+  ],
+  "follow_up": {
+    "report": "packaging/validation-reports/2026-12-07-widget-shutdown.json",
+    "note": "The prior audit and other three-check results remain evidence for their original source. This follow-up fixes and verifies the rapid-click limitation; full hosted audit of the final fix remains required before publication."
+  }
 }
