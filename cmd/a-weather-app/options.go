@@ -19,6 +19,7 @@ type launchOptions struct {
 	toggle           bool
 	show             bool
 	hide             bool
+	existingWindow   bool
 	stop             bool
 	quit             bool
 	version          bool
@@ -50,6 +51,7 @@ func parseLaunchOptions(args []string) (launchOptions, error) {
 	fs.BoolVar(&options.toggle, "toggle-window", false, "open or toggle the forecast window")
 	fs.BoolVar(&options.show, "show-window", false, "show and focus the forecast window")
 	fs.BoolVar(&options.hide, "hide-window", false, "dismiss the forecast window without stopping background work")
+	fs.BoolVar(&options.existingWindow, "existing-window", false, "control an existing window without starting a service")
 	fs.BoolVar(&options.stop, "stop-effects", false, "stop the owned desktop effects")
 	fs.BoolVar(&options.quit, "quit", false, "quit this app and its owned effects")
 	fs.BoolVar(&options.version, "version", false, "show version")
@@ -82,6 +84,9 @@ func parseLaunchOptions(args []string) (launchOptions, error) {
 	}
 	if options.show && options.toggle || options.show && options.hide || options.hide && options.toggle {
 		return options, errors.New("choose one window action")
+	}
+	if options.existingWindow && (options.service || !options.show && !options.hide && !options.toggle) {
+		return options, errors.New("existing-window requires a window action without service mode")
 	}
 	if options.measureFrames && (!options.service || options.headless) {
 		return options, errors.New("frame measurement requires --service without --headless")

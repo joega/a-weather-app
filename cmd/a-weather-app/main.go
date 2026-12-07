@@ -277,7 +277,7 @@ func launch(args []string) error {
 		if options.hide && errors.Is(err, os.ErrNotExist) {
 			return nil
 		}
-		if options.stop || options.quit || options.hide {
+		if options.stop || options.quit || options.hide || options.existingWindow {
 			return errors.New("weather service unavailable")
 		}
 		if (options.toggle || options.show) && !mayStartAfterIPCError(socket, err) {

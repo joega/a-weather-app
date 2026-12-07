@@ -72,6 +72,7 @@ func TestInvalidCLIInputsDoNotCreateState(t *testing.T) {
 		{"--instance", "bad\nsignature"}, {"--output", "--evil"},
 		{"--state-dir", "/tmp/../tmp/bad"}, {"unexpected"},
 		{"--show-window", "--toggle-window"}, {"--show-window", "--hide-window"}, {"--hide-window", "--toggle-window"},
+		{"--existing-window"}, {"--existing-window", "--show-window", "--service"},
 	} {
 		t.Run(args[0]+args[len(args)-1], func(t *testing.T) {
 			root := t.TempDir()
@@ -81,6 +82,46 @@ func TestInvalidCLIInputsDoNotCreateState(t *testing.T) {
 			}
 			if _, e := os.Stat(filepath.Join(root, "absent")); !os.IsNotExist(e) {
 				t.Fatal("created state before validation", e)
+			}
+		})
+	}
+}
+
+func TestExistingWindowControlsDoNotStartService(t *testing.T) {
+	for _, stale := range []bool{false, true} {
+		t.Run(map[bool]string{false: "missing", true: "stale"}[stale], func(t *testing.T) {
+			// Keep the complete Unix socket path below sockaddr_un's limit.
+			root, err := os.MkdirTemp("/tmp", "awctl-")
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() { os.RemoveAll(root) })
+			t.Setenv("XDG_RUNTIME_DIR", root)
+			state := filepath.Join(root, "absent-state")
+			path := filepath.Join(runtimePath(state), "service.sock")
+			if stale {
+				if err := os.Mkdir(filepath.Dir(path), 0700); err != nil {
+					t.Fatal(err)
+				}
+				listener, err := net.ListenUnix("unix", &net.UnixAddr{Name: path, Net: "unix"})
+				if err != nil {
+					t.Fatal(err)
+				}
+				listener.SetUnlinkOnClose(false)
+				listener.Close()
+			}
+			for _, action := range []string{"--show-window", "--toggle-window", "--hide-window"} {
+				err := launch([]string{action, "--existing-window", "--state-dir", state})
+				if action != "--hide-window" || stale {
+					if err == nil || err.Error() != "weather service unavailable" {
+						t.Fatal("control attempted to start a missing service", action, err)
+					}
+				} else if err != nil {
+					t.Fatal("hiding an absent window should be harmless", err)
+				}
+				if _, err := os.Stat(state); !os.IsNotExist(err) {
+					t.Fatal("window control initialized app state", err)
+				}
 			}
 		})
 	}

@@ -426,8 +426,14 @@ OmarchyUi.BarWidget {
     Process {
         id: windowToggle
         environment: root.languageEnvironment
-        // Let the launcher resolve symlinks just as it does when starting Qt.
-        command: [root.projectPath + "/a-weather-app", "--toggle-window", "--state-dir", root.statePath]
+        // Bounded controls must never become launchers if the service exits
+        // between the widget's observation and the IPC connection.
+        command: {
+            let args = [root.projectPath + "/a-weather-app", "--toggle-window", "--state-dir", root.statePath];
+            if (root.windowActionsSupported)
+                args.push("--existing-window");
+            return args;
+        }
         onExited: code => {
             toggleDeadline.stop();
             root.settleVisibility();
@@ -436,7 +442,7 @@ OmarchyUi.BarWidget {
     Process {
         id: windowShow
         environment: root.languageEnvironment
-        command: [root.projectPath + "/a-weather-app", "--show-window", "--state-dir", root.statePath]
+        command: [root.projectPath + "/a-weather-app", "--show-window", "--existing-window", "--state-dir", root.statePath]
         onExited: code => {
             showDeadline.stop();
             root.settleVisibility();
@@ -445,7 +451,7 @@ OmarchyUi.BarWidget {
     Process {
         id: windowHide
         environment: root.languageEnvironment
-        command: [root.projectPath + "/a-weather-app", "--hide-window", "--state-dir", root.statePath]
+        command: [root.projectPath + "/a-weather-app", "--hide-window", "--existing-window", "--state-dir", root.statePath]
         onExited: code => {
             hideDeadline.stop();
             root.settleVisibility();
