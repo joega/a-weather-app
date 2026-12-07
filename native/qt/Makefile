@@ -32,7 +32,7 @@ test-e2e:
 	qmake6 tests/service-frontend-test.pro -o .service-test.mk
 	$(MAKE) -f .service-test.mk
 	env LANGUAGE=en GO_APP="$(GO_APP)" QT_QPA_PLATFORM=offscreen QT_QPA_PLATFORMTHEME=generic QT_QUICK_CONTROLS_STYLE=Basic QT_IM_MODULE=none QT_QUICK_BACKEND=software ./service-frontend-test
-	cd ../.. && WEATHER_WIDGET_GO_APP="$(GO_APP)" $(GO) test ./internal/buildmeta -run '^TestQuickshellWidgetRealAppLifecycle$$' -count=1
+	cd ../.. && WEATHER_WIDGET_GO_APP="$(GO_APP)" $(GO) test ./internal/buildmeta -run '^TestQuickshellWidget(RealAppLifecycle|RapidShutdownClicks|WindowFailureBudget)$$' -count=1
 test-wayland-activation:
 	mkdir -p .wayland-test-build
 	wayland-scanner server-header "$$(pkg-config --variable=pkgdatadir wayland-protocols)/staging/xdg-activation/xdg-activation-v1.xml" .wayland-test-build/xdg-activation-server.h

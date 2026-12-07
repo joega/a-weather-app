@@ -87,9 +87,12 @@ OmarchyUi.BarWidget {
     property string tooltip: tr("Open A Weather App to choose a location")
     property string buffer: ""
     property bool rejected: false
-    property bool pendingOpen: false
-    property bool pendingToggle: false
-    property bool launchToggle: false
+    // A single desired state coalesces clicks without an unbounded action queue.
+    // Keep it until a fresh snapshot confirms the result, even if the service
+    // or its launching helper is still exiting after a hide.
+    property int requestedWindowState: -1
+    property bool windowActionPending: false
+    property int windowActionAttempts: 0
     property bool pendingRead: false
     property int visibilityReads: 0
     property var update: ({
@@ -173,45 +176,72 @@ OmarchyUi.BarWidget {
         visibilityReads = windowActionsSupported ? 12 : 1;
         visibilityPoll.restart();
     }
-    function open() {
-        if (!configured || windowShow.running)
-            return;
-        if (app.running) {
-            if (windowActionsSupported) {
-                windowShow.running = true;
-                showDeadline.restart();
-            }
-            return;
-        }
-        launchWindow(false);
+    function finishWindowRequest() {
+        requestedWindowState = -1;
+        windowActionPending = false;
+        windowActionRetry.stop();
+        windowRequestDeadline.stop();
     }
-    function launchWindow(toggleWindow) {
+    function requestWindow(visible) {
+        if (!configured)
+            return;
+        requestedWindowState = visible ? 1 : 0;
+        windowActionPending = true;
+        windowActionAttempts = 0;
+        windowRequestDeadline.restart();
+        dispatchWindowAction();
+    }
+    function dispatchWindowAction() {
+        if (requestedWindowState < 0 || !windowActionPending || windowShow.running || windowHide.running || windowActionRetry.running)
+            return;
         if (backgroundRefresh.running) {
-            pendingOpen = true;
-            pendingToggle = toggleWindow;
             backgroundRefresh.signal(15);
             refreshKill.restart();
             return;
         }
-        launchToggle = toggleWindow;
-        app.running = true;
-        settleVisibility();
-    }
-    function close() {
-        if (windowActionsSupported && !windowHide.running) {
+        if (++windowActionAttempts > 20) {
+            finishWindowRequest();
+            return;
+        }
+        windowActionPending = false;
+        if (requestedWindowState === 1) {
+            if (!app.running) {
+                app.running = true;
+                settleVisibility();
+            } else if (windowActionsSupported) {
+                windowShow.running = true;
+                showDeadline.restart();
+            } else
+                finishWindowRequest();
+        } else if (windowActionsSupported) {
             windowHide.running = true;
             hideDeadline.restart();
-        } else if (!windowActionsSupported && app.running)
+        } else if (app.running)
             app.signal(15);
+        else
+            finishWindowRequest();
+    }
+    function windowControlFinished(code) {
+        settleVisibility();
+        if (requestedWindowState < 0)
+            return;
+        if (code !== 0) {
+            // This is still the user's request, not an automatic restart.
+            // Short controls stay --existing-window; only the owned launcher
+            // may start a service after the previous helper has finished.
+            windowActionPending = true;
+            windowActionRetry.restart();
+        } else if (windowActionPending)
+            Qt.callLater(dispatchWindowAction);
+    }
+    function open() {
+        requestWindow(true);
+    }
+    function close() {
+        requestWindow(false);
     }
     function toggle() {
-        if (!configured || windowToggle.running)
-            return;
-        if (app.running) {
-            windowToggle.running = true;
-            toggleDeadline.restart();
-        } else
-            launchWindow(true);
+        requestWindow(!(requestedWindowState < 0 ? windowVisible : requestedWindowState === 1));
     }
     function acceptRead() {
         try {
@@ -226,6 +256,8 @@ OmarchyUi.BarWidget {
             const c = value.compact;
             compactWeather = c && typeof c === "object" && !Array.isArray(c) && typeof c.temperature === "string" && /^(?:--|-?[0-9]{1,3})°$/.test(c.temperature) && ["clear", "partly_cloudy", "cloudy", "fog", "drizzle", "rain", "snow", "sleet", "thunderstorm", "unknown"].indexOf(c.condition) >= 0 && typeof c.is_day === "boolean" && (c.alert_count === null || (typeof c.alert_count === "number" && isFinite(c.alert_count) && Math.floor(c.alert_count) === c.alert_count && c.alert_count >= 0 && c.alert_count <= 256)) ? c : null;
             windowVisible = value.window_visible === true;
+            if (requestedWindowState >= 0 && !windowActionPending && !windowShow.running && !windowHide.running && windowVisible === (requestedWindowState === 1))
+                finishWindowRequest();
             windowActionsSupported = Array.isArray(value.window_actions) && value.window_actions.length <= 3 && value.window_actions.indexOf("show") >= 0 && value.window_actions.indexOf("hide") >= 0;
             const u = value.update;
             if (u && typeof u === "object" && !Array.isArray(u) && ["idle", "current", "available", "publishing", "failed", "checking", "downloading", "verifying", "restarting", "updated", "rolled_back", "development", "unsupported"].indexOf(u.state) >= 0 && typeof u.installed === "string" && u.installed.length <= 32 && typeof u.available === "string" && u.available.length <= 32 && typeof u.message === "string" && u.message.length <= 512 && typeof u.checked_at === "number" && isFinite(u.checked_at) && u.checked_at >= 0 && Math.floor(u.checked_at) === u.checked_at) {
@@ -285,8 +317,6 @@ OmarchyUi.BarWidget {
             windowShow.signal(15);
         if (windowHide.running)
             windowHide.signal(15);
-        if (windowToggle.running)
-            windowToggle.signal(15);
         if (reader.running)
             reader.signal(15);
         if (backgroundRefresh.running)
@@ -382,12 +412,14 @@ OmarchyUi.BarWidget {
         }
     }
     Timer {
-        id: toggleDeadline
-        interval: 3000
-        onTriggered: {
-            if (windowToggle.running)
-                windowToggle.signal(9);
-        }
+        id: windowActionRetry
+        interval: 100
+        onTriggered: root.dispatchWindowAction()
+    }
+    Timer {
+        id: windowRequestDeadline
+        interval: 10000
+        onTriggered: root.finishWindowRequest()
     }
     Timer {
         id: showDeadline
@@ -424,28 +456,12 @@ OmarchyUi.BarWidget {
         }
     }
     Process {
-        id: windowToggle
-        environment: root.languageEnvironment
-        // Bounded controls must never become launchers if the service exits
-        // between the widget's observation and the IPC connection.
-        command: {
-            let args = [root.projectPath + "/a-weather-app", "--toggle-window", "--state-dir", root.statePath];
-            if (root.windowActionsSupported)
-                args.push("--existing-window");
-            return args;
-        }
-        onExited: code => {
-            toggleDeadline.stop();
-            root.settleVisibility();
-        }
-    }
-    Process {
         id: windowShow
         environment: root.languageEnvironment
         command: [root.projectPath + "/a-weather-app", "--show-window", "--existing-window", "--state-dir", root.statePath]
         onExited: code => {
             showDeadline.stop();
-            root.settleVisibility();
+            root.windowControlFinished(code);
         }
     }
     Process {
@@ -454,7 +470,7 @@ OmarchyUi.BarWidget {
         command: [root.projectPath + "/a-weather-app", "--hide-window", "--existing-window", "--state-dir", root.statePath]
         onExited: code => {
             hideDeadline.stop();
-            root.settleVisibility();
+            root.windowControlFinished(code);
         }
     }
     Process {
@@ -531,12 +547,7 @@ OmarchyUi.BarWidget {
             refreshDeadline.stop();
             refreshKill.stop();
             root.refresh();
-            if (root.pendingOpen) {
-                root.pendingOpen = false;
-                const toggleWindow = root.pendingToggle;
-                root.pendingToggle = false;
-                Qt.callLater(() => root.launchWindow(toggleWindow));
-            }
+            Qt.callLater(root.dispatchWindowAction);
         }
     }
     Process {
@@ -545,14 +556,21 @@ OmarchyUi.BarWidget {
         command: {
             let args = [root.projectPath + "/a-weather-app", "--state-dir", root.statePath];
             if (root.windowActionsSupported)
-                args.push(root.launchToggle ? "--toggle-window" : "--show-window");
+                args.push("--show-window");
             if (root.instance !== "")
                 args.push("--instance", root.instance);
             if (root.output !== "")
                 args.push("--output", root.output);
             return args;
         }
-        onExited: code => root.settleVisibility()
+        onExited: code => {
+            root.settleVisibility();
+            if (root.requestedWindowState >= 0 && code !== 0) {
+                root.windowActionPending = true;
+                windowActionRetry.restart();
+            } else if (root.windowActionPending)
+                Qt.callLater(root.dispatchWindowAction);
+        }
     }
     Row {
         id: barContent

@@ -25,13 +25,43 @@ func TestQuickshellWidgetRealAppLifecycle(t *testing.T) {
 	for _, packaged := range []bool{false, true} {
 		for _, external := range []bool{false, true} {
 			t.Run(fmt.Sprintf("packaged=%t/external=%t", packaged, external), func(t *testing.T) {
-				testWidgetRealApp(t, app, packaged, external)
+				testWidgetRealApp(t, app, packaged, external, false, 0)
 			})
 		}
 	}
 }
 
-func testWidgetRealApp(t *testing.T, app string, packaged, external bool) {
+// Reproduce a close that destroys the service while the widget still owns its
+// launching helper. The next click must survive that helper's asynchronous exit.
+func TestQuickshellWidgetRapidShutdownClicks(t *testing.T) {
+	app := os.Getenv("WEATHER_WIDGET_GO_APP")
+	if app == "" {
+		t.Skip("WEATHER_WIDGET_GO_APP must name an assembled Go/Qt runtime")
+	}
+	for _, packaged := range []bool{false, true} {
+		for _, external := range []bool{false, true} {
+			for _, clicks := range []int{1, 2, 3} {
+				t.Run(fmt.Sprintf("packaged=%t/external=%t/clicks=%d", packaged, external, clicks), func(t *testing.T) {
+					testWidgetRealApp(t, app, packaged, external, true, clicks)
+				})
+			}
+		}
+	}
+}
+
+func TestQuickshellWidgetWindowFailureBudget(t *testing.T) {
+	app := os.Getenv("WEATHER_WIDGET_GO_APP")
+	if app == "" {
+		t.Skip("WEATHER_WIDGET_GO_APP must name an assembled Go/Qt runtime")
+	}
+	for _, packaged := range []bool{false, true} {
+		t.Run(fmt.Sprintf("packaged=%t", packaged), func(t *testing.T) {
+			testWidgetRealApp(t, app, packaged, false, true, -1)
+		})
+	}
+}
+
+func testWidgetRealApp(t *testing.T, app string, packaged, external, shutdown bool, clicks int) {
 	qs, err := exec.LookPath("quickshell")
 	if err != nil {
 		t.Fatal(err)
@@ -91,6 +121,9 @@ func testWidgetRealApp(t *testing.T, app string, packaged, external bool) {
 		// notifications or touching the user's desktop notification service.
 		"notifications.json": ipc.M{"schema_version": 1, "settings": ipc.M{"enabled": true, "quiet_enabled": false, "quiet_start": 22, "quiet_end": 7, "probability": 50}, "snoozed_until": now.Unix() + 3600, "events": []any{}},
 	} {
+		if shutdown && name == "notifications.json" {
+			continue
+		}
 		raw, err := json.Marshal(value)
 		if err != nil {
 			t.Fatal(err)
@@ -110,7 +143,7 @@ func testWidgetRealApp(t *testing.T, app string, packaged, external bool) {
 		defer cancel()
 		_, _ = ipc.Call(ctx, path, ipc.M{"op": "quit"})
 	}()
-	env = append(env, "WEATHER_WIDGET_SOCKET="+path, fmt.Sprintf("WEATHER_WIDGET_EXTERNAL=%t", external))
+	env = append(env, "WEATHER_WIDGET_SOCKET="+path, fmt.Sprintf("WEATHER_WIDGET_EXTERNAL=%t", external), fmt.Sprintf("WEATHER_WIDGET_SHUTDOWN=%t", shutdown), fmt.Sprintf("WEATHER_WIDGET_REOPEN_CLICKS=%d", clicks))
 	if external {
 		log, err := os.Create(filepath.Join(dir, "external.log"))
 		if err != nil {
@@ -148,7 +181,14 @@ case " $* " in
   *' --check-updates '*|*' --refresh-bar '*) exit 0 ;;
   *' --fixture-celsius '*) exec python3 "$HOME/control.py" ;;
 esac
-exec "$WEATHER_WIDGET_GO_APP" "$@" --offline --root "$WEATHER_WIDGET_APP_ROOT"
+if [[ ${WEATHER_WIDGET_REOPEN_CLICKS} == -1 && " $* " != *' --bar '* ]]; then exit 1; fi
+if [[ ${WEATHER_WIDGET_SHUTDOWN} == true && " $* " != *' --bar '* ]]; then
+ "$WEATHER_WIDGET_GO_APP" "$@" --offline --root "$WEATHER_WIDGET_APP_ROOT"
+ # Model the still-owned helper/guardian after the native window disappears.
+ sleep 1.2
+else
+ exec "$WEATHER_WIDGET_GO_APP" "$@" --offline --root "$WEATHER_WIDGET_APP_ROOT"
+fi
 `
 	writeRuntimeFixture(t, dir+"/helper/a-weather-app", []byte(helper), 0700)
 	writeRuntimeFixture(t, dir+"/control.py", []byte(`import json, os, socket
@@ -174,11 +214,16 @@ with socket.socket(socket.AF_UNIX) as client:
 		}
 	}
 	actions, err := os.ReadFile(dir + "/actions")
-	shows := 2
-	if external {
-		shows = 3
+	if shutdown {
+		if err != nil || !strings.Contains(string(actions), "--show-window") {
+			t.Fatal("missing rapid-click launch", err, string(actions))
+		}
+		if clicks == -1 && strings.Count(string(actions), "--show-window") != 20 {
+			t.Fatal("window failure retries escaped the budget", string(actions))
+		}
+		return
 	}
-	if err != nil || strings.Count(string(actions), "--show-window") != shows || !strings.Contains(string(actions), "--hide-window") || !strings.Contains(string(actions), "--toggle-window") {
+	if err != nil || !strings.Contains(string(actions), "--show-window") || !strings.Contains(string(actions), "--hide-window") {
 		t.Fatal("unexpected lifecycle actions", err, string(actions))
 	}
 }
@@ -210,6 +255,7 @@ ShellRoot {
                 switch (step) {
                 case 0:
                     if (widget.windowActionsSupported && widget.label.startsWith("59°")) {
+                        if (Quickshell.env("WEATHER_WIDGET_REOPEN_CLICKS") === "-1") { widget.open(); hiddenTick = ticks; step = 30; break; }
                         if (Quickshell.env("WEATHER_WIDGET_EXTERNAL") === "true") widget.open();
                         else widget.activateWidget();
                         step++;
@@ -218,7 +264,10 @@ ShellRoot {
                 case 1:
                     // A real bar click must retain cold-launch ownership beyond
                     // the three-second deadline used for short IPC commands.
-                    if (widget.opened && ticks > 40) { widget.close(); step++; }
+                    if (widget.opened && ticks > 40) {
+                        if (Quickshell.env("WEATHER_WIDGET_SHUTDOWN") === "true") { widget.toggle(); step = 20; }
+                        else { widget.close(); step++; }
+                    }
                     break;
                 case 2:
                     if (!widget.opened) { widget.open(); step++; }
@@ -242,6 +291,26 @@ ShellRoot {
                     // No explicit refresh here: the real core's atomic save
                     // must notify the widget while its app remains hidden.
                     if (widget.label.startsWith("15°")) { widget.toggle(); step++; }
+                    break;
+                case 30:
+                    // A permanently failed launcher must stop retrying, while
+                    // unrelated bar reads continue to work. Count actual
+                    // helper invocations in Go after an additional quiet wait.
+                    if (widget.requestedWindowState < 0 && ticks - hiddenTick > 45 && widget.label.startsWith("59°")) {
+                        console.log("WEATHER_REAL_WIDGET_LIFECYCLE_OK"); Qt.quit();
+                    }
+                    break;
+                case 20:
+                    // The native window is gone, but its owned helper is still
+                    // exiting. No artificial pause between observing close and
+                    // the user's second click.
+                    if (!widget.opened) {
+                        for (let i = 0; i < Number(Quickshell.env("WEATHER_WIDGET_REOPEN_CLICKS")); i++) widget.toggle();
+                        hiddenTick = ticks; step++;
+                    }
+                    break;
+                case 21:
+                    if (widget.opened === (Number(Quickshell.env("WEATHER_WIDGET_REOPEN_CLICKS")) % 2 === 1) && ticks - hiddenTick > 25) { console.log("WEATHER_REAL_WIDGET_LIFECYCLE_OK"); Qt.quit(); }
                     break;
                 case 8:
                     if (widget.opened) { console.log("WEATHER_REAL_WIDGET_LIFECYCLE_OK"); Qt.quit(); }

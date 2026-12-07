@@ -394,6 +394,8 @@ the small repository launcher uses the separately installed release runtime;
 an extracted package.
 
 The widget defaults to the center section; existing user placement is preserved.
+Rapid clicks are retained while the weather window closes or reopens; the final
+click determines whether the window stays open.
 The horizontal widget defaults to a compact condition icon and the selected-unit
 temperature. A plain `!` marks active alerts; hover for the saved location, full
 condition and alert details. `◷` marks stale weather, and `?` means the current
