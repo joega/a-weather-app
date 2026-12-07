@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "release": "v0.71.7",
-  "status": "superseded-by-widget-shutdown-fix",
+  "status": "completed-with-widget-fix-and-final-audit",
   "reviewed_at": "2026-12-07",
   "source_commit": "8427c15a2d07fefe7b7d0ecb4a6d84d4040b0a74",
   "source_branch": "codex/short-forecast-dates",
@@ -225,7 +225,8 @@
     "Retain the native advisory warning and its coverage limitations. This validation is not comprehensive native security clearance."
   ],
   "follow_up": {
-    "report": "packaging/validation-reports/2026-12-07-widget-shutdown.json",
-    "note": "The prior audit and other three-check results remain evidence for their original source. This follow-up fixes and verifies the rapid-click limitation; full hosted audit of the final fix remains required before publication."
+    "widget_report": "packaging/validation-reports/2026-12-07-widget-shutdown.json",
+    "final_audit_report": "packaging/validation-reports/2026-12-07-v0.71.7-final-audit.json",
+    "note": "Rapid-click limitation fixed and verified; the final candidate audit passed. Earlier per-source desktop and language evidence is retained above."
   }
 }

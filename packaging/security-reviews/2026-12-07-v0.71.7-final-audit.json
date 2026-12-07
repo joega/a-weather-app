@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "reviewed_at": "2026-12-07",
+  "release": "v0.71.7",
+  "kind": "final-candidate-inventory-and-reachability-binding",
+  "source_commit": "1c85e17fd8311007a84dfd4f0519d653697ddcf9",
+  "prior_reviews": [
+    "packaging/security-reviews/2026-12-06-native.json",
+    "packaging/security-reviews/2026-12-07-v0.71.7.json",
+    "packaging/security-reviews/2026-12-07-widget-shutdown.json"
+  ],
+  "audit_url": "https://github.com/joega/a-weather-app/actions/runs/47877511181",
+  "archive_sha256": "a15265dd21f7ba625a41ca6af0cad414474462e61ba8fe310f1204c65bf3b7d0",
+  "assessed_at": "2026-12-07T17:38:38.677708+00:00",
+  "inventory_sha256": "c36705b098b523b92594cfabafd774b3a05f9f57f76d8f50f9023cdaa89af135",
+  "feed_sha256": "959f8fe6a95f1db49e94826aa24bdc8988a754a33056806b2c9f77657845152a",
+  "assessment_sha256": "e2871b05586d47825f584ca9bb76e2f22118a903acc347be8f6b7675385913d9",
+  "native_linkage_sha256": "828f40c8003b509a80b17b872ba4c744c4bec473dc2fbfc2b2d6b4e9112e722c",
+  "reachability_binding": {
+    "algorithm": "SHA-256 of compact, sorted-key JSON of selected runtime-manifest sources (UTF-8). Compare the complete selected path/hash map, including added and removed files, before reusing reachability conclusions.",
+    "directories": [
+      "cmd",
+      "internal",
+      "native",
+      "ui",
+      "quickshell",
+      "scripts",
+      "godot",
+      "translations",
+      "media"
+    ],
+    "root_files": [
+      "a-weather-app",
+      "go.mod",
+      "go.sum",
+      "manifest.json",
+      "Makefile"
+    ],
+    "file_count": 467,
+    "path_set_note": "Uses the same runtime-manifest source path set as the prior clean candidate; no runtime source path was added or removed. Prebuilt outputs and demo media remain excluded.",
+    "sha256": "94d3619bc097b7fcde8206320f525b5d3728b7a6d909448d404d67d30fa6e9fa"
+  },
+  "reachability_binding_matches_candidate": true,
+  "summary": {
+    "go_source_findings": 0,
+    "go_binary_findings": 0,
+    "confirmed_native_affected": 0,
+    "retained_native_candidate_groups": 14,
+    "exact_package_version_advisory_issue_groups_changed": false,
+    "automated_decision": "proceed-with-warnings",
+    "automated_candidates_suppressed": 0
+  },
+  "limitations": [
+    "The 14 unresolved tracker groups remain visible, with the exact prior manual dispositions: 12 upstream-fixed groups and two utility paths not reached in the reviewed app. This is not comprehensive native security clearance.",
+    "Observed ELF inventory does not fully cover dynamic Qt/QML, graphics/compositor plugins or users' installed system libraries."
+  ]
+}

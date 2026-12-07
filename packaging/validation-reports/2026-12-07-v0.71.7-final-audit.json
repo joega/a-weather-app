@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "reviewed_at": "2026-12-07",
+  "release": "v0.71.7",
+  "status": "full-nonpublishing-audit-passed",
+  "source_commit": "1c85e17fd8311007a84dfd4f0519d653697ddcf9",
+  "audited_review_branch": "codex/v0.71.7-validation",
+  "published": false,
+  "workflow": {
+    "url": "https://github.com/joega/a-weather-app/actions/runs/47877511181",
+    "conclusion": "success",
+    "event": "workflow_dispatch",
+    "compiler_jobs": 2,
+    "validation_profile": "full",
+    "independent_builds": 2,
+    "five_artifacts_byte_identical_between_builds": true
+  },
+  "candidate_verification": {
+    "ok": true,
+    "source_commit": "1c85e17fd8311007a84dfd4f0519d653697ddcf9",
+    "archive_sha256": "a15265dd21f7ba625a41ca6af0cad414474462e61ba8fe310f1204c65bf3b7d0",
+    "archive_bytes": 13957120,
+    "source_files_verified_against_git_blobs": 543,
+    "complete_source_inventory_verified": true,
+    "artifacts_verified": 5,
+    "runtime_files_verified": 10,
+    "packaged_widget_matches_final_source": true,
+    "widget_source_sha256": "a995bca072f32063c62d44b355a99c33e0b5f4fee1206cdfc107a0b1e507c22a",
+    "source_reachability_binding_matches": true,
+    "compiled_artifacts_identical_to_prior_candidate": [
+      "a-weather-app",
+      "native/atmosphere/a-weather-app-atmosphere",
+      "native/frame-alignment/a-weather-app-frame-alignment.so",
+      "ui/shaders/atmosphere.frag.qsb"
+    ],
+    "runtime_files_changed_from_prior_candidate": [
+      "quickshell/a-weather-app.weather/WeatherWidget.qml"
+    ],
+    "native_decision": "proceed-with-warnings",
+    "native_candidate_groups": 14,
+    "native_candidates_changed": false,
+    "native_candidate_tracker_fields_changed": [],
+    "native_feed_unchanged": true,
+    "native_inventory_unchanged": true,
+    "native_assessed_at": "2026-12-07T17:38:38.677708+00:00",
+    "go_source_findings": 0,
+    "go_binary_findings": 0,
+    "phase_count": 83,
+    "required_phases_all_success": true,
+    "expected_qml_timeout_phases": [
+      "first-qml-smoke",
+      "second-qml-smoke"
+    ],
+    "qt_frontend_comparison_to_prior_candidate": {
+      "old_sha256": "1a8e081f2de9be73b55d01af4d8bea74ed2170327f74e0fdf0868fde23b5db2f",
+      "new_sha256": "f318a6dbc4fdafdbc6c315590e86633f95f6f93e87072b65964e9aaac8424e1d",
+      "whole_binary_identical_after_normalizing_resource_timestamps_and_build_id": true,
+      "machine_code_identical": true,
+      "resource_content_identical": true,
+      "resource_timestamp_count": 80,
+      "resource_timestamp_source": "SOURCE_DATE_EPOCH of the audited source commit",
+      "old_source_date_epoch": 1796657378,
+      "new_source_date_epoch": 1796661173,
+      "changed_sections": [
+        ".note.gnu.build-id",
+        ".rodata"
+      ],
+      "comparison_note": "Each final audit independently rebuilds and compares the original unmodified artifact bytes. This normalization only explains differences from the earlier candidate and does not replace or modify an audited runtime file."
+    }
+  },
+  "checks": {
+    "qt_test_totals": [
+      "Totals: 47 passed, 0 failed, 0 skipped, 0 blacklisted, 64ms",
+      "Totals: 177 passed, 0 failed, 6 skipped, 0 blacklisted, 53982ms",
+      "Totals: 26 passed, 0 failed, 0 skipped, 0 blacklisted, 373ms",
+      "Totals: 19 passed, 0 failed, 1 skipped, 0 blacklisted, 10034ms",
+      "Totals: 10 passed, 0 failed, 0 skipped, 0 blacklisted, 4396ms",
+      "Totals: 7 passed, 0 failed, 0 skipped, 0 blacklisted, 10497ms",
+      "Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 413ms",
+      "Totals: 47 passed, 0 failed, 0 skipped, 0 blacklisted, 71ms",
+      "Totals: 23 passed, 0 failed, 0 skipped, 0 blacklisted, 1838ms",
+      "Totals: 34 passed, 0 failed, 4 skipped, 0 blacklisted, 74131ms"
+    ],
+    "go_tests_race_vet_lint": "pass",
+    "source_and_binary_go_advisory_scans": "pass, zero findings",
+    "native_advisory_review": "14 exact prior candidate groups retained; no confirmed affected packages",
+    "packaged_service_frontend": "pass",
+    "packaged_widget_gate": "Lifecycle, 12 shutdown click-burst variants, failure budgets, actual Qt mouse events and four-second helper exits passed against the new candidate core. Update/compact actions also passed in the ordinary test suite.",
+    "widget_case_count": 24,
+    "native_qml_format_and_analysis": "pass",
+    "wayland_activation": "pass",
+    "native_and_qt_sanitizers": "pass",
+    "archive_private_upgrade_and_rollback": [
+      "verified candidate staged from real archive; old selection retained; 0755 folders migrated",
+      "launcher repaired legacy permissions and retained published v0.71.6",
+      "installation selected v0.71.7 without changing the old runtime",
+      "verified v0.71.7 launched and quit through the managed selector",
+      "rollback reselected the unchanged published v0.71.6 runtime",
+      "candidate reactivation succeeded after rollback",
+      "unsafe writable folder was refused without chmod or selector replacement"
+    ]
+  },
+  "prior_desktop_and_language_checks": {
+    "report": "packaging/validation-reports/v0.71.7.json",
+    "widget_fix_live_and_race_report": "packaging/validation-reports/2026-12-07-widget-shutdown.json",
+    "note": "The live fixed widget, preserved preferences, rollback and all 14 language layouts were already reviewed. The final candidate contains the exact fixed widget; artifact comparison above identifies whether native UI outputs changed."
+  },
+  "security_review": "packaging/security-reviews/2026-12-07-v0.71.7-final-audit.json",
+  "approval_note": "The user explicitly authorized the review-branch push and hosted non-publishing audit after the earlier automatic approval rejection.",
+  "evidence": "GitHub retains candidate and audit evidence artifacts. Downloaded verification and private installer records are in ignored artifacts/v0.71.7-final-audit.",
+  "remaining_before_release": [
+    "Publish only after the user requests release.",
+    "Compare the published compiled artifacts and runtime files with this candidate, verify the repository runtime pin, then install and validate the official release."
+  ]
+}

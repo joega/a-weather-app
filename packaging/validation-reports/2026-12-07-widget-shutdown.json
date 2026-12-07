@@ -2,7 +2,7 @@
   "schema_version": 1,
   "reviewed_at": "2026-12-07",
   "release": "v0.71.7",
-  "status": "local-fix-verified-not-published",
+  "status": "local-and-full-hosted-fix-verified-not-published",
   "source_commit": "30faf7df51cdaad69535ee3b7e9c1e2470ce6e52",
   "fix_commits": [
     "e06d9e59db55b7d882bbae424d8cae4a8c93a159",
@@ -101,10 +101,11 @@
     "note": "This prior successful two-build audit predates the widget fix. Its immutable archive was not modified and is not claimed to contain the fix."
   },
   "hosted_follow_up": {
-    "status": "not-run-auto-review-rejected",
-    "action": "Push codex/v0.71.7-validation and dispatch audit-validation.yml without publishing.",
-    "reason": "Automatic approval review required explicit authorization for remote source transfer and hosted workflow execution for this fix.",
-    "remaining_before_publication": "Run the full candidate audit on the final application code and verify the new release archive and pin."
+    "status": "success",
+    "source_commit": "1c85e17fd8311007a84dfd4f0519d653697ddcf9",
+    "url": "https://github.com/joega/a-weather-app/actions/runs/47877511181",
+    "report": "packaging/validation-reports/2026-12-07-v0.71.7-final-audit.json",
+    "note": "Explicitly authorized by the user; both independent builds and all release gates passed. No release was published."
   },
   "security_review": "packaging/security-reviews/2026-12-07-widget-shutdown.json",
   "private_evidence": "Ignored artifacts/v0.71.7-rapid-click and /tmp/weather-rapid-*.log; no private settings, raw journal or desktop captures are committed."
