@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "reviewed_at": "2026-12-07",
+  "source_commit": "fb3926be7bf192a40c8841d44481e32a57530694",
+  "scope": "Date/time presentation in the native QML app, shared forecast text/PNG model, desktop notifications and Quickshell bar widget",
+  "method": "Static tracing of presentation consumers to their timestamp/label producers, plus isolated QML runtime probes with the current native formatter under en_US, en_GB and de_DE regional locales",
+  "app_behavior_changed": false,
+  "limitations": [
+    "This is a formatting audit, not a full visual review in every supported language.",
+    "Runtime probes use synthetic service-style inputs, without reading or modifying saved places, settings or the installed app.",
+    "Only quiet-hour labels, briefing peak text, astronomy event text, air-quality provenance and shared-date formatting were probed dynamically. Other findings were confirmed by source tracing."
+  ],
+  "root_cause": "Some views format canonical timestamps through NativeI18n, while others insert Go-generated English or fixed numeric labels directly into translated sentences. Passing translation coverage checks does not check regional clock/date conventions inside those labels.",
+  "findings": [
+    {
+      "id": "DT01",
+      "priority": 2,
+      "status": "open",
+      "area": "Notification quiet-hour controls",
+      "issue": "Both precipitation and official-warning quiet-hour dropdowns force a 12-hour clock, even when LC_TIME uses a 24-hour clock.",
+      "evidence": ["ui/qml/NotificationsPanel.qml:29", "ui/qml/WarningNotificationsPanel.qml:20"],
+      "verification": "Under en_GB and de_DE, the actual NotificationsPanel exposes 12 AM and 1 PM while NativeI18n formats the afternoon instant as 13:00.",
+      "fix": "Format clock-only choices from hour numbers with the regional formatter; preserve the existing numeric settings and local-hour scheduling semantics."
+    },
+    {
+      "id": "DT02",
+      "priority": 2,
+      "status": "open",
+      "area": "Forecast maps and observed radar",
+      "issue": "Timeline labels, hover/readout text, fetched times and accessibility descriptions use fixed English weekday/month names and AM/PM labels. Forecast-map compact ticks also parse the English label syntax.",
+      "evidence": ["internal/app/map.go:196", "internal/app/radar.go:93", "ui/qml/WeatherMap.qml:78", "ui/qml/WeatherMap.qml:252", "ui/qml/WeatherMap.qml:301", "ui/qml/WeatherMap.qml:356", "ui/qml/WeatherMap.qml:375", "ui/qml/RadarMap.qml:343", "ui/qml/RadarMap.qml:359"],
+      "fix": "Format map hour epochs, fetched_at and radar frame timestamps at presentation time. Derive compact ticks from timestamps rather than parsing translated labels; preserve radar seconds and repeated-hour timezone disambiguation."
+    },
+    {
+      "id": "DT03",
+      "priority": 2,
+      "status": "open",
+      "area": "Sun & moon event and light-window times",
+      "issue": "Phase time already uses NativeI18n, but rise/set, dawn/dusk and golden-light windows insert fixed AM/PM labels. The same popup can therefore mix regional and fixed clocks.",
+      "evidence": ["internal/app/astronomy.go:56", "ui/qml/Astronomy.js:101", "ui/qml/AstronomyDetails.qml:221", "ui/qml/AstronomyDetails.qml:254", "ui/qml/AstronomyDetails.qml:267", "ui/qml/AstronomyDetails.qml:274"],
+      "verification": "With de_DE, the event helper renders Aufgang 7:04 AM EST from a service-style event despite native regional times using a 24-hour clock.",
+      "fix": "Format each event time and light-window start/end using the result timezone and the regional formatter."
+    },
+    {
+      "id": "DT04",
+      "priority": 2,
+      "status": "open",
+      "area": "Rain & snow date selector",
+      "issue": "The date combo displays the backend's Mon Jan 2 style label directly, bypassing localized weekday/month names and regional date order. Updated and selected-hour timestamps in the same popup already use NativeI18n.",
+      "evidence": ["internal/app/precipitation.go:211", "ui/qml/PrecipitationDetails.qml:112", "ui/qml/PrecipitationDetails.qml:127", "ui/qml/PrecipitationDetails.qml:244"],
+      "fix": "Build display labels from each canonical day date, keeping valueRole/date and selected-date requests unchanged."
+    },
+    {
+      "id": "DT05",
+      "priority": 2,
+      "status": "open",
+      "area": "Air-quality overview provenance",
+      "issue": "Model valid/fetched times always use YYYY-MM-DD and a 24-hour clock, regardless of LC_TIME. The air-quality outlook popup already localizes its timestamps, so these views disagree.",
+      "evidence": ["internal/app/air_quality.go:161", "ui/qml/AirQualityPanel.qml:148", "ui/qml/AirOutlookDetails.qml:105", "ui/qml/AirOutlookDetails.qml:141"],
+      "verification": "The actual AirQualityPanel retains 2026-12-07 07:00 EST (-05:00) in en_US, en_GB and de_DE while the native date and clock outputs change with the regional locale.",
+      "fix": "Pass the place timezone to the overview and format valid_at/fetched_at through NativeI18n, retaining needed timezone/offset information."
+    },
+    {
+      "id": "DT06",
+      "priority": 2,
+      "status": "open",
+      "area": "Weather alert summaries and accessibility names",
+      "issue": "Alert cards and their screen-reader names use fixed English weekday/AM-PM expiry labels. The separate official-warning details popup already uses native regional timestamps.",
+      "evidence": ["internal/app/snapshot.go:178", "ui/qml/AlertsPanel.qml:75", "ui/qml/AlertsPanel.qml:113", "ui/qml/WarningDetails.qml:117", "ui/qml/WarningDetails.qml:126"],
+      "fix": "Give alert summaries the forecast place timezone and format canonical expires for both visible and accessible text. Leave issuing-agency prose intact."
+    },
+    {
+      "id": "DT07",
+      "priority": 2,
+      "status": "open",
+      "area": "Home briefing/outlook and hourly precipitation interval",
+      "issue": "Briefing peak intervals, fallback outlook peak hours and the hourly details precipitation-interval footnote insert fixed English 12-hour labels into translated prose.",
+      "evidence": ["internal/app/briefing.go:69", "internal/app/snapshot.go:274", "internal/app/snapshot.go:277", "ui/qml/Forecast.js:802", "ui/qml/Forecast.js:1190", "ui/qml/ForecastDetails.qml:299"],
+      "verification": "The briefing helper preserves a supplied 1 PM peak label in both en_GB and German prose, although the native regional formatter produces 13:00 for that hour.",
+      "fix": "Carry or derive canonical peak and precipitation-interval endpoints, then format them using the forecast timezone. Preserve preceding-hour precipitation semantics across midnight and DST."
+    },
+    {
+      "id": "DT08",
+      "priority": 2,
+      "status": "open",
+      "area": "Outdoor planner and forecast changes",
+      "issue": "Planner windows, comparison ranges, previous wet-hour windows and retrieval provenance all show preformatted English dates and 12-hour times.",
+      "evidence": ["internal/app/outdoor.go:154", "internal/app/forecast_changes.go:337", "ui/qml/OutdoorPlanner.qml:296", "ui/qml/ForecastChanges.qml:117", "ui/qml/ForecastChanges.qml:143", "ui/qml/Changes.js:96"],
+      "fix": "Format existing canonical start/end and retrieval timestamps at presentation time with the result timezone."
+    },
+    {
+      "id": "DT09",
+      "priority": 3,
+      "status": "open",
+      "area": "Official-warning latest-data status",
+      "issue": "The fetched timestamp is presented by replacing T and Z in raw ISO text. It remains explicitly UTC, but ignores regional formatting and can expose fractional seconds.",
+      "evidence": ["ui/qml/WarningNotificationsPanel.qml:82"],
+      "fix": "Use the native date/time formatter for fetched_at and label the chosen timezone consistently."
+    },
+    {
+      "id": "DT10",
+      "priority": 3,
+      "status": "open",
+      "area": "Shared forecast period ranges",
+      "issue": "Morning/afternoon/evening range strings are translated by UI language but encode a fixed clock convention, for example 6 AM-noon in English even with a British 24-hour regional locale.",
+      "evidence": ["ui/qml/Share.js:36", "ui/qml/Share.js:42", "ui/qml/Share.js:48"],
+      "fix": "Keep translated period names and format their hour boundaries regionally. Preserve local-day period grouping and midnight interval ownership."
+    }
+  ],
+  "additional_consistency_candidates": [
+    {
+      "area": "Daily forecast screen-reader date",
+      "evidence": ["ui/qml/DailyPanel.qml:95", "native/qt/i18n.cpp:197"],
+      "note": "Accessible.name still uses the old weekday plus short numeric date, while the visible row and details heading now use the new formatters. A readable full-date accessibility label would align with the recent fixes."
+    },
+    {
+      "area": "Shared forecast and astronomy date headings",
+      "evidence": ["ui/qml/Share.js:13", "ui/qml/AstronomyDetails.qml:110"],
+      "note": "These use the native short numeric date and therefore already respect regional locale. Using the new named-month full date would be a consistency/polish change, not a demonstrated locale defect."
+    }
+  ],
+  "already_consistent_or_intentional": [
+    "Hourly cards, forecast chart labels, main forecast details timestamps, warning details, location summary times and air-quality outlook timestamps use NativeI18n in the production native app.",
+    "Desktop notification delivery uses the trusted runtime's headless Qt LC_TIME formatter. Its fixed numeric fallback is intentionally unambiguous when the helper is unavailable.",
+    "The bar widget currently exposes weather, alert and freshness text without date/time fields; no bar timestamp discrepancy was found.",
+    "Canonical ISO timestamps in IPC, caches, comparison keys and filenames are machine data rather than localization defects.",
+    "The astronomy date-entry control explicitly requests YYYY-MM-DD and labels that contract. Its displayed date is separately localized.",
+    "Forecast.localTime's en-US JavaScript fallback and LocationPicker's Qt.formatDateTime fallback are bypassed by the shipped native formatter. They are secondary cleanup candidates rather than confirmed production failures."
+  ],
+  "implementation_guidance": [
+    "Format canonical timestamps at presentation time using one native regional formatter and the selected place timezone; do not broadly translate backend display labels.",
+    "Share.clockHour currently parses the backend's English local_hour field for period grouping, and WeatherMap parses English timestamp labels for compact ticks. Migrate these dependencies before changing their input conventions.",
+    "Keep interface-language selection independent from regional LC_TIME rules, as in the existing notification formatter.",
+    "Regression cases should cover 12/24-hour locales, differing UI-language/region settings, midnight/month/year boundaries, repeated DST hours, radar seconds and both visible/accessibility labels."
+  ],
+  "recommended_order": ["DT01", "DT06", "DT07", "DT02", "DT03", "DT04", "DT05", "DT08", "DT09", "DT10"],
+  "runtime_probe_examples": {
+    "en_US": {"regional_clock": "1:00 PM", "quiet_hour_choice": "1 PM", "shared_date": "12/7/26", "full_date": "Mon, Dec 7, 2026"},
+    "en_GB": {"regional_clock": "13:00", "quiet_hour_choice": "1 PM", "shared_date": "07/12/2026", "full_date": "Mon, 7 Dec 2026"},
+    "de_DE": {"regional_clock": "13:00", "quiet_hour_choice": "1 PM", "briefing": "Die Niederschlagswahrscheinlichkeit erreicht ihr Maximum bei 80% (1 PM).", "sun_event": "Aufgang 7:04 AM EST", "shared_date": "07.12.26", "full_date": "Mo., 7. Dez. 2026"},
+    "note": "The en_US clock example normalizes Qt's narrow no-break space before PM to an ordinary space for readability."
+  }
+}
