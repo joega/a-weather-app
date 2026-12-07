@@ -113,7 +113,7 @@ and Polski. Follows your system language automatically, or switch instantly in
 
 ## Install on Omarchy
 
-**v0.71.6 targets Omarchy 4.6**, with Qt 6.12.1 and Omarchy's Hyprland
+**v0.71.7 targets Omarchy 4.6**, with Qt 6.12.1 and Omarchy's Hyprland
 0.57.2-12 package. The previous v0.71.2 runtime targets Omarchy 4.5. After
 upgrading Omarchy, update both this plugin and its compiled runtime before
 starting desktop effects; see [Upgrading to Omarchy 4.6](#upgrading-to-omarchy-46).
@@ -415,7 +415,7 @@ package directory, not the symlink itself.
 
 ## Desktop effects
 
-The v0.71.6 effects build targets **Omarchy's Hyprland 0.57.2-12** (the exact source build is
+The v0.71.7 effects build targets **Omarchy's Hyprland 0.57.2-12** (the exact source build is
 recorded in `packaging/runtime.json`). Settings checks compatibility before
 activation, and incompatible compositor builds are refused before loading the
 plugin. After a Hyprland update, effects may remain unavailable until a matching

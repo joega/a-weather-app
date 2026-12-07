@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "release": "v0.71.7",
-  "status": "completed-with-widget-fix-and-final-audit",
+  "status": "historical-three-check-evidence-with-verified-publication-follow-up",
   "reviewed_at": "2026-12-07",
   "source_commit": "8427c15a2d07fefe7b7d0ecb4a6d84d4040b0a74",
   "source_branch": "codex/short-forecast-dates",
@@ -228,5 +228,7 @@
     "widget_report": "packaging/validation-reports/2026-12-07-widget-shutdown.json",
     "final_audit_report": "packaging/validation-reports/2026-12-07-v0.71.7-final-audit.json",
     "note": "Rapid-click limitation fixed and verified; the final candidate audit passed. Earlier per-source desktop and language evidence is retained above."
-  }
+  },
+  "publication_report": "packaging/validation-reports/2026-12-07-v0.71.7-publication.json",
+  "publication_source_commit": "1c85e17fd8311007a84dfd4f0519d653697ddcf9"
 }
