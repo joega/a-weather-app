@@ -9,6 +9,14 @@
 #include <QFontDatabase>
 
 namespace {
+QString forecastDateLabel(const QDate& date, const QLocale& regional) {
+    // Keep the locale's date order and punctuation, with concise named months
+    // and weekdays rather than an ambiguous all-numeric date.
+    auto format = regional.dateFormat(QLocale::LongFormat);
+    format.replace("dddd", "ddd").replace("MMMM", "MMM");
+    return regional.toString(date, format);
+}
+
 QString forecastDayLabel(const QDate& date, const QString& language, const QLocale& regional) {
     const int day = date.day();
     QString suffix;
@@ -183,6 +191,8 @@ QString NativeI18n::date(const QString& stamp, const QString& zone, const QStrin
         const QDate date = QDate::fromString(stamp, Qt::ISODate);
         if (date.isValid() && kind == "forecast_day")
             return forecastDayLabel(date, effective, regional);
+        if (date.isValid() && kind == "forecast_date")
+            return forecastDateLabel(date, regional);
         if (date.isValid())
             return kind == "day"
                        ? QLocale(effective).dayName(date.dayOfWeek(), QLocale::ShortFormat) + " " +
@@ -198,6 +208,8 @@ QString NativeI18n::date(const QString& stamp, const QString& zone, const QStrin
     const auto local = instant.toTimeZone(tz);
     if (kind == "forecast_day")
         return forecastDayLabel(local.date(), effective, regional);
+    if (kind == "forecast_date")
+        return forecastDateLabel(local.date(), regional);
     if (kind == "day")
         return QLocale(effective).dayName(local.date().dayOfWeek(), QLocale::ShortFormat) + " " +
                regional.toString(local.date(), QLocale::ShortFormat);

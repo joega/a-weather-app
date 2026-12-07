@@ -3024,6 +3024,16 @@ class FrontendTest : public QObject {
         last["pressure_msl_hpa"] = 1005;
         last["uv_index"] = 5;
         value["hourly"] = QJsonArray{first, gap, last};
+        value["daily"] = QJsonArray{QJsonObject{{"date", "2026-12-07"},
+                                                {"day_label", "Monday"},
+                                                {"sunrise_label", QJsonValue::Null},
+                                                {"sunset_label", QJsonValue::Null},
+                                                {"sunrise", QJsonValue::Null},
+                                                {"sunset", QJsonValue::Null},
+                                                {"condition", "clear"},
+                                                {"low_c", 2},
+                                                {"high_c", 10},
+                                                {"precipitation_probability", .2}}};
         deliver(transport, {{"version", 1}, {"event", "snapshot"}, {"snapshot", value}});
         root->setProperty("effectsOpen", false);
         QCoreApplication::processEvents();
@@ -3038,6 +3048,9 @@ class FrontendTest : public QObject {
         QTest::keyClick(window, Qt::Key_Space);
         QTRY_VERIFY(details->property("visible").toBool());
         QCOMPARE(details->property("metric").toString(), QString("uv_index"));
+        auto* heading = details->findChild<QObject*>("forecastDetailsHeading");
+        QVERIFY(heading);
+        QCOMPARE(heading->property("text").toString(), QString("Hourly forecast"));
         auto* selected = details->findChild<QObject*>("selectedForecastValue");
         auto* range = details->findChild<QObject*>("forecastMetricRange");
         QVERIFY(selected && range);
@@ -3095,6 +3108,16 @@ class FrontendTest : public QObject {
         QTRY_VERIFY(oldChart.isNull());
         QVERIFY(!qvariant_cast<QObject*>(loader->property("item")));
         QCOMPARE(transport.requests.size(), requests);
+        evaluate(engine, root, "details.showDay(root.days[0])");
+        QTRY_VERIFY(details->property("visible").toBool());
+        QCOMPARE(heading->property("text").toString(), QString("Mon, Dec 7, 2026"));
+        if (!prefix.isEmpty()) {
+            window->resize(700, 850);
+            QTest::qWait(120);
+            QVERIFY(window->grabWindow().save(prefix + "-day.png"));
+        }
+        QTest::keyClick(window, Qt::Key_Escape);
+        QTRY_VERIFY(!details->property("visible").toBool());
         // Older running services omit saved locations and cannot calculate
         // astronomy. Show that reason instead of a blank date and inert Today.
         evaluate(engine, root, "openAstronomy()");

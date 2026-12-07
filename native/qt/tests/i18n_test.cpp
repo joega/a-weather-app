@@ -156,6 +156,28 @@ class I18nTest : public QObject {
             QCOMPARE(controller.date("2026-12-07", "UTC", "forecast_day"), label.second);
         }
     }
+    void forecastDateRegionalFormats_data() {
+        QTest::addColumn<QString>("locale");
+        QTest::addColumn<QString>("expected");
+        QTest::newRow("US") << QString("en_US") << QString("Mon, Dec 7, 2026");
+        QTest::newRow("UK") << QString("en_GB") << QString("Mon, 7 Dec 2026");
+        QTest::newRow("Germany") << QString("de_DE") << QString("Mo., 7. Dez. 2026");
+        QTest::newRow("France") << QString("fr_FR") << QString("lun. 7 déc. 2026");
+        QTest::newRow("Japan") << QString("ja_JP") << QString("2026年12月7日月");
+    }
+    void forecastDateRegionalFormats() {
+        QFETCH(QString, locale);
+        QFETCH(QString, expected);
+        QQmlEngine engine;
+        NativeI18n controller(&engine, QLocale(locale));
+        controller.setPreference("en");
+        QCOMPARE(controller.date("2026-12-07", "Pacific/Auckland", "forecast_date"), expected);
+        QCOMPARE(controller.date("2026-12-08T00:30:00Z", "America/New_York", "forecast_date"),
+                 expected);
+        // Changing the UI language preserves the user's regional date format.
+        controller.setPreference("fr");
+        QCOMPARE(controller.date("2026-12-07", "UTC", "forecast_date"), expected);
+    }
     void regionalTimeAndDST() {
         QQmlEngine engine;
         NativeI18n controller(&engine);

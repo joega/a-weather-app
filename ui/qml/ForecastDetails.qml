@@ -93,8 +93,9 @@ Popup {
             RowLayout {
                 Layout.fillWidth: true
                 PlainLabel {
+                    objectName: "forecastDetailsHeading"
                     Layout.fillWidth: true
-                    text: root.day ? (I18n.date(root.day.date, root.timezone, "day") || root.day.day_label) + " · " + root.day.date : I18n.t("Hourly forecast")
+                    text: root.day ? (I18n.date(root.day.date, root.timezone, "forecast_date") || root.day.date) : I18n.t("Hourly forecast")
                     font.pixelSize: Tokens.fontSize(26)
                     wrapMode: Text.Wrap
                     elide: Text.ElideNone
