@@ -2955,8 +2955,12 @@ class ServiceFrontendTest : public QObject {
                     ->property("text")
                     .toString()
                     .contains("CAMS global model"));
-        const auto validLabel = eval("bridge.snapshot.air_quality.valid_label").toString();
-        const auto fetchedLabel = eval("bridge.snapshot.air_quality.fetched_label").toString();
+        const auto validLabel =
+            eval("I18n.date(bridge.snapshot.air_quality.valid_at, root.timezone, 'long_offset')")
+                .toString();
+        const auto fetchedLabel =
+            eval("I18n.date(bridge.snapshot.air_quality.fetched_at, root.timezone, 'long_offset')")
+                .toString();
         QVERIFY(!validLabel.isEmpty());
         QVERIFY(!fetchedLabel.isEmpty());
         QCOMPARE(named("airQualityTimes")->property("text").toString(),
