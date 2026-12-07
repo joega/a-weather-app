@@ -595,17 +595,22 @@ OmarchyUi.BarWidget {
         }
     }
     MouseArea {
+        id: mouseInput
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: root.configured ? Qt.PointingHandCursor : Qt.ArrowCursor
         acceptedButtons: Qt.LeftButton | Qt.RightButton
-        onClicked: mouse => {
+        function activateButton(button) {
             root.focus = false;
-            if (mouse.button === Qt.RightButton)
+            if (button === Qt.RightButton)
                 updatePopup.open = !updatePopup.open;
             else
                 root.activateWidget();
         }
+        onClicked: mouse => mouseInput.activateButton(mouse.button)
+        // Qt consumes the second normal click when it recognizes a double-click.
+        // Handle it explicitly once, rather than losing that user's action.
+        onDoubleClicked: mouse => mouseInput.activateButton(mouse.button)
         onEntered: {
             if (root.barHost)
                 root.barHost.showTooltip(root, root.plain(root.tooltip, 256));

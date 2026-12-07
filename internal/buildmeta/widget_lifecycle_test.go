@@ -61,6 +61,18 @@ func TestQuickshellWidgetWindowFailureBudget(t *testing.T) {
 	}
 }
 
+func TestQuickshellWidgetPointerDoubleClick(t *testing.T) {
+	app := os.Getenv("WEATHER_WIDGET_GO_APP")
+	if app == "" {
+		t.Skip("WEATHER_WIDGET_GO_APP must name an assembled Go/Qt runtime")
+	}
+	for _, packaged := range []bool{false, true} {
+		t.Run(fmt.Sprintf("packaged=%t", packaged), func(t *testing.T) {
+			testWidgetRealApp(t, app, packaged, false, true, -2)
+		})
+	}
+}
+
 func testWidgetRealApp(t *testing.T, app string, packaged, external, shutdown bool, clicks int) {
 	qs, err := exec.LookPath("quickshell")
 	if err != nil {
@@ -229,12 +241,14 @@ with socket.socket(socket.AF_UNIX) as client:
 }
 
 const widgetLifecycleQML = `import QtQuick
+import QtTest
 import Quickshell
 import Quickshell.Io
 ShellRoot {
     property int step: 0
     property int ticks: 0
     property int hiddenTick: 0
+    TestEvent { id: pointerEvents }
     function fail() { console.error("LIFECYCLE_FAILURE step=" + step); Qt.quit(); }
     FloatingWindow {
         implicitWidth: 500; implicitHeight: 50
@@ -265,7 +279,10 @@ ShellRoot {
                     // A real bar click must retain cold-launch ownership beyond
                     // the three-second deadline used for short IPC commands.
                     if (widget.opened && ticks > 40) {
-                        if (Quickshell.env("WEATHER_WIDGET_SHUTDOWN") === "true") { widget.toggle(); step = 20; }
+                        if (Quickshell.env("WEATHER_WIDGET_REOPEN_CLICKS") === "-2") {
+                            if (!pointerEvents.mouseDoubleClickSequence(widget, 250, 25, Qt.LeftButton, Qt.NoModifier, 0)) { fail(); return; }
+                            hiddenTick = ticks; step = 40;
+                        } else if (Quickshell.env("WEATHER_WIDGET_SHUTDOWN") === "true") { widget.toggle(); step = 20; }
                         else { widget.close(); step++; }
                     }
                     break;
@@ -291,6 +308,9 @@ ShellRoot {
                     // No explicit refresh here: the real core's atomic save
                     // must notify the widget while its app remains hidden.
                     if (widget.label.startsWith("15°")) { widget.toggle(); step++; }
+                    break;
+                case 40:
+                    if (widget.opened && ticks - hiddenTick > 30) { console.log("WEATHER_REAL_WIDGET_LIFECYCLE_OK"); Qt.quit(); }
                     break;
                 case 30:
                     // A permanently failed launcher must stop retrying, while
