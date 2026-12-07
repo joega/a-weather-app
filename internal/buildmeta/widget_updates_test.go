@@ -105,9 +105,10 @@ ShellRoot {
             const snapshot = {schema_version: 1, label: "59° · Clear · 2 alerts", tooltip: "Saved place · Clear · Flood warning", freshness: "fresh", compact: {temperature: "59°", condition: "clear", is_day: true, alert_count: 2}};
             function accept() { compactWidget.buffer = JSON.stringify(snapshot); compactWidget.acceptRead(); }
             accept();
-            if (compactWidget.compact || compactWidget.displayLabel !== snapshot.label) throw "compact must be optional";
-            if (!compactWidget.setCompact(true) || !compactWidget.compact || compactWidget.alertBadge !== "2" || !compactWidget.displayLabel.endsWith(" 59°")) throw "compact display did not activate";
-            if (compactWidget.tooltip !== snapshot.tooltip || fixtureBar.shell.writes !== 1) throw "compact lost details or did not persist";
+            if (!compactWidget.compact || compactWidget.alertIndicator !== "!") throw "compact must be the default";
+            if (!compactWidget.setCompact(false) || compactWidget.compact || compactWidget.displayLabel !== snapshot.label) throw "full text preference was not respected";
+            if (!compactWidget.setCompact(true) || !compactWidget.compact || compactWidget.alertIndicator !== "!" || !compactWidget.displayLabel.endsWith(" 59°")) throw "compact display did not activate";
+            if (compactWidget.tooltip !== snapshot.tooltip || fixtureBar.shell.writes !== 2) throw "compact lost details or did not persist";
             const day = compactWidget.conditionIcon();
             snapshot.compact.is_day = false; accept();
             if (compactWidget.conditionIcon() === day) throw "missing night icon";
@@ -116,11 +117,11 @@ ShellRoot {
                 if (!compactWidget.compact || !compactWidget.conditionIcon()) throw "missing condition icon";
             }
             snapshot.freshness = "stale"; snapshot.compact.alert_count = null; accept();
-            if (compactWidget.alertBadge !== "?" || !compactWidget.displayLabel.endsWith(" ◷")) throw "compact lost uncertainty or freshness";
+            if (compactWidget.alertIndicator !== "?" || !compactWidget.displayLabel.endsWith(" ◷")) throw "compact lost uncertainty or freshness";
             snapshot.freshness = "fresh"; snapshot.compact.alert_count = 0; accept();
-            if (compactWidget.alertBadge !== "") throw "zero alerts should not have a badge";
+            if (compactWidget.alertIndicator !== "") throw "zero alerts should not have an indicator";
             snapshot.compact.alert_count = 256; accept();
-            if (compactWidget.alertBadge !== "99+") throw "unbounded alert badge";
+            if (compactWidget.alertIndicator !== "!") throw "alert indicator should not depend on the count";
             for (const invalid of [-1, 257, 1.5, "2", false]) {
                 snapshot.compact.alert_count = invalid; accept();
                 if (compactWidget.compact || compactWidget.displayLabel !== snapshot.label) throw "invalid compact count accepted";
@@ -129,7 +130,7 @@ ShellRoot {
             if (compactWidget.compact) throw "invalid compact temperature accepted";
             delete snapshot.compact; accept();
             if (compactWidget.compact || compactWidget.displayLabel !== snapshot.label) throw "old runtime lost full label";
-            if (!compactWidget.setCompact(false) || fixtureBar.shell.writes !== 2 || compactWidget.settings.retained !== "yes") throw "compact preference did not persist";
+            if (!compactWidget.setCompact(false) || fixtureBar.shell.writes !== 3 || compactWidget.settings.retained !== "yes") throw "compact preference did not persist";
             console.log("WEATHER_BAR_COMPACT_OK");
         }
         FileView {

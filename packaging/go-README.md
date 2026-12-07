@@ -29,12 +29,13 @@ the package, stop any active desktop effects and quit the app before switching
 the plugin or launcher link. Keep the previous package and a backup of saved
 state until the new version is verified.
 
-Right-click the widget and enable **Compact bar display** for an icon,
-temperature and alert badge; hover for the full details. `◷` marks stale weather,
-and `?` means current alert status is unknown. Full text remains the default.
-This setting can also be changed with
-`omarchy bar set a-weather-app.weather compact true --json` (`false` restores
-full text). Older runtimes without compact data retain the full label.
+The widget defaults to a compact icon and temperature, with a plain `!` for
+active alerts; hover for the full details. `◷` marks stale weather, and `?` means
+current alert status is unknown. To use full text, right-click and disable
+**Compact bar display**, or run
+`omarchy bar set a-weather-app.weather compact false --json` (`true` restores
+compact mode). Explicit preferences are preserved. Older runtimes without
+compact data retain the full label.
 
 The managed installer, plugin launcher and updater automatically make safe,
 user-owned legacy installation folders private (mode 0700). Unsafe ownership,

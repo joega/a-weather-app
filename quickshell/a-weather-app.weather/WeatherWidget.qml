@@ -25,9 +25,9 @@ OmarchyUi.BarWidget {
     property bool windowActionsSupported: false
     property var compactWeather: null
     property string freshness: "unavailable"
-    readonly property bool compact: setting("compact", false) === true && compactWeather !== null
+    readonly property bool compact: setting("compact", true) === true && compactWeather !== null
     readonly property bool canSetCompact: !!(barHost && barHost.shell && typeof barHost.shell.updateEntryInline === "function")
-    readonly property string alertBadge: !compact || compactWeather.alert_count === 0 ? "" : compactWeather.alert_count === null ? "?" : compactWeather.alert_count > 99 ? "99+" : String(compactWeather.alert_count)
+    readonly property string alertIndicator: !compact || compactWeather.alert_count === 0 ? "" : compactWeather.alert_count === null ? "?" : "!"
     readonly property string displayLabel: (vertical ? (compact ? conditionIcon() : "☁") : compact ? conditionIcon() + " " + compactWeather.temperature + (freshness === "stale" ? " ◷" : "") : label) + (updateNotice ? " ↑" : "")
     readonly property string shellLanguage: Commons.I18n.language
     readonly property var languageEnvironment: ({
@@ -566,24 +566,14 @@ OmarchyUi.BarWidget {
             font.family: root.barHost ? root.barHost.fontFamily : "monospace"
             font.pixelSize: root.fontTokens.body
         }
-        Rectangle {
-            visible: !root.vertical && root.alertBadge !== ""
+        Text {
+            visible: !root.vertical && root.alertIndicator !== ""
             anchors.verticalCenter: parent.verticalCenter
-            implicitHeight: badgeText.implicitHeight + Commons.Style.space(2)
-            implicitWidth: Math.max(implicitHeight, badgeText.implicitWidth + Commons.Style.space(6))
-            radius: Commons.Style.cornerRadius > 0 ? height / 2 : 0
-            color: "transparent"
-            border.width: 1
-            border.color: badgeText.color
-            Text {
-                id: badgeText
-                anchors.centerIn: parent
-                textFormat: Text.PlainText
-                text: root.alertBadge
-                color: root.compactWeather && root.compactWeather.alert_count > 0 ? Commons.Color.urgent : Commons.Color.muted
-                font.family: root.barHost ? root.barHost.fontFamily : "monospace"
-                font.pixelSize: root.fontTokens.caption
-            }
+            textFormat: Text.PlainText
+            text: root.alertIndicator
+            color: root.compactWeather && root.compactWeather.alert_count > 0 ? Commons.Color.urgent : Commons.Color.muted
+            font.family: root.barHost ? root.barHost.fontFamily : "monospace"
+            font.pixelSize: root.fontTokens.body
         }
     }
     MouseArea {
@@ -669,7 +659,7 @@ OmarchyUi.BarWidget {
                 width: parent.width
                 label: root.tr("Compact bar display")
                 description: root.tr("Full details in the tooltip")
-                checked: root.setting("compact", false) === true
+                checked: root.setting("compact", true) === true
                 enabled: root.canSetCompact
                 onClicked: root.setCompact(!checked)
             }
