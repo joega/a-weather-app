@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "reviewed_at": "2026-12-06",
+  "release": "v0.71.5",
+  "kind": "prepublication-source-reachability-follow-up",
+  "base_commit": "9b82424182e6456af8865ce72d0d6142f1dcce6d",
+  "prior_review": "packaging/security-reviews/2026-12-06-native.json",
+  "scope": "Renewed application reachability review for the changed source. Fresh build inventory and advisory results must still be assessed; this record suppresses no automated candidates.",
+  "reviewed_changed_sources": {
+    "Makefile": "2c8b396de69f68fd4aa39b2af7cac7c3cea4e35d492b5712b981959d901de9f3",
+    "a-weather-app": "708b2e4bd88e440c743dda08cb8071d759170616eef5286a723ac79092c11e61",
+    "cmd/a-weather-app/main.go": "6e1ea9bd8a9a9aa31510281fe65d8aa1a58faa50f067ad810962f01fc658997d",
+    "cmd/a-weather-app/main_test.go": "f9a4bafd1a4ba13ccef1fa233c4f09f4324178cde44aa831f2aed26eac0578f1",
+    "cmd/a-weather-app/options.go": "ad8fbb55c9cac428a7f4ed92bee31d47ccdf60143b293691792568f470d7247f",
+    "internal/app/app_test.go": "a9a786dd342fee7ef8d1fd1f93814bdbea6cb45510cbbc8e382efeb5acfb0dff",
+    "internal/app/bar.go": "9b9a919153101410dcf8b57c4ea137ff232c3b08c48cfdf36eb9d06c27e9af6d",
+    "internal/app/bar_test.go": "f8f1fe1f18128b9264d7a66e3ba235cd4506838c34a24cd1c6667671b972df89",
+    "internal/app/server.go": "0bdb0a11ebe46d3fe7e857742fc14ef2e073521fd95f3350121ccc8048944a3b",
+    "internal/buildmeta/runtime_paths_test.go": "4a3d6a0605719eeea67e1df736f64738c69ab6290b6e17bb7a65759828731358",
+    "internal/buildmeta/widget_lifecycle_test.go": "81a3eec2816dab55fdcb07bc98171eebc707fa2fd4b76d461e04bad44fd93416",
+    "internal/buildmeta/widget_updates_test.go": "388a74f6cd5f5f0dd96e35b18e590ecaff8ec5b7b60758400390b54373ac7881",
+    "internal/locale/catalogs/de.json": "f6b97898de9ce7f021f7afe881c2e569ae75468e0c23afc74d8b61a2e23ed83d",
+    "internal/locale/catalogs/en.json": "300869a1807792ef73a7929478a66482976bb7e9216d9a849e520c307cd174f4",
+    "internal/locale/catalogs/es.json": "dbb1cad8ac88373a47f32946b789e74d0bf67cb57699a7e2beb9d861e905ac2a",
+    "internal/locale/catalogs/fr.json": "afbcb061dc05b022b76ef1c65862aa0625a60061c087dc08e2de905fee736355",
+    "internal/locale/catalogs/hi.json": "48e65d388c2a6a22012fcdcc75fdb02e688e8c8b681b48ee14ebdb55466f5c06",
+    "internal/locale/catalogs/id.json": "00ee75e5303d50f9a9df8945956ed503ad14dbbc8cc0bcc540fc1b3be2204bc3",
+    "internal/locale/catalogs/it.json": "60fc16947a2ca7ef66c5f475cd6e4ccf085c25704b494db95e79668039508b96",
+    "internal/locale/catalogs/ja.json": "3d6e0dfb70fbebdbef16110303af84c4b58b0a3a97beeadc4fc8473350f53401",
+    "internal/locale/catalogs/ko.json": "eeb9bd543b15f111c3140e2aa5a9e3095e1ad84c41a87cfa7111e01f5639121c",
+    "internal/locale/catalogs/pl.json": "749cd029b9433db5d8ce997a8e8383b8ff9bb615f632582ad34dfe28f81a785e",
+    "internal/locale/catalogs/pt.json": "315309e085ab75e4db68664cb149a2724c30fb3331e410e5b30de135bdd2a1ed",
+    "internal/locale/catalogs/uk.json": "51021e83efbdb46cb4af3e3ead82493aa6470bdf8f7da5ea50b4ce300d2b0547",
+    "internal/locale/catalogs/zh-Hans.json": "f67da951f1dd7cdff4c36ced970679a9dd37d4615f349616fefabf8312a8cc87",
+    "internal/locale/catalogs/zh-Hant.json": "fd7d578ebdbc0a002cef813ad9d9fa7eae1e44818a5829926c7e99a7562f1fa9",
+    "internal/safeio/files.go": "b4a8cf8ffdfca39826635ff08a5e49477a73a7b1c4ec677685a772e115874dc4",
+    "internal/safeio/install_test.go": "5da4646dcd4460f5b1c11fcdd2b01ebecf1212269b1381dc944b021139a51d0e",
+    "internal/updater/linux.go": "ebcec3f3d7a451478551288830b7abab8cbb78060370d26b2a8cc0e470eeab0c",
+    "internal/updater/linux_test.go": "54a5997970713e34df7a9325802e88586ff40068ae7fd4c51d344f6fd1ce638e",
+    "manifest.json": "3a755a892b94eddc421e43bd1a267830042a8535bc4a8996b43bd227272831dd",
+    "native/qt/Makefile": "53f1edd1784e1a97b192a70e628c3858c3294e2f56f4d36575458e7f45655990",
+    "native/qt/protocol.cpp": "6ccaa2921ef49ba96accb379d7c7cefc6379a77770b6f4bac5fdd85b7b8609dd",
+    "native/qt/tests/protocol_test.cpp": "4141b515df07f5db0bba04f2ca0d1f50fdc4a1e991c1087de7bf823cb97bbef7",
+    "native/qt/tests/service_frontend_test.cpp": "3f053e41f21d7dc629f42724b3c09f4006685690b30d5203977f1d61096c0b42",
+    "quickshell/a-weather-app.weather/Translations.js": "3c6549e694221ca1497292428cf18af9de9cc141999c2253a00bc5075d5ad692",
+    "quickshell/a-weather-app.weather/WeatherWidget.qml": "af3ffaac97261937d96b24a0921ea44b4a8c2edad81bc64c342a09d4eed26342",
+    "scripts/install_release_runtime.sh": "3ea3e3d08b672035007ca641282f4e5da91d0294a089278744ce178c2ac9f513",
+    "scripts/runtime_paths.sh": "7d30120fc1f8b05870308e92f99fb4bdeccd4958d90af3fc2724ed50291fe1dd",
+    "ui/qml/backend/Bridge.qml": "aff3325b3521f8685cfdffd462df1bba0c0347ba8a4d74fc58064f748b67944b",
+    "ui/qml/shell.qml": "9655a91e3c3d609bf3f2f73d3f42e1a73ceeb58db48dfc60bc6b19b75370dab6"
+  },
+  "unchanged_reachability_sources": {
+    "native/qt/maptiles.cpp": "817a179380f977a05fafb2cf89ecdfb4a3d13b46c7abcde0a8f16092b724e050",
+    "native/qt/radarimages.cpp": "d934e9103d5a44ddc8280a70c74e75cc3b518af0dd257208f14ca82490d92b6b",
+    "native/qt/pngvalidation.h": "fe60e57d788339d0ecbd76b22066e340774e39ce4fc5384934c27544003b51ad",
+    "ui/qml/WeatherMapCard.qml": "8caa82529cfa4892cf49400c74c6371d1098fe981e4d235deddcd667a6632907",
+    "ui/qml/AlertsPanel.qml": "c20aeefa7fdbb05bed48c3c1945dcaf5b113b67cb1185f909ba30cfa0909b887",
+    "ui/qml/AirOutlookDetails.qml": "35ffc63bcf856c2024a21211db7613e56ee44711bc68ce23cebdc0b391fb7cb9"
+  },
+  "findings": [
+    {
+      "package": "giflib",
+      "disposition": "not-reachable-in-reviewed-app",
+      "basis": "Changed launch, window IPC, bar presentation and install permissions introduce no GIF conversion. Map/radar readers and PNG validation are unchanged from the baseline; both readers explicitly select PNG and disable format autodetection. No production gif2rgb invocation exists. This does not declare giflib fixed."
+    },
+    {
+      "package": "xdg-utils",
+      "disposition": "not-reachable-in-reviewed-app",
+      "basis": "No production xdg-email or mailto invocation was introduced. The five Qt.openUrlExternally call sites are unchanged and use fixed HTTPS attribution/documentation links. New widget processes use fixed executable/argv arrays. This does not declare xdg-utils fixed."
+    }
+  ],
+  "release_requirements": [
+    "Successful full candidate audit including two independent builds, packaged widget lifecycle tests and current Go/native advisory retrieval.",
+    "Compare all 14 native candidate groups and exact package versions with the prior dispositions; investigate changed candidates before publication."
+  ],
+  "limitations": [
+    "Not a comprehensive native security clearance; dynamic plugins and user-system dependencies remain outside complete observed ELF coverage.",
+    "The 12 upstream-fix dispositions remain tied to their exact reviewed package versions and advisory identities; a new inventory requires comparison."
+  ]
+}

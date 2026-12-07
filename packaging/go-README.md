@@ -18,13 +18,28 @@ unsupported or unknown coverage is explicitly labeled and is not an all-clear.
 Open-Meteo's free API is for non-commercial use; commercial use requires an
 appropriate provider plan. Geocoding data is provided by GeoNames via Open-Meteo.
 
-The launcher also supports `--bar`, `--refresh-bar`, `--toggle-window`,
-`--stop-effects`, and `--quit`. The optional bar widget calls the same launcher
+Reopening the launcher shows and focuses an existing forecast window, including
+one hidden while notifications or desktop effects keep the app running.
+The launcher also supports `--bar`, `--refresh-bar`, `--show-window`,
+`--hide-window`, `--toggle-window`, `--stop-effects`, and `--quit`.
+The optional bar widget calls the same launcher
 and refreshes previously saved weather in the background after login; local
 detection is used only if previously enabled in Settings. To update or remove
 the package, stop any active desktop effects and quit the app before switching
 the plugin or launcher link. Keep the previous package and a backup of saved
 state until the new version is verified.
+
+Right-click the widget and enable **Compact bar display** for an icon,
+temperature and alert badge; hover for the full details. `◷` marks stale weather,
+and `?` means current alert status is unknown. Full text remains the default.
+This setting can also be changed with
+`omarchy bar set a-weather-app.weather compact true --json` (`false` restores
+full text). Older runtimes without compact data retain the full label.
+
+The managed installer, plugin launcher and updater automatically make safe,
+user-owned legacy installation folders private (mode 0700). Unsafe ownership,
+writable directories and symlinks are refused. Saved weather and settings are
+preserved. This app update requires no reboot.
 Startup migrates older location state into `saved-locations.json`, retaining the
 original files unchanged for rollback. The manifest becomes authoritative; saved
 forecast caches are bounded and loaded only for active cities. The saved-city
