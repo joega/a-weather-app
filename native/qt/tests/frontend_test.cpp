@@ -2596,6 +2596,9 @@ class FrontendTest : public QObject {
         QTest::newRow("french") << 480 << 1.5 << QString("fr") << QString("F");
         QTest::newRow("japanese") << 350 << 1.0 << QString("ja") << QString("C");
         QTest::newRow("hindi") << 480 << 1.5 << QString("hi") << QString("F");
+        for (const auto* language :
+             {"es", "pt", "zh-Hans", "zh-Hant", "uk", "it", "ko", "id", "pl", "ja"})
+            QTest::newRow(language) << 480 << 1.5 << QString(language) << QString("C");
     }
     void dailyForecastResponsiveColumns() {
         QFETCH(int, panelWidth);
@@ -2720,15 +2723,23 @@ class FrontendTest : public QObject {
     void shareCardDayPeriodsLayout_data() {
         QTest::addColumn<int>("width");
         QTest::addColumn<double>("textScale");
-        QTest::newRow("compact") << 700 << 1.0;
-        QTest::newRow("compact-enlarged") << 700 << 1.5;
-        QTest::newRow("wide") << 1200 << 1.0;
-        QTest::newRow("wide-enlarged") << 1200 << 1.5;
+        QTest::addColumn<QString>("language");
+        QTest::newRow("compact") << 700 << 1.0 << QString("en");
+        QTest::newRow("compact-enlarged") << 700 << 1.5 << QString("en");
+        QTest::newRow("wide") << 1200 << 1.0 << QString("en");
+        QTest::newRow("wide-enlarged") << 1200 << 1.5 << QString("en");
+        for (const auto* language : {"en", "es", "fr", "de", "pt", "ja", "zh-Hans", "zh-Hant", "uk",
+                                     "hi", "it", "ko", "id", "pl"})
+            QTest::newRow(language) << 700 << 1.5 << QString(language);
     }
     void shareCardDayPeriodsLayout() {
         QFETCH(int, width);
         QFETCH(double, textScale);
+        QFETCH(QString, language);
         QQmlEngine engine;
+        NativeI18n nativeLanguage(&engine, QLocale(language == "en" ? "en_US" : language));
+        nativeLanguage.setPreference(language);
+        engine.rootContext()->setContextProperty("nativeI18n", &nativeLanguage);
         QQmlComponent component(&engine);
         component.setData(R"(
             import QtQuick
@@ -2791,7 +2802,11 @@ class FrontendTest : public QObject {
         const auto prefix = qEnvironmentVariable("WEATHER_QT_SHARE_CARD_SCREENSHOT_PREFIX");
         if (!prefix.isEmpty()) {
             QVERIFY(QFileInfo(prefix).absoluteDir().mkpath("."));
-            const auto suffix = QString("-%1-%2").arg(width).arg(qRound(textScale * 100));
+            const auto suffix = QString("-%1-%2-%3-%4")
+                                    .arg(language)
+                                    .arg(width)
+                                    .arg(qRound(textScale * 100))
+                                    .arg(QString::fromLatin1(QTest::currentDataTag()));
             QVERIFY(window->grabWindow().save(prefix + suffix + ".png"));
             const auto capture = card->grabToImage();
             QVERIFY(capture);
@@ -4024,7 +4039,9 @@ class FrontendTest : public QObject {
     }
     void localizedSecondaryViews_data() {
         QTest::addColumn<QString>("region");
-        for (const auto* region : {"en_US", "en_GB", "de_DE", "fr_FR", "ja_JP", "hi_IN"})
+        for (const auto* region :
+             {"en_US", "en_GB", "es_ES", "de_DE", "fr_FR", "pt_PT", "ja_JP", "zh_CN", "zh_TW",
+              "uk_UA", "hi_IN", "it_IT", "ko_KR", "id_ID", "pl_PL"})
             QTest::newRow(region) << QString(region);
     }
     void localizedSecondaryViews() {
@@ -4033,6 +4050,8 @@ class FrontendTest : public QObject {
         NativeI18n nativeLanguage(&engine, QLocale(region));
         nativeLanguage.setPreference(NativeI18n::match(region));
         engine.rootContext()->setContextProperty("nativeI18n", &nativeLanguage);
+        QQuickWindow reviewWindow;
+        reviewWindow.setColor(QColor("#0b1725"));
         QQmlComponent component(&engine);
         component.setData(R"QML(
             import QtQuick
@@ -4040,7 +4059,8 @@ class FrontendTest : public QObject {
             import "qrc:/ui/qml/Forecast.js" as Forecast
             Item {
                 id: host
-                width: 700; height: 850
+                width: 700; height: reviewBody.implicitHeight
+                Component.onCompleted: Tokens.textScale = 1.5
                 property string zone: "America/New_York"
                 property var testAirQuality: Forecast.airQuality()
                 property var testWarnings: Forecast.warningNotifications()
@@ -4052,14 +4072,19 @@ class FrontendTest : public QObject {
                     timezone: host.zone; visible: false
                     notifications: host.testWarnings
                 }
+                Column {
+                    id: reviewBody
+                    width: parent.width
+                    spacing: 16
                 AirQualityPanel {
                     objectName: "localeAirQuality"; width: parent.width
                     timezone: host.zone
                     airQuality: host.testAirQuality
                 }
                 AlertsPanel {
-                    objectName: "localeAlerts"; width: parent.width; y: 400
+                    objectName: "localeAlerts"; width: parent.width
                     timezone: host.zone
+                }
                 }
             }
         )QML",
@@ -4095,6 +4120,10 @@ class FrontendTest : public QObject {
             auto* aqTimes = aq->findChild<QObject*>("airQualityTimes");
             auto* warningTime = warnings->findChild<QObject*>("warningDataTime");
             QVERIFY(aqTimes && warningTime);
+            auto* pmValue = visualItem(root, "airQualityValue_pm");
+            QVERIFY(pmValue);
+            QCOMPARE(pmValue->property("text").toString(),
+                     nativeLanguage.number(12.4, 1) + QString::fromUtf8(" µg/m³"));
             QVERIFY(aqTimes->property("text").toString().contains(
                 nativeLanguage.date("2026-09-28T12:00:00Z", "America/New_York", "long_offset")));
             QVERIFY(warningTime->property("text").toString().contains(
@@ -4110,20 +4139,48 @@ class FrontendTest : public QObject {
             QVERIFY(!accessible->text(QAccessible::Name).contains("WRONG CLOCK"));
         };
         check();
+        root->setParentItem(reviewWindow.contentItem());
+        reviewWindow.resize(700, 1000);
+        reviewWindow.show();
+        QTRY_VERIFY(reviewWindow.isExposed());
+        QTest::qWait(80);
+        reviewWindow.resize(700, qCeil(root->height()));
+        QTest::qWait(20);
+        std::function<void(QQuickItem*)> checkText = [&](QQuickItem* item) {
+            if (!item->isVisible())
+                return;
+            if (item->property("text").isValid())
+                QVERIFY2(!item->property("truncated").toBool(),
+                         qPrintable(item->property("text").toString()));
+            for (auto* child : item->childItems())
+                checkText(child);
+        };
+        checkText(root);
+        const auto prefix = qEnvironmentVariable("WEATHER_QT_LOCALE_SCREENSHOT_PREFIX");
+        if (!prefix.isEmpty()) {
+            QVERIFY(QFileInfo(prefix).absoluteDir().mkpath("."));
+            const auto capture = root->grabToImage();
+            QVERIFY(capture);
+            QSignalSpy ready(capture.data(), &QQuickItemGrabResult::ready);
+            QTRY_VERIFY(!ready.isEmpty());
+            QVERIFY(capture->image().save(prefix + "-" + region + "-150.png"));
+        }
         // Interface translations change immediately; regional clocks stay put.
         nativeLanguage.setPreference(nativeLanguage.language() == "en" ? "fr" : "en");
         check();
     }
     void mapTimelineHourMarkers_data() {
         QTest::addColumn<QString>("region");
-        for (const auto* region : {"en_US", "en_GB", "de_DE", "ja_JP"})
+        for (const auto* region :
+             {"en_US", "en_GB", "es_ES", "de_DE", "fr_FR", "pt_PT", "ja_JP", "zh_CN", "zh_TW",
+              "uk_UA", "hi_IN", "it_IT", "ko_KR", "id_ID", "pl_PL"})
             QTest::newRow(region) << QString(region);
     }
     void mapTimelineHourMarkers() {
         QFETCH(QString, region);
         QQmlEngine engine;
         NativeI18n nativeLanguage(&engine, QLocale(region));
-        nativeLanguage.setPreference("en");
+        nativeLanguage.setPreference(NativeI18n::match(region));
         engine.rootContext()->setContextProperty("nativeI18n", &nativeLanguage);
         QQmlComponent component(&engine);
         component.setData(R"(

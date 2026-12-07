@@ -14,10 +14,10 @@ GlassPanel {
     property var airQuality: I18n.observe(Forecast.airQuality())
     implicitHeight: Math.max(224, body.implicitHeight + 40)
     function index(value) {
-        return value === null ? "—" : Math.round(value).toString();
+        return value === null ? "—" : I18n.number(Math.round(value), 0);
     }
     function particulate(value) {
-        return value === null ? "—" : value.toFixed(1) + I18n.t(" µg/m³");
+        return value === null ? "—" : I18n.number(value, 1) + I18n.t(" µg/m³");
     }
     readonly property string statusText: {
         let a = airQuality;

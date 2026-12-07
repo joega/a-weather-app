@@ -90,6 +90,7 @@ timezone; offsets distinguish repeated hours when clocks change. Shared
 forecasts use local times for daily periods and explicitly label their current
 conditions and retrieval timestamps in UTC. Quiet-hour choices follow the same
 regional clock format without changing the saved hours or notification schedule.
+Air-quality values also follow your regional decimal and grouping separators.
 
 **Rain & snow totals**, inside a day's details, opens
 daily liquid-equivalent precipitation, rain and showers, new snowfall, and hourly
