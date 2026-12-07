@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "reviewed_at": "2026-12-06",
+  "release": "v0.71.6",
+  "kind": "prepublication-source-reachability-follow-up",
+  "base_commit": "e3a4ae1694158f756c9536a4a431d1b14a8281e2",
+  "prior_review": "packaging/security-reviews/2026-12-06-native.json",
+  "scope": "Renewed application reachability review for responsive forecast layout and bar presentation changes. Fresh build inventory and advisory gates remain required; no automated candidates are suppressed.",
+  "reviewed_changed_sources": {
+    "Makefile": "39796a01769428971aad1c2240967d12ed00630cac1519fadb61d2527d106d4b",
+    "cmd/a-weather-app/main.go": "58d22357ed3adf85ed9582fd4c01e7ae7b6ac567027110ecc7bca89db66447a0",
+    "internal/buildmeta/widget_updates_test.go": "493793ecb1dacdc8241b21180561e391fe2858bb1830f12ac69147d40ed70505",
+    "manifest.json": "c35cf943122a9213c0650291b7a2d323f86d6c50823647ce0a245b0749fe6e52",
+    "native/qt/tests/frontend_test.cpp": "b6d6a9c4ba03b0d12019cf3f1bcd7d67ec8ce9644bff8d50e2fc0f9c821b876d",
+    "quickshell/a-weather-app.weather/WeatherWidget.qml": "692725896c8e6514d273a2d0369370b0ec9e0d581c037e63e9f15f1357ceb7a1",
+    "ui/qml/DailyPanel.qml": "cd97fb6c6010acac39fda7a357bebe24eaefc0a178596dbbf27dfbeaadcfeda9"
+  },
+  "unchanged_reachability_sources": {
+    "native/qt/maptiles.cpp": "817a179380f977a05fafb2cf89ecdfb4a3d13b46c7abcde0a8f16092b724e050",
+    "native/qt/radarimages.cpp": "d934e9103d5a44ddc8280a70c74e75cc3b518af0dd257208f14ca82490d92b6b",
+    "native/qt/pngvalidation.h": "fe60e57d788339d0ecbd76b22066e340774e39ce4fc5384934c27544003b51ad",
+    "ui/qml/WeatherMapCard.qml": "8caa82529cfa4892cf49400c74c6371d1098fe981e4d235deddcd667a6632907",
+    "ui/qml/AlertsPanel.qml": "c20aeefa7fdbb05bed48c3c1945dcaf5b113b67cb1185f909ba30cfa0909b887",
+    "ui/qml/AirOutlookDetails.qml": "35ffc63bcf856c2024a21211db7613e56ee44711bc68ce23cebdc0b391fb7cb9"
+  },
+  "findings": [
+    {
+      "package": "giflib",
+      "disposition": "not-reachable-in-reviewed-app",
+      "basis": "Responsive QML layout, text measurement, bar defaults and static punctuation introduce no GIF conversion or new image sources. The PNG-only map/radar readers and PNG validation are unchanged. No production gif2rgb invocation exists. This does not declare giflib fixed."
+    },
+    {
+      "package": "xdg-utils",
+      "disposition": "not-reachable-in-reviewed-app",
+      "basis": "No process, network, external-link or email action was added. The five external URL call sites remain fixed HTTPS attribution/documentation links; no xdg-email or mailto path was introduced. This does not declare xdg-utils fixed."
+    }
+  ],
+  "release_requirements": [
+    "Successful full candidate audit including two independent builds, packaged widget lifecycle tests and current Go/native advisory retrieval.",
+    "Compare all 14 native candidate groups and exact package versions with the prior dispositions; investigate changed candidates before publication."
+  ],
+  "limitations": [
+    "Not a comprehensive native security clearance; dynamic plugins and user-system dependencies remain outside complete observed ELF coverage.",
+    "The 12 upstream-fix dispositions remain tied to their exact reviewed package versions and advisory identities; a new inventory requires comparison."
+  ]
+}
