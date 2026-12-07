@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "reviewed_at": "2026-12-07",
+  "source_commit": "a081202a6d5de0ffd235dc42621cbb44597bf576",
+  "baseline_review": "packaging/validation-reports/2026-12-07-date-time-locale.json",
+  "status": "addressed",
+  "unresolved_findings": [],
+  "implementation_commits": ["a4f4d1a", "bff3318", "a081202"],
+  "findings": [
+    {
+      "id": "DT01",
+      "status": "addressed",
+      "change": "Both quiet-hour selectors format numeric hours through the regional native clock formatter. Saved hour values and scheduling logic are unchanged.",
+      "sources": ["native/qt/i18n.cpp", "ui/qml/I18n.qml", "ui/qml/NotificationsPanel.qml", "ui/qml/WarningNotificationsPanel.qml"]
+    },
+    {
+      "id": "DT02",
+      "status": "addressed",
+      "change": "Map ticks, selected/hover times, provenance and accessibility descriptions use canonical hour epochs or fetched timestamps with the selected place timezone. Compact ticks no longer parse English labels. Radar timestamps retain seconds; repeated DST hours retain distinct offsets.",
+      "sources": ["ui/qml/WeatherMap.qml", "ui/qml/RadarMap.qml", "ui/qml/shell.qml"]
+    },
+    {
+      "id": "DT03",
+      "status": "addressed",
+      "change": "Rise/set, twilight and golden-light windows format canonical event/interval timestamps using the result timezone and regional clock. Windows crossing a local date boundary include dates.",
+      "sources": ["ui/qml/Astronomy.js", "ui/qml/AstronomyDetails.qml", "ui/qml/Forecast.js"]
+    },
+    {
+      "id": "DT04",
+      "status": "addressed",
+      "change": "Rain/snow date choices use readable regional full dates, with original canonical date values retained for selection and requests.",
+      "sources": ["ui/qml/PrecipitationDetails.qml"]
+    },
+    {
+      "id": "DT05",
+      "status": "addressed",
+      "change": "Air-quality model valid/fetched timestamps use regional formatting and the forecast place timezone, preserving explicit UTC offsets.",
+      "sources": ["ui/qml/AirQualityPanel.qml", "ui/qml/shell.qml"]
+    },
+    {
+      "id": "DT06",
+      "status": "addressed",
+      "change": "Alert expiry text is formatted once from its canonical timestamp and used for both visible text and screen-reader names, with the forecast place timezone and offset.",
+      "sources": ["ui/qml/AlertsPanel.qml", "ui/qml/shell.qml"]
+    },
+    {
+      "id": "DT07",
+      "status": "addressed",
+      "change": "The service supplies an optional canonical briefing peak_time endpoint. Updated clients format peak intervals, fallback outlook peak hours and precipitation-interval footnotes through the shared formatter, preserving preceding-hour semantics and DST/year boundaries.",
+      "sources": ["internal/app/briefing.go", "ui/qml/Forecast.js", "ui/qml/ForecastDetails.qml", "ui/qml/shell.qml"]
+    },
+    {
+      "id": "DT08",
+      "status": "addressed",
+      "change": "Outdoor windows, forecast-change ranges, previous wet-hour windows and retrieval provenance format their canonical timestamps with the result timezone.",
+      "sources": ["ui/qml/OutdoorPlanner.qml", "ui/qml/ForecastChanges.qml", "ui/qml/Changes.js"]
+    },
+    {
+      "id": "DT09",
+      "status": "addressed",
+      "change": "Warning-data fetch status uses the regional formatter and the primary-place timezone instead of modifying raw ISO text.",
+      "sources": ["ui/qml/WarningNotificationsPanel.qml"]
+    },
+    {
+      "id": "DT10",
+      "status": "addressed",
+      "change": "Shared forecast period boundaries use regional clocks. Native exports derive local hour numbers from canonical timestamps rather than parsing AM/PM display labels; midnight precipitation remains assigned to the preceding evening.",
+      "sources": ["ui/qml/Share.js", "ui/qml/Forecast.js", "native/qt/i18n.cpp"]
+    }
+  ],
+  "additional_consistency_items": [
+    "Daily forecast screen-reader names now use readable full dates.",
+    "Astronomy and shared-forecast date headings now use the same readable named-month date formatter as day details."
+  ],
+  "additional_cleanup": [
+    "The JavaScript time fallback no longer attempts unsupported Intl timezone formatting with a hardcoded en-US locale; without the native formatter it shows an explicit UTC instant.",
+    "Saved-location time fallback uses the same helper rather than formatting a city instant in the machine's timezone."
+  ],
+  "compatibility": [
+    "Existing backend labels and protocol fields remain available for older clients and standalone fixtures. The optional briefing peak_time is validated when present and may be omitted by an older service.",
+    "The bundled current service supplies canonical briefing peak times; an older service without that field retains its legacy peak label.",
+    "Regional clock/full-date formatting remains independent from interface-language selection. No locale settings or notification schedules were changed on the host.",
+    "Canonical IPC/cache timestamps, astronomy's explicit YYYY-MM-DD input contract and shared current/retrieval timestamps in explicitly labeled UTC remain intentional."
+  ],
+  "validation": {
+    "frontend": {"passed": 133, "failed": 0, "optional_skipped": 6},
+    "native_i18n": {"passed": 26, "failed": 0, "skipped": 0},
+    "real_service_frontend": {"passed": 34, "failed": 0, "optional_skipped": 4},
+    "real_widget_lifecycle": {"cases": 4, "result": "passed", "variants": "packaged/unpackaged, externally started/widget started"},
+    "go_race": {"packages_passed": 26, "packages_without_tests": 2, "result": "passed"},
+    "go_vet": "passed",
+    "go_lint": "passed",
+    "production_go_build": "passed",
+    "production_qt_build": "passed",
+    "native_qml_format": "passed",
+    "qml_analysis": "passed with no project findings using installed Omarchy modules",
+    "translation_catalogs": {"languages": 14, "messages_per_language": 1020, "missing": 0},
+    "regional_cases": ["en_US", "en_GB", "de_DE", "fr_FR", "ja_JP", "hi_IN"],
+    "boundary_cases": ["all 24 clock choices", "interface-language changes without region changes", "New York repeated DST hour", "local midnight and year rollover", "radar seconds", "shared local-day temperature/precipitation grouping", "visible and accessibility labels"],
+    "tested_environment": {"qt": "6.12.1", "omarchy": "4.6.0"},
+    "optional_checks": "Hardware/opt-in visual captures, resource measurements and live-provider testing are excluded from these suite totals; fixture-based visual captures were reviewed separately."
+  },
+  "visual_review": {
+    "artifact_directory": "artifacts/locale-fixes",
+    "inspected": ["U.S., British, German and Japanese map timelines at narrow widths", "timeline at 150% text", "compact rain/snow popup", "compact shared forecast and exported PNG", "Sun & moon event/light-window popup", "compact outdoor planner", "compact forecast changes and provenance"],
+    "result": "Readable date/time labels and wrapping; no new clipping observed in the reviewed captures."
+  },
+  "readme_updated": true,
+  "release_published_by_this_task": false,
+  "installed_runtime_modified": false
+}

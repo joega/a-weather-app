@@ -2,6 +2,11 @@
   "schema_version": 1,
   "reviewed_at": "2026-12-07",
   "source_commit": "fb3926be7bf192a40c8841d44481e32a57530694",
+  "follow_up": {
+    "status": "addressed",
+    "report": "packaging/validation-reports/2026-12-07-date-time-locale-fixes.json",
+    "note": "The findings below describe the reviewed baseline and are retained as historical evidence. The follow-up records the implemented fixes and validation."
+  },
   "scope": "Date/time presentation in the native QML app, shared forecast text/PNG model, desktop notifications and Quickshell bar widget",
   "method": "Static tracing of presentation consumers to their timestamp/label producers, plus isolated QML runtime probes with the current native formatter under en_US, en_GB and de_DE regional locales",
   "app_behavior_changed": false,
