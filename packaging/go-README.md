@@ -38,7 +38,7 @@ full text). Older runtimes without compact data retain the full label.
 
 The managed installer, plugin launcher and updater automatically make safe,
 user-owned legacy installation folders private (mode 0700). Unsafe ownership,
-writable directories and symlinks are refused. Saved weather and settings are
+directories writable by other users, and symlinks are refused. Saved weather and settings are
 preserved. This app update requires no reboot.
 Startup migrates older location state into `saved-locations.json`, retaining the
 original files unchanged for rollback. The manifest becomes authoritative; saved
