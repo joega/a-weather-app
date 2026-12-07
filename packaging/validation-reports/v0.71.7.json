@@ -1,0 +1,227 @@
+{
+  "schema_version": 1,
+  "release": "v0.71.7",
+  "status": "prepublication-checks-complete",
+  "reviewed_at": "2026-12-07",
+  "source_commit": "8427c15a2d07fefe7b7d0ecb4a6d84d4040b0a74",
+  "source_branch": "codex/short-forecast-dates",
+  "published": false,
+  "check_1_full_candidate_audit": {
+    "url": "https://github.com/joega/a-weather-app/actions/runs/47854738417",
+    "conclusion": "success",
+    "source_dirty": false,
+    "independent_builds": 2,
+    "compiled_artifacts_byte_identical": 5,
+    "source_files_verified_against_git_blobs": 539,
+    "runtime_file_hashes_verified": 10,
+    "archive_sha256": "c4f7a4d5dcf1edc234801aeefe67471747ca54456229d67cb1f305cb97c09d61",
+    "qt_frontend": {
+      "passed": 177,
+      "failed": 0,
+      "optional_skipped": 6
+    },
+    "qt_i18n": {
+      "passed": 26,
+      "failed": 0
+    },
+    "service_frontend": {
+      "passed": 34,
+      "failed": 0,
+      "optional_skipped": 4
+    },
+    "widget_lifecycle": {
+      "passed": 4,
+      "failed": 0
+    },
+    "other_gates": "Pinned Go tests and race suite, lint/vet, protocol, atmosphere/radar/warnings, Wayland and sanitizer gates passed. All five independent artifact comparisons passed.",
+    "smoke_note": "The two qml-smoke phases intentionally exit 124 after a bounded successful startup. The build requires the timeout, one root and no QML load errors. They are not failed gates.",
+    "go_source_findings": 0,
+    "go_binary_findings": 0,
+    "native_decision": "proceed-with-warnings",
+    "native_candidate_groups": 14,
+    "native_candidate_groups_changed": false,
+    "native_review": "packaging/security-reviews/2026-12-07-v0.71.7.json"
+  },
+  "check_2_managed_desktop_and_rollback": {
+    "conclusion": "passed",
+    "host_omarchy": "4.6.0",
+    "host_qt": "6.12.1",
+    "desktop_locale": {
+      "LANG": "en_US.UTF-8"
+    },
+    "candidate_version": "0.71.7",
+    "archive_sha256": "c4f7a4d5dcf1edc234801aeefe67471747ca54456229d67cb1f305cb97c09d61",
+    "private_upgrade_checks": [
+      "verified candidate staged from real archive; old selection retained; 0755 folders migrated",
+      "launcher repaired legacy permissions and retained published v0.71.6",
+      "installation selected v0.71.7 without changing the old runtime",
+      "verified v0.71.7 launched and quit through the managed selector",
+      "rollback reselected the unchanged published v0.71.6 runtime",
+      "candidate reactivation succeeded after rollback",
+      "unsafe writable folder was refused without chmod or selector replacement"
+    ],
+    "packaged_wayland_checks": [
+      "cold launch mapped exactly one forecast window",
+      "repeated show retained the same visible window",
+      "show focused the existing forecast window",
+      "hidden window preserved its background service 1",
+      "hidden forecast reopened and focused 1",
+      "hidden window preserved its background service 2",
+      "hidden forecast reopened and focused 2",
+      "hidden window preserved its background service 3",
+      "hidden forecast reopened and focused 3",
+      "private service and native frontend quit cleanly"
+    ],
+    "managed_install_checks": [
+      "normal installer verified and staged the unpublished candidate without selecting it",
+      "forecast window stopped cleanly",
+      "managed launcher mapped the installed v0.71.7 candidate",
+      "repeated show retained one candidate window",
+      "candidate window received focus",
+      "installed launcher and weather widget data report candidate version 0.71.7",
+      "A Weather App weather widget remains present in the live Omarchy bar",
+      "live bar widget hid the candidate forecast",
+      "live bar widget reopened the installed candidate",
+      "forecast window stopped cleanly",
+      "rollback relaunched the published v0.71.6 window",
+      "rollback left all published runtime files unchanged",
+      "saved preferences and locations preserved byte-for-byte",
+      "published selector restored and candidate version directory cleared for the future official update"
+    ],
+    "live_bar_click_interval_seconds": 1.5,
+    "bar_timing_note": "Close/reopen was checked after asynchronous service shutdown settled. An immediate second click during shutdown was not accepted; the settled click reopened normally. Rapid transition clicks are not a guaranteed queued action.",
+    "restored_version": "0.71.6",
+    "candidate_directory_removed_from_managed_releases": true,
+    "preferences_and_locations_preserved_byte_for_byte": true,
+    "original_runtime_files_unchanged": true,
+    "published_window_reopened": true,
+    "original_focus_restored": true,
+    "plugin_source_changed": false,
+    "bar_layout_changed": false
+  },
+  "check_3_all_language_layouts": {
+    "conclusion": "passed",
+    "languages": [
+      "en",
+      "es",
+      "fr",
+      "de",
+      "pt",
+      "ja",
+      "zh-Hans",
+      "zh-Hant",
+      "uk",
+      "hi",
+      "it",
+      "ko",
+      "id",
+      "pl"
+    ],
+    "text_scale": 1.5,
+    "local_matrix_passed": 68,
+    "local_matrix_failed": 0,
+    "isolated_test_selections_passed": 56,
+    "process_isolation": true,
+    "views": [
+      "responsive daily dates and temperature graph",
+      "air-quality numbers and alert expiry/accessibility",
+      "map timeline clocks, offsets, DST and year rollover",
+      "forecast share card and real bounded PNG export"
+    ],
+    "actual_exports": [
+      {
+        "language": "en",
+        "width": 720,
+        "height": 1600,
+        "sha256": "c536c9b1a98b9ae85bd7284f05771d0cc6b2a104dd8881d02c0c8ac362c9524f"
+      },
+      {
+        "language": "es",
+        "width": 680,
+        "height": 1599,
+        "sha256": "a025d1fdf89664bfedca76b13dad1bf3c1235a3cd4ddad444eac00790d3a50de"
+      },
+      {
+        "language": "fr",
+        "width": 680,
+        "height": 1599,
+        "sha256": "dd78147332d2127d773b9ea458cb4bf316648b7f7772fd2d5601e5db87ef773a"
+      },
+      {
+        "language": "de",
+        "width": 654,
+        "height": 1600,
+        "sha256": "520040bcb2ee180cb516053d86fdafcfac378b3dc5209c669a4b45b9ae9300b9"
+      },
+      {
+        "language": "pt",
+        "width": 680,
+        "height": 1599,
+        "sha256": "4f2d0de363035bf589a493f767de5f239a3012c023fd9b2f9dbd9a7553a3a8e2"
+      },
+      {
+        "language": "ja",
+        "width": 595,
+        "height": 1600,
+        "sha256": "263111fc3bad76058b9e6810a6c949bf3baa1ca31777e4510022a5d6b12c058a"
+      },
+      {
+        "language": "zh-Hans",
+        "width": 595,
+        "height": 1600,
+        "sha256": "5a5fb4735714b9ae20371cfc7192294dfdc04c9a46853b362304b408bd495384"
+      },
+      {
+        "language": "zh-Hant",
+        "width": 595,
+        "height": 1600,
+        "sha256": "a95c25735266c2dda5d5ecf24ef13f30834808a14e7f59775b5db6c5783cd458"
+      },
+      {
+        "language": "uk",
+        "width": 680,
+        "height": 1599,
+        "sha256": "77485a73a26565d597214a5c6747caa99c43f2772284febf67bb2d7993daa14c"
+      },
+      {
+        "language": "hi",
+        "width": 641,
+        "height": 1600,
+        "sha256": "46223b75fbef5c56e1a210c40a3348b277b48f2027d493ca13fdfd1bd756dba6"
+      },
+      {
+        "language": "it",
+        "width": 690,
+        "height": 1600,
+        "sha256": "8aaf6d36dfc7bea7024c3e39982b203aff7d422b23acbddbaac6accf4fbf67d9"
+      },
+      {
+        "language": "ko",
+        "width": 595,
+        "height": 1600,
+        "sha256": "74d062f40f5c53915f4ffd5d73e37e78a3af34b90701dde0638277eef689f22d"
+      },
+      {
+        "language": "id",
+        "width": 709,
+        "height": 1599,
+        "sha256": "269b925b5a7ea490f94e07a169608c9f3a8b2e195449c9d5f154df96a62fe642"
+      },
+      {
+        "language": "pl",
+        "width": 654,
+        "height": 1600,
+        "sha256": "9c4da99cf91099ebcba4f35d45d245b254a03946c58d45ef607f4d9565813c4e"
+      }
+    ],
+    "visual_review": "Reviewed the language captures and actual saved exports for text fit and date/time formatting. Long labels wrap; daily dates retain their column while temperature bars use the remaining width.",
+    "fix_commit": "8427c15a2d07fefe7b7d0ecb4a6d84d4040b0a74",
+    "fix": "Air-quality values now use regional decimal and grouping separators; README updated."
+  },
+  "evidence_note": "Full CI evidence is attached to the linked audit. Private local captures, settings backups and raw desktop evidence remain in ignored artifacts/v0.71.7-validation and are not committed.",
+  "publication_requirements": [
+    "Publish the audited application changes, preserving the reviewed code. Documentation-only additions may change source/archive metadata; compiled artifacts still require comparison.",
+    "Verify the published runtime pin and compiled artifacts against this candidate, then install the official release.",
+    "Retain the native advisory warning and its coverage limitations. This validation is not comprehensive native security clearance."
+  ]
+}

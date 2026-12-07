@@ -1,0 +1,299 @@
+{
+  "schema_version": 1,
+  "reviewed_at": "2026-12-07",
+  "release": "v0.71.7",
+  "kind": "prepublication-source-reachability-follow-up",
+  "source_commit": "8427c15a2d07fefe7b7d0ecb4a6d84d4040b0a74",
+  "prior_review": "packaging/security-reviews/2026-12-06-native.json",
+  "scope": "Renewed reachability review for localized dates, clocks and air-quality numbers. Fresh exact-inventory comparison supplements the earlier upstream dispositions; it does not replace them or suppress raw candidates.",
+  "build_binding": {
+    "audit_url": "https://github.com/joega/a-weather-app/actions/runs/47854738417",
+    "archive_sha256": "c4f7a4d5dcf1edc234801aeefe67471747ca54456229d67cb1f305cb97c09d61",
+    "runtime_manifest_sha256": "e95365a213c7bd4bf84aaeac5f9e30535d4402eb901db6f35b2e1715eafe3232",
+    "inventory_sha256": "c36705b098b523b92594cfabafd774b3a05f9f57f76d8f50f9023cdaa89af135",
+    "feed_sha256": "959f8fe6a95f1db49e94826aa24bdc8988a754a33056806b2c9f77657845152a",
+    "native_assessment_sha256": "e8724cfd0f055fe96119470197ce3b985f1be7aca88b3b68b2a6f4578111d39e",
+    "native_linkage_sha256": "b8e446ea84d64ed87b9b75cbfa16ecd58c33008bf89b9a2fd38cb9803d4deca9",
+    "assessed_at": "2026-12-07T15:46:05.351531+00:00",
+    "arch_snapshot": "2026/12/04",
+    "build_image": "archlinux@sha256:917e543c9d0f1f495d70907bdf05bf53607e791b351e1b01ccd3aec2442303ed",
+    "hyprland_commit": "11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947",
+    "source_dirty": false
+  },
+  "application_source_binding": {
+    "algorithm": "SHA-256 of compact, sorted-key JSON of selected runtime-manifest sources (UTF-8). Compare the complete selected path/hash map, including added and removed files, before reusing reachability conclusions.",
+    "directories": [
+      "cmd",
+      "internal",
+      "native",
+      "ui",
+      "quickshell",
+      "scripts",
+      "godot",
+      "translations",
+      "media"
+    ],
+    "root_files": [
+      "a-weather-app",
+      "go.mod",
+      "go.sum",
+      "manifest.json",
+      "Makefile"
+    ],
+    "file_count": 467,
+    "sha256": "bd4d402fe0b8334d688e48473df86564a0b2562f6aba499f5ac41fc5fc6f7c8f"
+  },
+  "reviewed_changed_sources": {
+    "internal/app/briefing.go": "143e5376e80d2e87deb2f6619a9f53e67331a0352a752616f872f54744689165",
+    "internal/app/briefing_test.go": "9f383a690ea71007a5f695faab8acba0ecab664a3e596f33699ad7965bff717a",
+    "internal/locale/catalogs/de.json": "f239bf23389fe49825447c7053ede9f2fe7b35b1b711c3754ab06bf48a85d419",
+    "internal/locale/catalogs/en.json": "628d857aa4dea612f106cc6fca255627208ae747534ca7361c4918e4367b9fdc",
+    "internal/locale/catalogs/es.json": "1d4be13b8cd6642414fb0a844051d7ba1aa1fda515cdeca1cdf165bb68dfd151",
+    "internal/locale/catalogs/fr.json": "ac479d1958e7412ebbdddd912c8affff9d0148121330161a366ed18ff1c2fa82",
+    "internal/locale/catalogs/hi.json": "464eea27612c2f37eb9fb868e005c9f6dae7aab722aee65accdfc40db5bbc9e3",
+    "internal/locale/catalogs/id.json": "45f8621867bd03c8e58b7f08badfd484e0342a7afed08e32c8035c8a064ceb44",
+    "internal/locale/catalogs/it.json": "a9be7df7161dbfae57aa7dc723c5560d109f0c3d0dda3b7726dbd9944df003d8",
+    "internal/locale/catalogs/ja.json": "1b613b81098d863352e86f03ee82937ba2ab18a9cd6b13182db564066b73d45b",
+    "internal/locale/catalogs/ko.json": "31940d431c463c398a7aab0153ea9a7e8b27f28959bdc0ed8f8dcb66fa0921c1",
+    "internal/locale/catalogs/pl.json": "edca8f111b682595404a6db26805bb92778579bdfbe247eba2763baa44afa6b4",
+    "internal/locale/catalogs/pt.json": "5a74b4fb66d74afcd8997e867a95c29b8dc2d3d6ffdd5c68602b830f5f03278f",
+    "internal/locale/catalogs/uk.json": "9810b59c339f052f44605e3fda9d66525da513c0d7e48b87fb1f1bfdd4334b60",
+    "internal/locale/catalogs/zh-Hans.json": "7e2ab0cb0788ea9cdca5a6490100eab769ff61c3352836f5a47df965c4ebe562",
+    "internal/locale/catalogs/zh-Hant.json": "2b3ebbd152fc88bb78f2c246518e286378562f5672aa44e2d4a54334b7e1c556",
+    "native/qt/i18n.cpp": "7fa5b8c675ae279e95544975e65a028b1a05537a79b7dd9dd01328b4cc0fa85c",
+    "native/qt/i18n.h": "74fa25ba77daf0e908b93efe5740db9421082813f3f38d53e1f09236438dad3c",
+    "native/qt/tests/frontend_test.cpp": "c10b1ccca5c26d309108968a38c6ce09cff56655ade750c094660b031eb74789",
+    "native/qt/tests/i18n_test.cpp": "c473e31b085d0999f63ca20ae823f899223097900654e8957e0c0a514c12017f",
+    "native/qt/tests/service_frontend_test.cpp": "385b0d1e3410a0973ca713146b2ac65357441a0d27eb31aa0fc8607fb654935f",
+    "translations/app_de.ts": "43677dc2fadc906f7df0c56aa966f5a7e976ccf428f32cc1965d731d49ded1d5",
+    "translations/app_en.ts": "2854a56562fe6c594a04af6204df45489a17fdab221984c03f28c2eb7f9e7f59",
+    "translations/app_es.ts": "43f8d4b824c13ccfbc554034375c8287268d19ff731efa4ecf872efb4f6ab2ef",
+    "translations/app_fr.ts": "16d57fcd991f0785ed48af17430f7f85bf7d079a589bf23b8dbfba52c42caed7",
+    "translations/app_hi.ts": "8724f2ee073a6cc312d5494d861494333010ea8eb4c9b925283c185d577f0eb9",
+    "translations/app_id.ts": "3d92d8e259de69ef5fbfe95dc192785db7b9bd3e82160dd636345458798fb320",
+    "translations/app_it.ts": "1d8757d49fb5a919a0fd15f0845182479844c31aa172104109192c439fe2a79a",
+    "translations/app_ja.ts": "9e4a354036f169af9b530add2bff309eb9581a0ba31d7be441fb606cad6cdb46",
+    "translations/app_ko.ts": "f3014b5c90c354f635aabcc53006fe09f3e8c14bb18cec04b77502fabf4aff95",
+    "translations/app_pl.ts": "931d8449fa6cdb4d86846a94ce485ec8f6299de17ea3033b1dcff024a50f4382",
+    "translations/app_pt.ts": "893044abe9816c55f8b083a0ad6fce44459da17232cad174dd5e3e12857e8a2e",
+    "translations/app_uk.ts": "a11810fe2d4221c646538e69c92c57c7d278e741ba07004fa5fc8cfaa605f775",
+    "translations/app_zh-Hans.ts": "07b9c66f8cd9b9ffa36aaff5fe9652cba75c67080b56cf5049b743f75c5d12c5",
+    "translations/app_zh-Hant.ts": "80a56d2f14951084c3f4949dcbb20f75e41b43c6cf1561c7131832454a7451bb",
+    "translations/coverage.json": "4f9c10106ae9f983031625178d15bdddac397e29ed82315cf965a3f7bbd4a269",
+    "translations/sources.json": "241b93667280a47d8ba991b9805caee4c3d87c2a1b5537c5f6c110ddbc523f43",
+    "ui/qml/AirQualityPanel.qml": "65a279d3db48affb1cb8c464116c80d3e6fe458dcba7740dccfb283089774f0c",
+    "ui/qml/AlertsPanel.qml": "cbc43277ef462b98e3d7d77bcb6703293fe2d6e5ccd64ea841a3dcd19ddf8af7",
+    "ui/qml/Astronomy.js": "b1f0978ba1b36756531528ab85fb528978b0f816eb9f7f48f3e29f83667bdd8c",
+    "ui/qml/AstronomyDetails.qml": "6138b001a28e446c1a320f50b9f21954241623a9f16a140fcac5d354cc5a6898",
+    "ui/qml/Changes.js": "7b44b01f4ee06982706aeefc52035e3594548b1aa7f99db01daad4dd76ccbf7c",
+    "ui/qml/DailyPanel.qml": "c0a840c22978933f562d20c8679a8a4034ce1c381d69ae36520af625b4b684ac",
+    "ui/qml/Forecast.js": "e0ab94822a28b916d9a571396fcda7f95ef7f1841cc1b04f80da79dcaaf8c190",
+    "ui/qml/ForecastChanges.qml": "d927bc698c1a6561ab40c3d7c130556b9a036c9923e8824fbf9c364cb85fdeea",
+    "ui/qml/ForecastDetails.qml": "897c7d69b78d9c602c16795326ef220853101ef5c429fc53908135bc21bda623",
+    "ui/qml/I18n.qml": "f7740443a75441b7e77e43d87df6363ea355e0a9c90bcdbcd8db824cd12c8d02",
+    "ui/qml/LocationPicker.qml": "3416b9884877c5dd89fa01678a2fb088bf32b5d464da405a5cb129aad73d56cf",
+    "ui/qml/NotificationsPanel.qml": "39c66eefec5b4cc93a70bad2069b86f38b699fe65127519571aa601310b4d773",
+    "ui/qml/OutdoorPlanner.qml": "b5d3a587d10367a3498382d8694496fe23c5b19c9ce978c402690cf02b236c7f",
+    "ui/qml/PrecipitationDetails.qml": "cdab8564c8b65b33dac4039077d5618e91986e2610c2094a413debcb3c9366ff",
+    "ui/qml/RadarMap.qml": "8b93ddc372cc70eee3fc8e997643295a4fbf87cb74f8feaf0cd75ddb22e65419",
+    "ui/qml/Share.js": "e5b24297d916f043903bf7fa32083281c591f9d438cc1f0b634c0373989dc11c",
+    "ui/qml/WarningNotificationsPanel.qml": "4a66b8bba07ae4a2707e47f6e91a83d1257ae994f784155ef0a662778b2cfdcb",
+    "ui/qml/WeatherMap.qml": "e00126e5c5e498e2045470cf5ae4603aa7412131421dccd44812eb3ef2a83be4",
+    "ui/qml/shell.qml": "8e47c474e440588776bbb56e48d1573fe7c02c5fc9c6723bda0cbe4b9ac25bf4"
+  },
+  "reachability_checks": [
+    {
+      "paths": [
+        "native/qt/maptiles.cpp",
+        "native/qt/radarimages.cpp",
+        "native/qt/pngvalidation.h"
+      ],
+      "result": "All three PNG-only raster reader/validation sources match the prior release review exactly. No GIF decoding or gif2rgb invocation was added."
+    },
+    {
+      "paths": [
+        "ui/qml/WeatherMapCard.qml",
+        "ui/qml/AirOutlookDetails.qml",
+        "ui/qml/AlertsPanel.qml"
+      ],
+      "result": "External-link sources are unchanged except alert expiry formatting and accessibility text. No new URL, process, mailto or email-attachment action was added; displayed labels retain PlainText handling."
+    },
+    {
+      "paths": [
+        "native/qt/i18n.cpp",
+        "ui/qml/Forecast.js",
+        "internal/app/briefing.go"
+      ],
+      "result": "Clock/date formatting uses QTime/QDate/QDateTime and existing bounded inputs. Additive peak_time is validated as a canonical timestamp inside the existing briefing interval; older snapshots without it retain their label fallback. No fetch, parser, decoder or command execution path was added."
+    }
+  ],
+  "summary": {
+    "candidate_groups": 14,
+    "unique_packages": 10,
+    "unique_cves": 36,
+    "exact_package_version_advisory_issue_groups_changed": false,
+    "fixed_upstream_groups_from_prior_review": 12,
+    "not_reachable_in_reviewed_app_groups": 2,
+    "confirmed_affected": 0,
+    "release_blocking_exposures_identified": 0,
+    "automated_decision": "proceed-with-warnings",
+    "automated_candidates_suppressed": 0,
+    "go_source_findings": 0,
+    "go_binary_findings": 0
+  },
+  "retained_candidates": [
+    {
+      "package": "libtiff",
+      "version": "4.7.2-2",
+      "advisory": "AVG-2842",
+      "issues": [
+        "CVE-2022-48281",
+        "CVE-2022-3970",
+        "CVE-2022-3627",
+        "CVE-2022-3599",
+        "CVE-2022-3597",
+        "CVE-2022-3570",
+        "CVE-2022-34526",
+        "CVE-2022-2953",
+        "CVE-2022-2869",
+        "CVE-2022-2868",
+        "CVE-2022-2867",
+        "CVE-2022-2521",
+        "CVE-2022-2520",
+        "CVE-2022-2519",
+        "CVE-2022-2058",
+        "CVE-2022-2057",
+        "CVE-2022-2056",
+        "CVE-2022-1623",
+        "CVE-2022-1622"
+      ],
+      "prior_disposition": "fixed-upstream"
+    },
+    {
+      "package": "pam",
+      "version": "1.7.3-1",
+      "advisory": "AVG-2901",
+      "issues": [
+        "CVE-2025-6020"
+      ],
+      "prior_disposition": "fixed-upstream"
+    },
+    {
+      "package": "libxml2",
+      "version": "2.15.4-1",
+      "advisory": "AVG-2898",
+      "issues": [
+        "CVE-2025-6170",
+        "CVE-2025-49796",
+        "CVE-2025-49795",
+        "CVE-2025-49794"
+      ],
+      "prior_disposition": "fixed-upstream"
+    },
+    {
+      "package": "systemd",
+      "version": "262.2-1",
+      "advisory": "AVG-2893",
+      "issues": [
+        "CVE-2025-4598"
+      ],
+      "prior_disposition": "fixed-upstream"
+    },
+    {
+      "package": "coreutils",
+      "version": "9.12-3",
+      "advisory": "AVG-2885",
+      "issues": [
+        "CVE-2025-5278"
+      ],
+      "prior_disposition": "fixed-upstream"
+    },
+    {
+      "package": "openssl",
+      "version": "4.1.1-1",
+      "advisory": "AVG-2765",
+      "issues": [
+        "CVE-2022-2068"
+      ],
+      "prior_disposition": "fixed-upstream"
+    },
+    {
+      "package": "libtiff",
+      "version": "4.7.2-2",
+      "advisory": "AVG-2721",
+      "issues": [
+        "CVE-2022-1355",
+        "CVE-2022-1354"
+      ],
+      "prior_disposition": "fixed-upstream"
+    },
+    {
+      "package": "perl",
+      "version": "5.44.0-1",
+      "advisory": "AVG-2630",
+      "issues": [
+        "CVE-2020-16156"
+      ],
+      "prior_disposition": "fixed-upstream"
+    },
+    {
+      "package": "perl",
+      "version": "5.44.0-1",
+      "advisory": "AVG-2264",
+      "issues": [
+        "CVE-2021-36770"
+      ],
+      "prior_disposition": "fixed-upstream"
+    },
+    {
+      "package": "cpio",
+      "version": "2.15-3",
+      "advisory": "AVG-2262",
+      "issues": [
+        "CVE-2021-38185"
+      ],
+      "prior_disposition": "fixed-upstream"
+    },
+    {
+      "package": "giflib",
+      "version": "6.1.3-2",
+      "advisory": "AVG-1855",
+      "issues": [
+        "CVE-2020-23922"
+      ],
+      "prior_disposition": "not-reachable-in-reviewed-app"
+    },
+    {
+      "package": "xdg-utils",
+      "version": "1.2.1-2",
+      "advisory": "AVG-1420",
+      "issues": [
+        "CVE-2020-27748"
+      ],
+      "prior_disposition": "not-reachable-in-reviewed-app"
+    },
+    {
+      "package": "perl",
+      "version": "5.44.0-1",
+      "advisory": "AVG-2890",
+      "issues": [
+        "CVE-2025-40909"
+      ],
+      "prior_disposition": "fixed-upstream"
+    },
+    {
+      "package": "openssl",
+      "version": "4.1.1-1",
+      "advisory": "AVG-2882",
+      "issues": [
+        "CVE-2025-4575"
+      ],
+      "prior_disposition": "fixed-upstream"
+    }
+  ],
+  "limitations": [
+    "Not a comprehensive native security clearance. Dynamic Qt/QML, graphics/compositor plugins and the user system remain outside complete observed ELF coverage.",
+    "The two utility-path dispositions do not declare giflib or xdg-utils fixed. Reassess before adding GIF conversion, email/attachments or arbitrary external URLs.",
+    "The 12 upstream-fix dispositions are reused only because all exact reviewed package versions, advisories and issue sets match. Raw tracker warnings remain retained."
+  ]
+}
