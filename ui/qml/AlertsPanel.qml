@@ -7,6 +7,7 @@ GlassPanel {
     id: root
     objectName: "alertsPanel"
     property var alerts: []
+    property string timezone: "UTC"
     property string source: ""
     property string expandedId: ""
     property Item expandedHeading: null
@@ -66,13 +67,14 @@ GlassPanel {
                     required property var modelData
                     required property int index
                     readonly property bool expanded: root.expandedId === root.key(modelData)
+                    readonly property string expiryText: I18n.date(modelData.expires, root.timezone, "long_offset") || modelData.expires_label || I18n.t("time unavailable")
                     objectName: "alertDetails_" + index
                     width: Math.max(0, (summaryGrid.width - summaryGrid.spacing * (root.columnCount - 1)) / root.columnCount)
                     leftPadding: 11
                     rightPadding: 9
                     topPadding: 8
                     bottomPadding: 8
-                    Accessible.name: I18n.t("%1, %2, expires %3%4").arg(modelData.event).arg(I18n.t(modelData.severity)).arg(modelData.expires_label).arg((expanded ? I18n.t(". Hide details") : I18n.t(". Show details")))
+                    Accessible.name: I18n.t("%1, %2, expires %3%4").arg(modelData.event).arg(I18n.t(modelData.severity)).arg(expiryText).arg((expanded ? I18n.t(". Hide details") : I18n.t(". Show details")))
                     Accessible.description: expanded ? I18n.t("Full alert details appear below the alert list.") : I18n.t("Select to read the full alert details below the alert list.")
                     onActiveFocusChanged: if (activeFocus)
                         root.reveal(alertButton)
@@ -110,7 +112,7 @@ GlassPanel {
                         }
                         PlainLabel {
                             width: parent.width
-                            text: I18n.t("%1 · Until %2").arg(I18n.t(alertButton.modelData.severity)).arg((alertButton.modelData.expires_label || I18n.t("time unavailable")))
+                            text: I18n.t("%1 · Until %2").arg(I18n.t(alertButton.modelData.severity)).arg(alertButton.expiryText)
                             color: root.accent(alertButton.modelData.severity)
                             font.pixelSize: Tokens.fontSize(12)
                             wrapMode: Text.Wrap

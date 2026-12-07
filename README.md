@@ -83,6 +83,14 @@ The **10-day forecast** uses short weekday-and-day labels, such as **Mon 7th**
 in English. A day's details show its full date once, with a named month and
 regional date order (for example, **Mon, Dec 7, 2026** in the U.S.).
 
+Full dates and clocks follow your desktop's regional locale (`LC_TIME`), including
+its 12- or 24-hour convention. This is independent of **Settings → Language**.
+Forecast, alert, map, planner and Sun & moon times use the selected place's
+timezone; offsets distinguish repeated hours when clocks change. Shared
+forecasts use local times for daily periods and explicitly label their current
+conditions and retrieval timestamps in UTC. Quiet-hour choices follow the same
+regional clock format without changing the saved hours or notification schedule.
+
 **Rain & snow totals**, inside a day's details, opens
 daily liquid-equivalent precipitation, rain and showers, new snowfall, and hourly
 amounts. Choose a date to see available ground-snow and freezing-level samples.

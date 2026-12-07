@@ -43,26 +43,9 @@ Ces perspectives n’ont pas pu être enregistrées pour une utilisation hors li
       <translation> (0,004 po)</translation>
     </message>
     <message>
-      <location filename="../ui/qml/NotificationsPanel.qml" />
-      <location filename="../ui/qml/WarningNotificationsPanel.qml" />
-      <source> AM</source>
-      <translation> AM</translation>
-    </message>
-    <message>
-      <location filename="../ui/qml/NotificationsPanel.qml" />
-      <location filename="../ui/qml/WarningNotificationsPanel.qml" />
-      <source> PM</source>
-      <translation> PM</translation>
-    </message>
-    <message>
       <location filename="../ui/qml/PrecipitationDetails.qml" />
       <source> Some hourly intervals cross a local-day boundary and are excluded from totals.</source>
       <translation> Certains intervalles horaires chevauchent deux journées locales et sont exclus des totaux.</translation>
-    </message>
-    <message>
-      <location filename="../ui/qml/WarningNotificationsPanel.qml" />
-      <source> UTC</source>
-      <translation> UTC</translation>
     </message>
     <message>
       <location filename="../ui/qml/OutdoorPlanner.qml" />
@@ -469,16 +452,6 @@ Jusqu’à %3 · %4</translation>
       <location filename="../ui/qml/NotificationsPanel.qml" />
       <source>50% or higher</source>
       <translation>50% ou plus</translation>
-    </message>
-    <message>
-      <location filename="../ui/qml/Share.js" />
-      <source>6 AM–noon</source>
-      <translation>6 h–midi</translation>
-    </message>
-    <message>
-      <location filename="../ui/qml/Share.js" />
-      <source>6 PM–midnight</source>
-      <translation>18 h–minuit</translation>
     </message>
     <message>
       <location filename="../ui/qml/EffectsDrawer.qml" />
@@ -2870,11 +2843,6 @@ Probabilité %4 · %5</translation>
       <location filename="../ui/qml/AstronomyDetails.qml" />
       <source>No window on this date</source>
       <translation>Aucun créneau à cette date</translation>
-    </message>
-    <message>
-      <location filename="../ui/qml/Share.js" />
-      <source>Noon–6 PM</source>
-      <translation>Midi–18 h</translation>
     </message>
     <message>
       <location filename="../ui/qml/EffectsDrawer.qml" />
@@ -5359,11 +5327,6 @@ Réessayez.</translation>
       <location filename="../ui/qml/Forecast.js" />
       <source>the plugin's origin is not the official repository</source>
       <translation>l’origine du greffon n’est pas le dépôt officiel</translation>
-    </message>
-    <message>
-      <location filename="../ui/qml/ForecastDetails.qml" />
-      <source>the preceding hour</source>
-      <translation>l’heure précédente</translation>
     </message>
     <message>
       <location filename="../quickshell/a-weather-app.weather/Translations.js" />

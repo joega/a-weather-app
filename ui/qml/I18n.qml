@@ -118,6 +118,12 @@ QtObject {
     }
     function date(stamp, zone, kind) {
         const generation = revision;
+        if (typeof stamp !== "string" || stamp === "")
+            return "";
         return nativeAvailable ? root.nativeController.date(stamp, zone, kind || "time") : "";
+    }
+    function clock(hour, minute) {
+        const generation = revision;
+        return nativeAvailable ? root.nativeController.clock(hour, minute || 0) : Qt.formatTime(new Date(2000, 0, 1, hour, minute || 0), Qt.locale().timeFormat(Locale.ShortFormat));
     }
 }

@@ -2161,10 +2161,16 @@ class FrontendTest : public QObject {
         QVERIFY(valid(QJsonArray{today, tomorrow}));
         QVERIFY(!valid(QJsonArray{today, today}));
         QVERIFY(!valid(QJsonArray{tomorrow, today}));
+        auto canonicalPeak = today;
+        canonicalPeak["peak_time"] = "2026-09-28T13:00:00Z";
+        QVERIFY(valid(QJsonArray{canonicalPeak}));
         for (const auto& mutation :
              QList<QPair<QString, QJsonValue>>{{"peak_probability", 1.1},
                                                {"low_c", 40},
                                                {"end", "bad"},
+                                               {"peak_time", "bad"},
+                                               {"peak_time", "2026-09-28T12:00:00Z"},
+                                               {"peak_time", "2026-09-29T00:00:00Z"},
                                                {"temperature_complete", "true"},
                                                {"gust_m_s", QJsonValue::Null}}) {
             auto invalid = today;
@@ -2481,7 +2487,7 @@ class FrontendTest : public QObject {
         const auto periods = days[0].toObject()["periods"].toArray();
         QCOMPARE(periods.size(), 3);
         const QStringList names{"Morning", "Afternoon", "Evening"};
-        const QStringList ranges{"6 AM–noon", "Noon–6 PM", "6 PM–midnight"};
+        const QStringList ranges{"06:00–12:00", "12:00–18:00", "18:00–00:00"};
         const QStringList temperatures{"32°F–41°F", "50°F–59°F", "68°F–77°F"};
         for (int i = 0; i < 3; ++i) {
             const auto period = periods[i].toObject();
@@ -4016,8 +4022,109 @@ class FrontendTest : public QObject {
         QTRY_COMPARE(panel->property("layerIndex").toInt(), 1);
         QVERIFY(panel->property("defaultLayer").toBool());
     }
-    void mapTimelineHourMarkers() {
+    void localizedSecondaryViews_data() {
+        QTest::addColumn<QString>("region");
+        for (const auto* region : {"en_US", "en_GB", "de_DE", "fr_FR", "ja_JP", "hi_IN"})
+            QTest::newRow(region) << QString(region);
+    }
+    void localizedSecondaryViews() {
+        QFETCH(QString, region);
         QQmlEngine engine;
+        NativeI18n nativeLanguage(&engine, QLocale(region));
+        nativeLanguage.setPreference(NativeI18n::match(region));
+        engine.rootContext()->setContextProperty("nativeI18n", &nativeLanguage);
+        QQmlComponent component(&engine);
+        component.setData(R"QML(
+            import QtQuick
+            import "qrc:/ui/qml"
+            import "qrc:/ui/qml/Forecast.js" as Forecast
+            Item {
+                id: host
+                width: 700; height: 850
+                property string zone: "America/New_York"
+                property var testAirQuality: Forecast.airQuality()
+                property var testWarnings: Forecast.warningNotifications()
+                property var quietHours: notices.hours
+                property var warningHours: warnings.hours
+                NotificationsPanel { id: notices; width: parent.width; visible: false }
+                WarningNotificationsPanel {
+                    id: warnings; objectName: "localeWarnings"; width: parent.width
+                    timezone: host.zone; visible: false
+                    notifications: host.testWarnings
+                }
+                AirQualityPanel {
+                    objectName: "localeAirQuality"; width: parent.width
+                    timezone: host.zone
+                    airQuality: host.testAirQuality
+                }
+                AlertsPanel {
+                    objectName: "localeAlerts"; width: parent.width; y: 400
+                    timezone: host.zone
+                }
+            }
+        )QML",
+                          QUrl());
+        QScopedPointer<QObject> owner(component.create());
+        QVERIFY2(owner, qPrintable(component.errorString()));
+        auto* root = qobject_cast<QQuickItem*>(owner.data());
+        QVERIFY(root);
+        auto* aq = root->findChild<QObject*>("localeAirQuality");
+        auto* alerts = root->findChild<QObject*>("localeAlerts");
+        auto* warnings = root->findChild<QObject*>("localeWarnings");
+        QVERIFY(aq && alerts && warnings);
+        root->setProperty("testAirQuality", airQuality().toVariantMap());
+        root->setProperty("testWarnings",
+                          warningSnapshot(1)["warning_notifications"].toObject().toVariantMap());
+        alerts->setProperty("alerts",
+                            QVariantList{QVariantMap{{"id", "fixture"},
+                                                     {"event", "Fixture warning"},
+                                                     {"severity", "Moderate"},
+                                                     {"expires", "2026-11-01T06:30:00Z"},
+                                                     {"expires_label", "WRONG CLOCK"},
+                                                     {"headline", "Fixture warning"},
+                                                     {"description", "Fixture description"},
+                                                     {"instruction", "Fixture instruction"},
+                                                     {"text_truncated", false}}});
+        const auto check = [&] {
+            for (int hour = 0; hour < 24; ++hour) {
+                QCOMPARE(evaluate(engine, root, QString("quietHours[%1]").arg(hour)).toString(),
+                         nativeLanguage.clock(hour));
+                QCOMPARE(evaluate(engine, root, QString("warningHours[%1]").arg(hour)).toString(),
+                         nativeLanguage.clock(hour));
+            }
+            auto* aqTimes = aq->findChild<QObject*>("airQualityTimes");
+            auto* warningTime = warnings->findChild<QObject*>("warningDataTime");
+            QVERIFY(aqTimes && warningTime);
+            QVERIFY(aqTimes->property("text").toString().contains(
+                nativeLanguage.date("2026-09-28T12:00:00Z", "America/New_York", "long_offset")));
+            QVERIFY(warningTime->property("text").toString().contains(
+                nativeLanguage.date("2026-10-09T12:00:00Z", "America/New_York", "long")));
+            auto* alert = visualItem(root, "alertDetails_0");
+            QVERIFY(alert);
+            const auto expiry =
+                nativeLanguage.date("2026-11-01T06:30:00Z", "America/New_York", "long_offset");
+            QCOMPARE(alert->property("expiryText").toString(), expiry);
+            auto* accessible = QAccessible::queryAccessibleInterface(alert);
+            QVERIFY(accessible);
+            QVERIFY(accessible->text(QAccessible::Name).contains(expiry));
+            QVERIFY(!accessible->text(QAccessible::Name).contains("WRONG CLOCK"));
+        };
+        check();
+        // Interface translations change immediately; regional clocks stay put.
+        nativeLanguage.setPreference(nativeLanguage.language() == "en" ? "fr" : "en");
+        check();
+    }
+    void mapTimelineHourMarkers_data() {
+        QTest::addColumn<QString>("region");
+        for (const auto* region : {"en_US", "en_GB", "de_DE", "ja_JP"})
+            QTest::newRow(region) << QString(region);
+    }
+    void mapTimelineHourMarkers() {
+        QFETCH(QString, region);
+        QQmlEngine engine;
+        NativeI18n nativeLanguage(&engine, QLocale(region));
+        nativeLanguage.setPreference("en");
+        engine.rootContext()->setContextProperty("nativeI18n", &nativeLanguage);
         QQmlComponent component(&engine);
         component.setData(R"(
             import QtQuick
@@ -4030,6 +4137,7 @@ class FrontendTest : public QObject {
                 WeatherMap {
                     x: 24; y: 16; width: parent.width - 48
                     location: "New York"; hasLocation: true; active: false; layerIndex: 1
+                    timezone: "America/New_York"
                 }
             })",
                           QUrl());
@@ -4040,15 +4148,14 @@ class FrontendTest : public QObject {
         QVERIFY(window && panel);
         QTRY_VERIFY(window->isExposed());
 
-        // The service supplies local labels. Midnight and the repeated DST hour
-        // must keep their supplied New York dates and offsets on every machine.
-        const auto zone = QTimeZone("America/New_York");
+        // Deliberately unusable backend labels prove that the timeline derives
+        // local calendar/clock information from timestamps instead of English.
         const auto start = QDateTime::fromString("2026-11-01T04:00:00Z", Qt::ISODate);
         QJsonArray hours, labels;
         for (int i = 0; i < 24; ++i) {
             const auto time = start.addSecs(i * 3600);
             hours.append(double(time.toSecsSinceEpoch()));
-            labels.append(time.toTimeZone(zone).toString("ddd MMM d, h:mm AP t"));
+            labels.append("BACKEND LABEL");
         }
         auto data = mapFixture();
         data["hours"] = hours;
@@ -4060,6 +4167,8 @@ class FrontendTest : public QObject {
         QVERIFY(slider && selected);
         QVERIFY(slider->property("enabled").toBool());
         const auto prefix = qEnvironmentVariable("WEATHER_QT_TIMELINE_SCREENSHOT_PREFIX");
+        if (!prefix.isEmpty())
+            QVERIFY(QFileInfo(prefix).absoluteDir().mkpath("."));
         for (const int width : {700, 1200}) {
             for (const double scale : {1.0, 1.5}) {
                 owner->setProperty("testTextScale", scale);
@@ -4096,8 +4205,9 @@ class FrontendTest : public QObject {
                 QVERIFY(visibleLabels >= 2);
                 auto* midnight = visualItem(panel, "mapHourLabel_0");
                 QVERIFY(midnight && midnight->isVisible());
-                QVERIFY(midnight->property("text").toString().contains("12"));
-                QVERIFY(midnight->property("text").toString().contains("AM"));
+                QCOMPARE(
+                    midnight->property("text").toString(),
+                    nativeLanguage.date(start.toString(Qt::ISODate), "America/New_York", "hour"));
 
                 // Use real pointer positions on the handle's travel, not a
                 // programmatic value assignment which could conceal tick drift.
@@ -4108,25 +4218,44 @@ class FrontendTest : public QObject {
                                            .toPoint();
                     QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, point);
                     QTRY_COMPARE(panel->property("hourIndex").toInt(), index);
-                    QVERIFY(
-                        selected->property("text").toString().contains(labels[index].toString()));
+                    QVERIFY(selected->property("text").toString().contains(
+                        nativeLanguage.date(start.addSecs(index * 3600).toString(Qt::ISODate),
+                                            "America/New_York", "long_offset")));
                 }
-                QVERIFY(labels[1].toString().contains("1:00 AM EDT"));
-                QVERIFY(labels[2].toString().contains("1:00 AM EST"));
+                const auto firstRepeated = evaluate(engine, panel, "hourTickLabels[1]").toString();
+                const auto secondRepeated = evaluate(engine, panel, "hourTickLabels[2]").toString();
+                QVERIFY(firstRepeated.endsWith("EDT (-04:00)"));
+                QVERIFY(secondRepeated.endsWith("EST (-05:00)"));
+                QVERIFY(firstRepeated != secondRepeated);
                 slider->forceActiveFocus();
                 QTest::keyClick(window, Qt::Key_Right);
                 QTRY_COMPARE(panel->property("hourIndex").toInt(), 3);
                 QTest::keyClick(window, Qt::Key_Left);
                 QTRY_COMPARE(panel->property("hourIndex").toInt(), 2);
-                QVERIFY(selected->property("text").toString().contains("1:00 AM EST"));
+                QVERIFY(selected->property("text").toString().contains(nativeLanguage.date(
+                    start.addSecs(7200).toString(Qt::ISODate), "America/New_York", "long_offset")));
                 QVERIFY(!panel->property("playing").toBool());
                 QVERIFY(!panel->findChild<QObject*>("mapPrecipitationModule"));
                 if (!prefix.isEmpty())
                     QVERIFY(window->grabWindow().save(
-                        prefix + QString("-%1-%2.png").arg(width).arg(qRound(scale * 100))));
+                        prefix +
+                        QString("-%1-%2-%3.png").arg(region).arg(width).arg(qRound(scale * 100))));
             }
         }
         owner->setProperty("testTextScale", 1.0);
+        // Cross a local year boundary; the next day's compact labels must use
+        // the regional weekday rather than a word extracted from an English date.
+        QJsonArray rolloverHours;
+        const auto rolloverStart = QDateTime::fromString("2026-12-31T23:00:00Z", Qt::ISODate);
+        for (int i = 0; i < 24; ++i)
+            rolloverHours.append(double(rolloverStart.addSecs(i * 3600).toSecsSinceEpoch()));
+        data["hours"] = rolloverHours;
+        state["data"] = data;
+        panel->setProperty("mapState", state.toVariantMap());
+        const auto lastLabel = evaluate(engine, panel, "hourTickLabels[23]").toString();
+        QVERIFY(lastLabel.startsWith(
+            nativeLanguage.date("2027-01-01T22:00:00Z", "America/New_York", "weekday") + " "));
+        QVERIFY(!lastLabel.contains("BACKEND LABEL"));
         window->hide();
     }
     void mapOnDemandAndTimeline() {
@@ -4880,7 +5009,9 @@ class FrontendTest : public QObject {
         QVERIFY(radar->findChild<QObject*>("radarObservationTime")
                     ->property("text")
                     .toString()
-                    .contains("1:15:13 PM EDT"));
+                    .contains(nativeLanguage.date("2026-10-09T17:15:13.123456789Z",
+                                                  root->property("timezone").toString(),
+                                                  "long_seconds")));
         QCOMPARE(
             int(!radar->findChild<QObject*>("radarImageA")->property("source").toUrl().isEmpty()) +
                 int(!radar->findChild<QObject*>("radarImageB")
@@ -6926,7 +7057,10 @@ class FrontendTest : public QObject {
             deliver(transport, {{"version", 1}, {"event", "snapshot"}, {"snapshot", state}});
             root->setProperty("effectsOpen", false);
             QCOMPARE(times->property("text").toString(),
-                     QString("Model forecast valid ") + validLabel + " · Fetched " + fetchedLabel);
+                     QString("Model forecast valid ") +
+                         nativeLanguage.date(aq["valid_at"].toString(), zone, "long_offset") +
+                         " · Fetched " +
+                         nativeLanguage.date(aq["fetched_at"].toString(), zone, "long_offset"));
         };
         show(1, "UTC", "2026-09-28 12:00 UTC (+00:00)", "2026-09-28 12:20 UTC (+00:00)");
         show(2, "Asia/Tokyo", "2026-09-28 21:00 JST (+09:00)", "2026-09-28 21:20 JST (+09:00)");

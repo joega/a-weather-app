@@ -293,7 +293,7 @@ Popup {
                         spacing: 8
                         PlainLabel {
                             Layout.fillWidth: true
-                            text: resultCard.modelData.range_label
+                            text: I18n.observe(Forecast.timeRange(resultCard.modelData.start, resultCard.modelData.end, root.plan.timezone, "long_offset", resultCard.modelData.range_label))
                             font.pixelSize: Tokens.fontSize(18)
                             wrapMode: Text.Wrap
                             elide: Text.ElideNone

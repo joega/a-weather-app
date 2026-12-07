@@ -98,15 +98,18 @@ function phaseName(v) {
         return qsTranslate("App", "Near last quarter");
     return v < 0.25 ? qsTranslate("App", "Waxing crescent") : v < 0.5 ? qsTranslate("App", "Waxing gibbous") : v < 0.75 ? qsTranslate("App", "Waning gibbous") : qsTranslate("App", "Waning crescent");
 }
-function events(rows, rise, set) {
-    return rows.length ? rows.map(e => (e.kind === "rise" ? rise : set) + " " + e.label).join(" · ") : qsTranslate("App", "No crossings on this date");
+function events(rows, rise, set, timezone) {
+    return rows.length ? rows.map(e => (e.kind === "rise" ? rise : set) + " " + (timezone ? Forecast.localTime(e.time, timezone, "zoned_time") : e.label)).join(" · ") : qsTranslate("App", "No crossings on this date");
+}
+function lightWindow(span, timezone) {
+    return Forecast.timeRange(span.start, span.end, timezone, "zoned_time", span.label);
 }
 function horizon(v, key) {
     if (v[key + "_state"] === "always_up")
         return key === "sun" ? qsTranslate("App", "Sun stays above the horizon all day") : qsTranslate("App", "Moon stays above the horizon all day");
     if (v[key + "_state"] === "always_down")
         return key === "sun" ? qsTranslate("App", "Sun stays below the horizon all day") : qsTranslate("App", "Moon stays below the horizon all day");
-    return events(v[key + "_events"], qsTranslate("App", "Rise"), qsTranslate("App", "Set"));
+    return events(v[key + "_events"], qsTranslate("App", "Rise"), qsTranslate("App", "Set"), v.timezone);
 }
 function shiftedDate(date, days) {
     return new Date(Date.parse(date) + days * 86400000).toISOString().slice(0, 10);

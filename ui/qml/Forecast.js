@@ -766,6 +766,9 @@ function briefings(value) {
         previousEnd = Date.parse(end);
         const low = optional(row.low_c, -150, 100), high = optional(row.high_c, -150, 100);
         const probability = optional(row.peak_probability, 0, 1), gust = optional(row.gust_m_s, 0, 250);
+        const peakTime = row.peak_time === undefined || row.peak_time === null ? null : time(row.peak_time);
+        if (peakTime !== null && (probability === null || Date.parse(peakTime) <= Date.parse(start) || Date.parse(peakTime) > Date.parse(end)))
+            throw Error("Invalid briefing peak time");
         if ((low === null) !== (high === null) || (low !== null && low > high) || (probability === null) !== (row.peak_label === null))
             throw Error("Invalid briefing values");
         for (const key of ["temperature_complete", "precipitation_complete", "wind_complete"])
@@ -782,6 +785,7 @@ function briefings(value) {
             high_c: high,
             peak_probability: probability,
             peak_label: row.peak_label === null ? null : string(row.peak_label, 64),
+            peak_time: peakTime,
             gust_m_s: gust,
             temperature_complete: row.temperature_complete,
             precipitation_complete: row.precipitation_complete,
@@ -789,7 +793,7 @@ function briefings(value) {
         };
     });
 }
-function briefingText(row, units, windUnits) {
+function briefingText(row, units, windUnits, timezone) {
     if (!row || (row.low_c === null && row.peak_probability === null && row.gust_m_s === null))
         return qsTranslate("App", "Hourly outlook unavailable.");
     let parts = [];
@@ -799,7 +803,7 @@ function briefingText(row, units, windUnits) {
         if (row.precipitation_complete && row.peak_probability < 0.2)
             parts.push(qsTranslate("App", "Low precipitation chances."));
         else
-            parts.push((row.precipitation_complete ? qsTranslate("App", "Precipitation chance peaks at %1 (%2).") : qsTranslate("App", "Available precipitation chances reach %1 (%2).")).arg(percent(row.peak_probability)).arg(row.peak_label));
+            parts.push((row.precipitation_complete ? qsTranslate("App", "Precipitation chance peaks at %1 (%2).") : qsTranslate("App", "Available precipitation chances reach %1 (%2).")).arg(percent(row.peak_probability)).arg(row.peak_time && timezone ? precedingHour(row.peak_time, timezone) : row.peak_label));
     }
     if (row.gust_m_s !== null && row.gust_m_s >= 8)
         parts.push(qsTranslate("App", "Gusts up to %1.").arg(wind(row.gust_m_s, units, windUnits)));
@@ -1143,15 +1147,30 @@ function localTime(v, tz, kind) {
     try {
         if (typeof weatherFormatDate === "function")
             return weatherFormatDate(v, tz, kind);
-        return new Date(v).toLocaleString("en-US", {
-            timeZone: tz,
-            hour: "numeric",
-            minute: kind === "hour" ? undefined : "2-digit",
-            hour12: true
-        });
+        // Standalone fixtures without the native timezone implementation retain
+        // an explicit UTC instant rather than pretending to use the city's zone.
+        const stamp = new Date(v).toISOString();
+        return stamp.replace("T", " ").replace(/\.\d{3}Z$/, " UTC");
     } catch (e) {
         return qsTranslate("App", "Time unavailable");
     }
+}
+function clockTime(hour) {
+    return typeof weatherFormatClock === "function" ? weatherFormatClock(hour, 0) : String(hour).padStart(2, "0") + ":00";
+}
+function timeRange(start, end, timezone, kind, fallback) {
+    if (!start || !end)
+        return fallback || "—";
+    if (typeof weatherFormatDate !== "function" && fallback)
+        return fallback;
+    let format = kind || "long_offset";
+    if (format === "zoned_time" && typeof weatherFormatDate === "function" && weatherFormatDate(start, timezone, "date") !== weatherFormatDate(end, timezone, "date"))
+        format = "long_offset";
+    const first = localTime(start, timezone, format);
+    return Date.parse(start) === Date.parse(end) ? first : first + " – " + localTime(end, timezone, format);
+}
+function precedingHour(end, timezone) {
+    return timeRange(new Date(Date.parse(end) - 3600000).toISOString(), end, timezone, "zoned_time");
 }
 function windUnit(units, preference) {
     return !preference || preference === "auto" ? (units === "F" ? "mph" : "km/h") : preference;
@@ -1177,7 +1196,7 @@ function direction(v) {
 function amount(v, units) {
     return v === null || v === undefined ? "—" : (units === "F" ? displayNumber(v / 25.4, 2) + " in" : displayNumber(v, 1) + " mm");
 }
-function outlook(hours, units, windUnits) {
+function outlook(hours, units, windUnits, timezone) {
     // Describe the available hourly model, never invent minute-level onset or
     // turn missing probability into a dry-weather promise.
     const next = hours.slice(0, 6);
@@ -1187,7 +1206,7 @@ function outlook(hours, units, windUnits) {
     let parts = [];
     if (known.length === next.length) {
         const peak = known.reduce((a, b) => a.precipitation_probability >= b.precipitation_probability ? a : b);
-        parts.push(peak.precipitation_probability < 0.2 ? qsTranslate("App", "Low precipitation chances in the next %n hourly forecast(s).", "", next.length) : qsTranslate("App", "Precipitation chance peaks at %1 around %2.").arg(percent(peak.precipitation_probability)).arg(peak.local_hour));
+        parts.push(peak.precipitation_probability < 0.2 ? qsTranslate("App", "Low precipitation chances in the next %n hourly forecast(s).", "", next.length) : qsTranslate("App", "Precipitation chance peaks at %1 around %2.").arg(percent(peak.precipitation_probability)).arg(timezone ? localTime(peak.time, timezone, "zoned_time") : peak.local_hour));
     } else
         parts.push(qsTranslate("App", "Precipitation outlook is incomplete."));
     const gusts = next.filter(h => h.wind_gust_m_s !== null && h.wind_gust_m_s !== undefined);

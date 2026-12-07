@@ -19,7 +19,7 @@ ColumnLayout {
     readonly property bool paused: notifications.paused_until !== null && notifications.paused_until * 1000 > now
     readonly property var hours: Array.from({
         length: 24
-    }, (_, hour) => (hour % 12 || 12) + (hour < 12 ? I18n.t(" AM") : I18n.t(" PM")))
+    }, (_, hour) => I18n.clock(hour))
     signal patch(var values)
     signal pauseRequested
     signal resumeRequested
@@ -77,9 +77,10 @@ ColumnLayout {
         Accessible.name: text
     }
     PlainLabel {
+        objectName: "warningDataTime"
         Layout.fillWidth: true
         visible: root.settings.enabled && root.notifications.fetched_at !== null
-        text: root.notifications.fetched_at ? I18n.t("Latest warning data: %1").arg(root.notifications.fetched_at.replace("T", " ").replace("Z", I18n.t(" UTC"))) : ""
+        text: root.notifications.fetched_at ? I18n.t("Latest warning data: %1").arg(I18n.date(root.notifications.fetched_at, root.timezone, "long") || root.notifications.fetched_at) : ""
         font.pixelSize: Tokens.fontSize(13)
         color: Tokens.secondary
         wrapMode: Text.Wrap

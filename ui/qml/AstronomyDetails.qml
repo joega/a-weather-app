@@ -107,7 +107,7 @@ Popup {
                 PlainLabel {
                     objectName: "astronomySelectedDate"
                     Layout.fillWidth: true
-                    text: root.result ? (root.result.date === root.result.today ? I18n.t("Today · ") : "") + (I18n.date(root.result.date, root.result.timezone, "date") || root.result.date_label) : root.state === "loading" ? I18n.t("Today") : I18n.t("Sun & moon unavailable")
+                    text: root.result ? (root.result.date === root.result.today ? I18n.t("Today · ") : "") + (I18n.date(root.result.date, root.result.timezone, "forecast_date") || root.result.date_label) : root.state === "loading" ? I18n.t("Today") : I18n.t("Sun & moon unavailable")
                     font.pixelSize: Tokens.fontSize(18)
                     wrapMode: Text.Wrap
                     elide: Text.ElideNone
@@ -264,14 +264,14 @@ Popup {
                 PlainLabel {
                     objectName: "astronomyTwilight"
                     Layout.fillWidth: true
-                    text: !root.result ? "" : I18n.t("Civil (−6°): %1\nNautical (−12°): %2\nAstronomical (−18°): %3").arg(I18n.observe(Astronomy.events(root.result.civil_events, I18n.t("Dawn"), I18n.t("Dusk")))).arg(I18n.observe(Astronomy.events(root.result.nautical_events, I18n.t("Dawn"), I18n.t("Dusk")))).arg(I18n.observe(Astronomy.events(root.result.astronomical_events, I18n.t("Dawn"), I18n.t("Dusk"))))
+                    text: !root.result ? "" : I18n.t("Civil (−6°): %1\nNautical (−12°): %2\nAstronomical (−18°): %3").arg(I18n.observe(Astronomy.events(root.result.civil_events, I18n.t("Dawn"), I18n.t("Dusk"), root.result.timezone))).arg(I18n.observe(Astronomy.events(root.result.nautical_events, I18n.t("Dawn"), I18n.t("Dusk"), root.result.timezone))).arg(I18n.observe(Astronomy.events(root.result.astronomical_events, I18n.t("Dawn"), I18n.t("Dusk"), root.result.timezone)))
                     wrapMode: Text.Wrap
                     elide: Text.ElideNone
                 }
                 PlainLabel {
                     objectName: "astronomyGolden"
                     Layout.fillWidth: true
-                    text: !root.result ? "" : I18n.t("Golden light (−4° to +6°)\n%1").arg((root.result.golden.length ? root.result.golden.map(s => s.label).join("\n") : I18n.t("No window on this date")))
+                    text: !root.result ? "" : I18n.t("Golden light (−4° to +6°)\n%1").arg((root.result.golden.length ? root.result.golden.map(s => I18n.observe(Astronomy.lightWindow(s, root.result.timezone))).join("\n") : I18n.t("No window on this date")))
                     wrapMode: Text.Wrap
                     elide: Text.ElideNone
                 }

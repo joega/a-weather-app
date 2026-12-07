@@ -43,26 +43,9 @@ This outlook could not be saved for offline use.</source>
       <translation> (0.004 in)</translation>
     </message>
     <message>
-      <location filename="../ui/qml/NotificationsPanel.qml" />
-      <location filename="../ui/qml/WarningNotificationsPanel.qml" />
-      <source> AM</source>
-      <translation> 오전</translation>
-    </message>
-    <message>
-      <location filename="../ui/qml/NotificationsPanel.qml" />
-      <location filename="../ui/qml/WarningNotificationsPanel.qml" />
-      <source> PM</source>
-      <translation> 오후</translation>
-    </message>
-    <message>
       <location filename="../ui/qml/PrecipitationDetails.qml" />
       <source> Some hourly intervals cross a local-day boundary and are excluded from totals.</source>
       <translation> 일부 시간 구간은 현지 날짜 경계를 넘으므로 총량에서 제외됩니다.</translation>
-    </message>
-    <message>
-      <location filename="../ui/qml/WarningNotificationsPanel.qml" />
-      <source> UTC</source>
-      <translation> UTC</translation>
     </message>
     <message>
       <location filename="../ui/qml/OutdoorPlanner.qml" />
@@ -463,16 +446,6 @@ Until %3 · %4</source>
       <location filename="../ui/qml/NotificationsPanel.qml" />
       <source>50% or higher</source>
       <translation>50% 이상</translation>
-    </message>
-    <message>
-      <location filename="../ui/qml/Share.js" />
-      <source>6 AM–noon</source>
-      <translation>오전 6시~정오</translation>
-    </message>
-    <message>
-      <location filename="../ui/qml/Share.js" />
-      <source>6 PM–midnight</source>
-      <translation>오후 6시~자정</translation>
     </message>
     <message>
       <location filename="../ui/qml/EffectsDrawer.qml" />
@@ -2860,11 +2833,6 @@ Chance %4 · %5</source>
       <location filename="../ui/qml/AstronomyDetails.qml" />
       <source>No window on this date</source>
       <translation>이 날짜에는 해당 시간대가 없음</translation>
-    </message>
-    <message>
-      <location filename="../ui/qml/Share.js" />
-      <source>Noon–6 PM</source>
-      <translation>정오~오후 6시</translation>
     </message>
     <message>
       <location filename="../ui/qml/EffectsDrawer.qml" />
@@ -5349,11 +5317,6 @@ Try again.</source>
       <location filename="../ui/qml/Forecast.js" />
       <source>the plugin's origin is not the official repository</source>
       <translation>플러그인의 origin이 공식 저장소가 아닙니다</translation>
-    </message>
-    <message>
-      <location filename="../ui/qml/ForecastDetails.qml" />
-      <source>the preceding hour</source>
-      <translation>직전 한 시간</translation>
     </message>
     <message>
       <location filename="../quickshell/a-weather-app.weather/Translations.js" />

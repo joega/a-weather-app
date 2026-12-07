@@ -2038,11 +2038,16 @@ class ServiceFrontendTest : public QObject {
         QVERIFY(text.contains("Current conditions valid "));
         QVERIFY(text.contains(" UTC"));
         QVERIFY(text.contains("Precipitation chance 0%"));
-        QVERIFY2(text.contains(QLocale("en_US").toString(firstDate, QLocale::ShortFormat)),
+        QVERIFY2(text.contains(eval("I18n.date('" + firstDate.toString(Qt::ISODate) +
+                                    "','UTC','forecast_date')")
+                                   .toString()),
                  qPrintable(text));
-        QVERIFY(text.contains("Morning (6 AM–noon):"));
-        QVERIFY(text.contains("Afternoon (Noon–6 PM):"));
-        QVERIFY(text.contains("Evening (6 PM–midnight):"));
+        QVERIFY(text.contains("Morning (" + eval("I18n.clock(6)").toString() + "–" +
+                              eval("I18n.clock(12)").toString() + "):"));
+        QVERIFY(text.contains("Afternoon (" + eval("I18n.clock(12)").toString() + "–" +
+                              eval("I18n.clock(18)").toString() + "):"));
+        QVERIFY(text.contains("Evening (" + eval("I18n.clock(18)").toString() + "–" +
+                              eval("I18n.clock(0)").toString() + "):"));
         QVERIFY(text.contains("Peak chance 15%"));
         QVERIFY(text.contains("Peak chance 45%"));
         QVERIFY(text.contains("Peak chance 70%"));

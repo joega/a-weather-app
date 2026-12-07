@@ -212,6 +212,9 @@ QString NativeI18n::date(const QString& stamp, const QString& zone, const QStrin
     if (!instant.isValid() || !tz.isValid())
         return QCoreApplication::translate("App", "Time unavailable");
     const auto local = instant.toTimeZone(tz);
+    // Numeric calendar data for period grouping, never a localized label.
+    if (kind == "hour_number")
+        return QString::number(local.time().hour());
     if (kind == "weekday")
         return regional.dayName(local.date().dayOfWeek(), QLocale::ShortFormat);
     if (kind == "zoned_time")

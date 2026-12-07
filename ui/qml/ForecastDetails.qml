@@ -296,7 +296,7 @@ Popup {
             PlainLabel {
                 visible: root.hour !== null
                 Layout.fillWidth: true
-                text: root.hour ? I18n.t("Precipitation interval: %1. Times are local to the forecast location.").arg((root.hour.period_label || I18n.t("the preceding hour"))) : ""
+                text: root.hour ? I18n.t("Precipitation interval: %1. Times are local to the forecast location.").arg(I18n.observe(Forecast.precedingHour(root.hour.time, root.timezone))) : ""
                 font.pixelSize: Tokens.fontSize(12)
                 color: Tokens.secondary
                 wrapMode: Text.Wrap

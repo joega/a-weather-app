@@ -43,26 +43,9 @@ This outlook could not be saved for offline use.</source>
       <translation>（0.004 in）</translation>
     </message>
     <message>
-      <location filename="../ui/qml/NotificationsPanel.qml" />
-      <location filename="../ui/qml/WarningNotificationsPanel.qml" />
-      <source> AM</source>
-      <translation> 上午</translation>
-    </message>
-    <message>
-      <location filename="../ui/qml/NotificationsPanel.qml" />
-      <location filename="../ui/qml/WarningNotificationsPanel.qml" />
-      <source> PM</source>
-      <translation> 下午</translation>
-    </message>
-    <message>
       <location filename="../ui/qml/PrecipitationDetails.qml" />
       <source> Some hourly intervals cross a local-day boundary and are excluded from totals.</source>
       <translation> 某些小时区间跨越当地日期边界，因此不计入总量。</translation>
-    </message>
-    <message>
-      <location filename="../ui/qml/WarningNotificationsPanel.qml" />
-      <source> UTC</source>
-      <translation> UTC</translation>
     </message>
     <message>
       <location filename="../ui/qml/OutdoorPlanner.qml" />
@@ -463,16 +446,6 @@ Until %3 · %4</source>
       <location filename="../ui/qml/NotificationsPanel.qml" />
       <source>50% or higher</source>
       <translation>50% 或以上</translation>
-    </message>
-    <message>
-      <location filename="../ui/qml/Share.js" />
-      <source>6 AM–noon</source>
-      <translation>上午 6 点至中午</translation>
-    </message>
-    <message>
-      <location filename="../ui/qml/Share.js" />
-      <source>6 PM–midnight</source>
-      <translation>下午 6 点至午夜</translation>
     </message>
     <message>
       <location filename="../ui/qml/EffectsDrawer.qml" />
@@ -2860,11 +2833,6 @@ Chance %4 · %5</source>
       <location filename="../ui/qml/AstronomyDetails.qml" />
       <source>No window on this date</source>
       <translation>此日期没有相应时段</translation>
-    </message>
-    <message>
-      <location filename="../ui/qml/Share.js" />
-      <source>Noon–6 PM</source>
-      <translation>中午至下午 6 点</translation>
     </message>
     <message>
       <location filename="../ui/qml/EffectsDrawer.qml" />
@@ -5349,11 +5317,6 @@ Try again.</source>
       <location filename="../ui/qml/Forecast.js" />
       <source>the plugin's origin is not the official repository</source>
       <translation>插件的 origin 不是官方仓库</translation>
-    </message>
-    <message>
-      <location filename="../ui/qml/ForecastDetails.qml" />
-      <source>the preceding hour</source>
-      <translation>前一小时</translation>
     </message>
     <message>
       <location filename="../quickshell/a-weather-app.weather/Translations.js" />

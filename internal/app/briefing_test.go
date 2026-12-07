@@ -43,6 +43,9 @@ func TestBriefingPeriodsAndHourlyPrecipitation(t *testing.T) {
 		t.Fatal(rows)
 	}
 	day := object(rows[0])
+	if day["peak_time"] != "2026-10-08T19:00:00Z" {
+		t.Fatal("briefing peak lost its canonical interval endpoint", day)
+	}
 	if day["start"] != "2026-10-08T16:30:00Z" || day["period"] != "today" || day["range_label"] != "12:30 PM EDT – 6:00 PM EDT" || day["high_c"] != 20.0 || day["peak_probability"] != 0.8 || day["peak_label"] != "2:00 PM EDT – 3:00 PM EDT" {
 		t.Fatal(day)
 	}

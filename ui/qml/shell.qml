@@ -927,6 +927,7 @@ QtObject {
                             Layout.fillWidth: true
                             visible: root.activeAlerts.length > 0
                             alerts: root.activeAlerts
+                            timezone: root.timezone
                             source: bridge.snapshot ? bridge.snapshot.alerts.source || "" : ""
                         }
                         RowLayout {
@@ -964,7 +965,7 @@ QtObject {
                                     today: I18n.t("Today"),
                                     tonight: I18n.t("Tonight"),
                                     tomorrow: I18n.t("Tomorrow")
-                                })[root.selectedBriefing.period] + " · " + I18n.observe(Forecast.briefingText(root.selectedBriefing, root.units, root.windUnits)) : I18n.observe(Forecast.outlook(root.hours, root.units, root.windUnits))
+                                })[root.selectedBriefing.period] + " · " + I18n.observe(Forecast.briefingText(root.selectedBriefing, root.units, root.windUnits, root.timezone)) : I18n.observe(Forecast.outlook(root.hours, root.units, root.windUnits, root.timezone))
                             font.pixelSize: Tokens.fontSize(18)
                             wrapMode: Text.Wrap
                             elide: Text.ElideNone
@@ -1077,6 +1078,7 @@ QtObject {
         Component {
             id: mapsComponent
             WeatherMap {
+                timezone: root.timezone
                 locationIdentity: root.mapLocationKey
                 tileClient: root.mapTiles
                 mapState: bridge.weatherMap
@@ -1101,6 +1103,7 @@ QtObject {
             id: airQualityComponent
             AirQualityPanel {
                 objectName: "airQualityPanel"
+                timezone: root.timezone
                 airQuality: bridge.snapshot ? bridge.snapshot.air_quality : I18n.observe(Forecast.airQuality())
                 outlookEnabled: bridge.available && root.hasMapLocation && !bridge.snapshot.location_settings.busy
                 onOutlookRequested: root.openAirOutlook()

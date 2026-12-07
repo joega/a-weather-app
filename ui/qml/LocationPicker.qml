@@ -377,7 +377,7 @@ GlassPanel {
                         PlainLabel {
                             Layout.fillWidth: true
                             visible: placeRow.summary !== null
-                            text: placeRow.summary === null ? "" : placeRow.summary.freshness === "invalid_future" ? I18n.t("Weather time unavailable") : (placeRow.summary.freshness === "expired" ? I18n.t("Expired · ") : placeRow.summary.freshness === "stale" ? I18n.t("Earlier weather · ") : I18n.t("As of ")) + (I18n.date(placeRow.summary.valid_at, placeRow.modelData.timezone || "UTC", "long") || Qt.formatDateTime(new Date(placeRow.summary.valid_at), "MMM d, h:mm AP"))
+                            text: placeRow.summary === null ? "" : placeRow.summary.freshness === "invalid_future" ? I18n.t("Weather time unavailable") : (placeRow.summary.freshness === "expired" ? I18n.t("Expired · ") : placeRow.summary.freshness === "stale" ? I18n.t("Earlier weather · ") : I18n.t("As of ")) + I18n.observe(Forecast.localTime(placeRow.summary.valid_at, placeRow.modelData.timezone || "UTC", "long"))
                             font.pixelSize: Tokens.fontSize(11)
                             color: Tokens.secondary
                         }

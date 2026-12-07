@@ -9,6 +9,7 @@ GlassPanel {
     id: root
     objectName: "airQualityPanel"
     property bool outlookEnabled: false
+    property string timezone: "UTC"
     signal outlookRequested
     property var airQuality: I18n.observe(Forecast.airQuality())
     implicitHeight: Math.max(224, body.implicitHeight + 40)
@@ -145,7 +146,7 @@ GlassPanel {
         PlainLabel {
             objectName: "airQualityTimes"
             Layout.fillWidth: true
-            text: root.airQuality.valid_label === null ? I18n.t("Model forecast time unavailable") : I18n.t("Model forecast valid %1 · Fetched %2").arg(root.airQuality.valid_label).arg(root.airQuality.fetched_label)
+            text: root.airQuality.valid_at === null ? I18n.t("Model forecast time unavailable") : I18n.t("Model forecast valid %1 · Fetched %2").arg(I18n.date(root.airQuality.valid_at, root.timezone, "long_offset") || root.airQuality.valid_label).arg(I18n.date(root.airQuality.fetched_at, root.timezone, "long_offset") || root.airQuality.fetched_label)
             color: Tokens.secondary
             font.pixelSize: Tokens.fontSize(12)
             wrapMode: Text.Wrap

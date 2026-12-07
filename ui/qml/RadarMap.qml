@@ -7,6 +7,7 @@ import "Forecast.js" as Forecast
 
 GlassPanel {
     id: root
+    property string timezone: "UTC"
     objectName: "radarMap"
     implicitHeight: content.implicitHeight + 32
     property var radarState: I18n.observe(Forecast.emptyRadar())
@@ -340,7 +341,7 @@ GlassPanel {
                 if (root.imageError)
                     return I18n.t("Could not load this radar image. Choose Latest to try again.");
                 if (root.displayedFrame)
-                    return I18n.t("Radar at ") + root.displayedFrame.label + (root.manualLoadingVisible ? I18n.t(" · loading selected time…") : "");
+                    return I18n.t("Radar at ") + (I18n.date(root.displayedFrame.time, root.timezone, "long_seconds") || root.displayedFrame.label) + (root.manualLoadingVisible ? I18n.t(" · loading selected time…") : "");
                 return root.active && root.desiredID !== "" ? I18n.t("Loading radar image…") : "";
             }
             color: Tokens.secondary
@@ -356,7 +357,7 @@ GlassPanel {
             clip: true
             activeFocusOnTab: true
             Accessible.role: Accessible.Canvas
-            Accessible.name: I18n.t("Observed radar map. %1").arg((root.displayedFrame ? root.displayedFrame.label : root.freshnessText))
+            Accessible.name: I18n.t("Observed radar map. %1").arg((root.displayedFrame ? (I18n.date(root.displayedFrame.time, root.timezone, "long_seconds") || root.displayedFrame.label) : root.freshnessText))
             Accessible.description: I18n.t("Drag to pan. Arrow keys pan. Plus and minus zoom. Home returns to the viewed location. Blank areas can lack radar coverage.")
             Keys.onPressed: event => {
                 if (event.key === Qt.Key_Left)

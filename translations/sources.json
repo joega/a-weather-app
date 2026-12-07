@@ -17,19 +17,8 @@
   " (0.004 in)": [
     "ui/qml/PrecipitationDetails.qml"
   ],
-  " AM": [
-    "ui/qml/NotificationsPanel.qml",
-    "ui/qml/WarningNotificationsPanel.qml"
-  ],
-  " PM": [
-    "ui/qml/NotificationsPanel.qml",
-    "ui/qml/WarningNotificationsPanel.qml"
-  ],
   " Some hourly intervals cross a local-day boundary and are excluded from totals.": [
     "ui/qml/PrecipitationDetails.qml"
-  ],
-  " UTC": [
-    "ui/qml/WarningNotificationsPanel.qml"
   ],
   " hour": [
     "ui/qml/OutdoorPlanner.qml"
@@ -254,12 +243,6 @@
   ],
   "50% or higher": [
     "ui/qml/NotificationsPanel.qml"
-  ],
-  "6 AM–noon": [
-    "ui/qml/Share.js"
-  ],
-  "6 PM–midnight": [
-    "ui/qml/Share.js"
   ],
   "60 FPS": [
     "ui/qml/EffectsDrawer.qml"
@@ -1701,9 +1684,6 @@
   ],
   "No window on this date": [
     "ui/qml/AstronomyDetails.qml"
-  ],
-  "Noon–6 PM": [
-    "ui/qml/Share.js"
   ],
   "Normal": [
     "ui/qml/EffectsDrawer.qml"
@@ -3246,9 +3226,6 @@
   "the plugin's origin is not the official repository": [
     "quickshell/a-weather-app.weather/Translations.js",
     "ui/qml/Forecast.js"
-  ],
-  "the preceding hour": [
-    "ui/qml/ForecastDetails.qml"
   ],
   "the previous update was interrupted": [
     "quickshell/a-weather-app.weather/Translations.js",

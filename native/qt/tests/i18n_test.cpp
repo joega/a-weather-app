@@ -214,6 +214,93 @@ class I18nTest : public QObject {
         controller.setPreference("fr");
         QCOMPARE(controller.clock(13), clockBefore);
     }
+    void localizedPresentationHelpers_data() {
+        QTest::addColumn<QString>("region");
+        for (const auto* region : {"en_US", "en_GB", "de_DE", "fr_FR", "ja_JP", "hi_IN"})
+            QTest::newRow(region) << QString(region);
+    }
+    void localizedPresentationHelpers() {
+        QFETCH(QString, region);
+        QQmlEngine engine;
+        NativeI18n controller(&engine, QLocale(region));
+        controller.setPreference("en");
+        QQmlComponent component(&engine);
+        component.setData(R"QML(
+            import QtQml
+            import "qrc:/ui/qml/Forecast.js" as Forecast
+            import "qrc:/ui/qml/Share.js" as Share
+            import "qrc:/ui/qml/Astronomy.js" as Astronomy
+            import "qrc:/ui/qml/Changes.js" as Changes
+            QtObject {}
+        )QML",
+                          QUrl());
+        QScopedPointer<QObject> scope(component.create());
+        QVERIFY2(scope, qPrintable(component.errorString()));
+        auto evaluate = [&](const QString& source) {
+            QQmlExpression expression(qmlContext(scope.data()), scope.data(), source);
+            const auto value = expression.evaluate();
+            if (expression.hasError())
+                QTest::qFail(qPrintable(expression.error().toString()), __FILE__, __LINE__);
+            return value;
+        };
+        const QString zone = "America/New_York";
+        QCOMPARE(evaluate("Share.dateLabel('2026-12-07')").toString(),
+                 controller.date("2026-12-07", "UTC", "forecast_date"));
+        const auto repeated =
+            evaluate("Forecast.precedingHour('2026-11-01T06:00:00Z', 'America/New_York')")
+                .toString();
+        QVERIFY(repeated.contains("EDT (-04:00)"));
+        QVERIFY(repeated.contains("EST (-05:00)"));
+        const auto midnight =
+            evaluate("Forecast.precedingHour('2027-01-01T05:00:00Z', 'America/New_York')")
+                .toString();
+        QVERIFY(midnight.contains(controller.date("2026-12-31", "UTC", "date")));
+        QVERIFY(midnight.contains(controller.date("2027-01-01", "UTC", "date")));
+        const auto eventTime = controller.date("2026-12-07T12:04:00Z", zone, "zoned_time");
+        QCOMPARE(evaluate("Astronomy.events([{kind:'rise',time:'2026-12-07T12:04:00Z',label:'WRONG "
+                          "CLOCK'}], 'Rise', 'Set', 'America/New_York')")
+                     .toString(),
+                 "Rise " + eventTime);
+        const auto window =
+            evaluate("Astronomy.lightWindow({start:'2026-11-01T05:00:00Z',end:'2026-11-01T06:00:"
+                     "00Z',label:'WRONG CLOCK'}, 'America/New_York')")
+                .toString();
+        QCOMPARE(window, repeated);
+        const auto briefing =
+            evaluate("Forecast.briefingText({low_c:null,peak_probability:0.8,peak_time:'2026-11-"
+                     "01T06:00:00Z',peak_label:'WRONG "
+                     "CLOCK',gust_m_s:null,temperature_complete:true,precipitation_complete:true,"
+                     "wind_complete:true},'C','auto','America/New_York')")
+                .toString();
+        QVERIFY(briefing.contains(repeated));
+        QVERIFY(!briefing.contains("WRONG CLOCK"));
+        const auto changes =
+            evaluate("Changes.values({kind:'wet_hours',start:'2026-12-07T18:00:00Z',end:'2026-12-"
+                     "07T19:00:00Z',previous_start:'2026-12-07T16:00:00Z',previous_end:'2026-12-"
+                     "07T17:00:00Z',range_label:'WRONG CLOCK',previous_range_label:'WRONG "
+                     "CLOCK'},'C','auto','America/New_York')")
+                .toString();
+        QVERIFY(changes.contains(controller.date("2026-12-07T18:00:00Z", zone, "long_offset")));
+        QVERIFY(changes.contains(controller.date("2026-12-07T16:00:00Z", zone, "long_offset")));
+        QVERIFY(!changes.contains("WRONG CLOCK"));
+        const auto afternoon =
+            evaluate("Share.periods([{time:'2026-12-07T18:00:00Z',local_date:'2026-12-07',local_"
+                     "hour:'WRONG CLOCK',temperature_c:10,precipitation_probability:0.8}], "
+                     "'2026-12-07', v=>String(v), 'America/New_York')[1].temperatures")
+                .toString();
+        QCOMPARE(afternoon, QString("10"));
+        QCOMPARE(
+            evaluate("Share.periods([], '2026-12-07', v=>String(v), 'America/New_York')[0].range")
+                .toString(),
+            controller.clock(6) + "–" + controller.clock(12));
+        const auto midnightChance =
+            evaluate("Share.periods([{time:'2026-12-08T05:00:00Z',local_date:'2026-12-08',local_"
+                     "hour:'WRONG CLOCK',temperature_c:10,precipitation_probability:0.8}], "
+                     "'2026-12-07', v=>String(v), 'America/New_York')[2].precipitation")
+                .toString();
+        QVERIFY(midnightChance.contains("80%"));
+        QCOMPARE(controller.date("2026-12-07T18:00:00Z", zone, "hour_number"), QString("13"));
+    }
     void regionalTimeAndDST() {
         QQmlEngine engine;
         NativeI18n controller(&engine);

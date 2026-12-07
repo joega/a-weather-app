@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "Changes.js" as Changes
+import "Forecast.js" as Forecast
 
 Popup {
     id: root
@@ -114,14 +115,14 @@ Popup {
                     }
                     PlainLabel {
                         Layout.fillWidth: true
-                        text: changeRow.modelData.range_label
+                        text: I18n.observe(Forecast.timeRange(changeRow.modelData.start, changeRow.modelData.end, root.result.timezone, "long_offset", changeRow.modelData.range_label))
                         color: Tokens.secondary
                         wrapMode: Text.Wrap
                         elide: Text.ElideNone
                     }
                     PlainLabel {
                         Layout.fillWidth: true
-                        text: I18n.observe(Changes.values(changeRow.modelData, root.units, root.windUnits))
+                        text: I18n.observe(Changes.values(changeRow.modelData, root.units, root.windUnits, root.result.timezone))
                         wrapMode: Text.Wrap
                         elide: Text.ElideNone
                     }
@@ -140,7 +141,7 @@ Popup {
                 objectName: "forecastChangesProvenance"
                 visible: root.result !== null
                 Layout.fillWidth: true
-                text: !root.result ? "" : I18n.t("Open-Meteo · Forecasts retrieved\nCurrent: %1%2\n%3").arg(root.result.current_retrieved_label).arg((root.result.previous_retrieved_label ? I18n.t("\nPrevious viewed: ") + root.result.previous_retrieved_label : I18n.t("\nNo previous viewed forecast is available."))).arg(root.result.timezone)
+                text: !root.result ? "" : I18n.t("Open-Meteo · Forecasts retrieved\nCurrent: %1%2\n%3").arg(I18n.date(root.result.current_retrieved, root.result.timezone, "long_offset") || root.result.current_retrieved_label).arg((root.result.previous_retrieved ? I18n.t("\nPrevious viewed: ") + (I18n.date(root.result.previous_retrieved, root.result.timezone, "long_offset") || root.result.previous_retrieved_label) : I18n.t("\nNo previous viewed forecast is available."))).arg(root.result.timezone)
                 color: Tokens.secondary
                 wrapMode: Text.Wrap
                 elide: Text.ElideNone

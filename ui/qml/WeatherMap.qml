@@ -24,6 +24,7 @@ ColumnLayout {
     signal radarViewRequested(real latitude, real longitude, int zoom)
     signal radarHistoryRequested(bool enabled)
     property string location: ""
+    property string timezone: "UTC"
     property string locationIdentity: location
     property string units: "F"
     property string windUnits: "auto"
@@ -75,16 +76,21 @@ ColumnLayout {
     readonly property var mapData: mapState.data || null
     readonly property bool canPlay: active && !reducedMotion && visualQuality !== "static" && mapData !== null && mapData.hours.length > 1
     readonly property var hourTickLabels: compactHourLabels()
+    function hourText(index, kind) {
+        if (!mapData || index < 0 || index >= mapData.hours.length)
+            return "";
+        return I18n.date(new Date(mapData.hours[index] * 1000).toISOString(), root.timezone, kind || "long_offset") || mapState.hour_labels[index];
+    }
     function compactHourLabels() {
-        const labels = mapData ? mapState.hour_labels : [];
-        const parts = labels.map(label => label.match(/^(.*), (\d{1,2}):(\d{2}) (AM|PM) (\S+)$/));
-        const firstDate = parts.length && parts[0] ? parts[0][1] : "";
-        return parts.map((part, index) => {
-            if (!part)
-                return labels[index];
-            const clock = part[2] + (part[3] === "00" ? "" : ":" + part[3]) + " " + part[4];
-            const repeated = parts.some((other, otherIndex) => otherIndex !== index && other && other[1] === part[1] && other[2] === part[2] && other[3] === part[3] && other[4] === part[4]);
-            return (part[1] !== firstDate ? part[1].split(" ")[0] + " " : "") + clock + (repeated ? " " + part[5] : "");
+        if (!mapData)
+            return [];
+        if (!I18n.nativeAvailable)
+            return mapState.hour_labels;
+        const dates = mapData.hours.map((_, index) => root.hourText(index, "date"));
+        const clocks = mapData.hours.map((_, index) => root.hourText(index, "hour"));
+        return clocks.map((clock, index) => {
+            const repeated = clocks.some((other, otherIndex) => otherIndex !== index && other === clock && dates[otherIndex] === dates[index]);
+            return (dates[index] !== dates[0] ? root.hourText(index, "weekday") + " " : "") + (repeated ? root.hourText(index, "zoned_time") : clock);
         });
     }
     function startPlayback() {
@@ -249,7 +255,7 @@ ColumnLayout {
                 readonly property real tickTravel: Math.max(0, availableWidth - handle.width)
                 readonly property int previewIndex: Math.max(0, Math.min(to, Math.round((hoverProbe.point.position.x - tickStart) / Math.max(1, tickTravel) * to)))
                 Accessible.name: I18n.t("Forecast map hour")
-                Accessible.description: root.mapData ? root.mapState.hour_labels[root.hourIndex] : I18n.t("Forecast map not loaded")
+                Accessible.description: root.mapData ? root.hourText(root.hourIndex) : I18n.t("Forecast map not loaded")
                 onMoved: root.selectHour(Math.round(value))
                 background: Item {
                     Rectangle {
@@ -298,7 +304,7 @@ ColumnLayout {
                 ToolTip {
                     id: preview
                     visible: timeline.enabled && hoverProbe.hovered
-                    text: root.mapData ? root.mapState.hour_labels[timeline.pressed ? root.hourIndex : timeline.previewIndex] : ""
+                    text: root.mapData ? root.hourText(timeline.pressed ? root.hourIndex : timeline.previewIndex) : ""
                     delay: 150
                     padding: 10
                     contentItem: PlainLabel {
@@ -353,7 +359,7 @@ ColumnLayout {
         objectName: "mapSelectedTime"
         visible: root.selectedLayer !== "radar"
         Layout.fillWidth: true
-        text: root.mapData ? I18n.t("Forecast valid %1 · Hour %2 of %3").arg(root.mapState.hour_labels[root.hourIndex]).arg((root.hourIndex + 1)).arg(root.mapData.hours.length) : root.hasLocation ? I18n.t("Local model maps load as you scroll here") : I18n.t("Choose a location to see local maps")
+        text: root.mapData ? I18n.t("Forecast valid %1 · Hour %2 of %3").arg(root.hourText(root.hourIndex)).arg((root.hourIndex + 1)).arg(root.mapData.hours.length) : root.hasLocation ? I18n.t("Local model maps load as you scroll here") : I18n.t("Choose a location to see local maps")
         wrapMode: Text.Wrap
         elide: Text.ElideNone
         font.pixelSize: Tokens.fontSize(14)
@@ -372,7 +378,7 @@ ColumnLayout {
     PlainLabel {
         Layout.fillWidth: true
         visible: root.selectedLayer !== "radar" && root.mapData !== null
-        text: root.mapData ? I18n.t("%1 · native grid ~%2 · 5×5 samples requested ~%3 apart · smooth visual interpolation, no added forecast detail · fetched %4%5%6").arg(root.mapData.model_name).arg(I18n.observe(Forecast.distance(root.mapData.resolution_km * 1000, root.units))).arg(I18n.observe(Forecast.distance(root.mapData.radius_miles * 1609.344 / 2, root.units))).arg(root.mapState.fetched_label).arg((root.mapState.status === "stale" ? I18n.t(" · stale") : "")).arg((root.mapState.offline ? I18n.t(" · offline") : "")) : ""
+        text: root.mapData ? I18n.t("%1 · native grid ~%2 · 5×5 samples requested ~%3 apart · smooth visual interpolation, no added forecast detail · fetched %4%5%6").arg(root.mapData.model_name).arg(I18n.observe(Forecast.distance(root.mapData.resolution_km * 1000, root.units))).arg(I18n.observe(Forecast.distance(root.mapData.radius_miles * 1609.344 / 2, root.units))).arg(I18n.date(root.mapData.fetched_at, root.timezone, "long_offset") || root.mapState.fetched_label).arg((root.mapState.status === "stale" ? I18n.t(" · stale") : "")).arg((root.mapState.offline ? I18n.t(" · offline") : "")) : ""
         font.pixelSize: Tokens.fontSize(12)
         color: Tokens.secondary
         wrapMode: Text.Wrap
@@ -415,6 +421,7 @@ ColumnLayout {
         id: radarComponent
         RadarMap {
             id: radarCard
+            timezone: root.timezone
             failedTiles: root.failedTiles
             // The column can briefly report padding-only height while it is
             // being constructed. Keep the placeholder until the map is laid out

@@ -92,7 +92,7 @@ GlassPanel {
                 rightPadding: 8
                 topPadding: 3
                 bottomPadding: 3
-                Accessible.name: I18n.t("%1, %2, low %3, high %4. Open details").arg((I18n.date(modelData.date, root.timezone, "day") || modelData.day_label)).arg(I18n.observe(Forecast.title(modelData.condition))).arg(I18n.observe(Forecast.temp(modelData.low_c, root.units))).arg(I18n.observe(Forecast.temp(modelData.high_c, root.units)))
+                Accessible.name: I18n.t("%1, %2, low %3, high %4. Open details").arg((I18n.date(modelData.date, root.timezone, "forecast_date") || modelData.day_label)).arg(I18n.observe(Forecast.title(modelData.condition))).arg(I18n.observe(Forecast.temp(modelData.low_c, root.units))).arg(I18n.observe(Forecast.temp(modelData.high_c, root.units)))
                 onClicked: root.daySelected(modelData)
                 background: Rectangle {
                     radius: 7

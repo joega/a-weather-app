@@ -91,9 +91,9 @@ function title(r, units) {
         return higher ? qsTranslate("App", "Stronger gusts expected") : qsTranslate("App", "Lighter gusts expected");
     return Date.parse(r.start) > Date.parse(r.previous_start) ? qsTranslate("App", "High precipitation-chance hours shifted later") : qsTranslate("App", "High precipitation-chance hours shifted earlier");
 }
-function values(r, units, windUnits) {
+function values(r, units, windUnits, timezone) {
     if (r.kind === "wet_hours")
-        return qsTranslate("App", "Previously: %1\nNow: %2\nModeled hours with at least 50% precipitation chance.").arg(r.previous_range_label).arg(r.range_label);
+        return qsTranslate("App", "Previously: %1\nNow: %2\nModeled hours with at least 50% precipitation chance.").arg(timezone ? Forecast.timeRange(r.previous_start, r.previous_end, timezone, "long_offset", r.previous_range_label) : r.previous_range_label).arg(timezone ? Forecast.timeRange(r.start, r.end, timezone, "long_offset", r.range_label) : r.range_label);
     const format = n => r.kind === "temperature" ? Forecast.temp(n, units) + units : r.kind === "probability" ? Forecast.percent(n) : r.kind === "gusts" ? Forecast.wind(n, units, windUnits) : units === "F" ? qsTranslate("App", "%1 in/hour").arg(Forecast.displayNumber(n / 25.4, 3)) : qsTranslate("App", "%1 mm/hour").arg(Forecast.displayNumber(n, 1));
     const label = {
         temperature: qsTranslate("App", "Temperature"),

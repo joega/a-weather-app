@@ -28,7 +28,7 @@ ColumnLayout {
         })[notifications.state]
     readonly property var hours: Array.from({
         length: 24
-    }, (_, hour) => (hour % 12 || 12) + (hour < 12 ? I18n.t(" AM") : I18n.t(" PM")))
+    }, (_, hour) => I18n.clock(hour))
     signal patch(var values)
     signal pauseRequested
     signal resumeRequested

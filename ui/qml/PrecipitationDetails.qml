@@ -108,7 +108,10 @@ Popup {
                     objectName: "precipitationDate"
                     Layout.fillWidth: true
                     Accessible.name: I18n.t("Rain and snow forecast date")
-                    model: root.result ? root.result.days : []
+                    model: root.result ? root.result.days.map(day => ({
+                                date: day.date,
+                                label: I18n.date(day.date, root.result.timezone, "forecast_date") || day.label
+                            })) : []
                     textRole: "label"
                     valueRole: "date"
                     currentIndex: root.result ? root.result.days.findIndex(d => d.date === root.result.date) : -1

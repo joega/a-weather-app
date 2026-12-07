@@ -36,7 +36,7 @@ func forecastBriefing(hours []any, zone *time.Location, now time.Time) []any {
 		if !start.Before(period.end) {
 			continue
 		}
-		row := M{"period": period.id, "start": start.UTC().Format(time.RFC3339), "end": period.end.UTC().Format(time.RFC3339), "range_label": clockLabel(start.In(zone)) + " " + start.In(zone).Format("MST") + " – " + clockLabel(period.end.In(zone)) + " " + period.end.In(zone).Format("MST"), "low_c": nil, "high_c": nil, "peak_probability": nil, "peak_label": nil, "gust_m_s": nil}
+		row := M{"period": period.id, "start": start.UTC().Format(time.RFC3339), "end": period.end.UTC().Format(time.RFC3339), "range_label": clockLabel(start.In(zone)) + " " + start.In(zone).Format("MST") + " – " + clockLabel(period.end.In(zone)) + " " + period.end.In(zone).Format("MST"), "low_c": nil, "high_c": nil, "peak_probability": nil, "peak_label": nil, "peak_time": nil, "gust_m_s": nil}
 		var temperatureCoverage, rainCoverage, windCoverage time.Duration
 		coveredUntil := start
 		for _, value := range hours {
@@ -66,7 +66,7 @@ func forecastBriefing(hours []any, zone *time.Location, now time.Time) []any {
 			if v, ok := briefingNumber(hour["precipitation_probability"]); ok {
 				rainCoverage += duration
 				if row["peak_probability"] == nil || v > row["peak_probability"].(float64) {
-					row["peak_probability"], row["peak_label"] = v, hour["period_label"]
+					row["peak_probability"], row["peak_label"], row["peak_time"] = v, hour["period_label"], hour["time"]
 				}
 			}
 			if v, ok := briefingNumber(hour["wind_gust_m_s"]); ok {
