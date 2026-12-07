@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "release": "v0.71.6",
+  "reviewed_at": "2026-12-06",
+  "source_commit": "cb0fcc34ba6243ed282f4849b798fd17d959a5cd",
+  "release_url": "https://github.com/joega/a-weather-app/releases/tag/v0.71.6",
+  "full_audit": {
+    "url": "https://github.com/joega/a-weather-app/actions/runs/47728886267",
+    "conclusion": "success",
+    "independent_builds": 2,
+    "compiled_artifacts_compared": 5,
+    "source_files_verified_against_git_blobs": 536
+  },
+  "publication": {
+    "url": "https://github.com/joega/a-weather-app/actions/runs/47730598926",
+    "conclusion": "success",
+    "archive_sha256": "f4adf8ec63e9668322d2fa5d81da551f44de7aff4f5045999243f31bd2a5d05a",
+    "runtime_pin_verified": true,
+    "compiled_artifacts_identical_to_audited_candidate": 5,
+    "manifest_listed_runtime_files_identical": true,
+    "inventory_note": "Full audit includes additional test/build packages; inventory manifests and archive digests differ while compiled artifacts and manifest-listed runtime files match."
+  },
+  "frontend_checks": {
+    "local_passed": 124,
+    "local_failed": 0,
+    "optional_skipped": 6,
+    "daily_layout_cases": 8,
+    "languages": [
+      "en",
+      "de",
+      "fr",
+      "ja",
+      "hi"
+    ],
+    "text_scales": [
+      1.0,
+      1.5
+    ],
+    "panel_widths": [
+      350,
+      480,
+      700,
+      1000
+    ],
+    "live_language_units_and_resize_checked": true,
+    "zero_range_and_missing_temperatures_checked": true,
+    "source_and_packaged_bar_defaults_preferences_and_alert_indicator_passed": true
+  },
+  "security": {
+    "go_source_findings": 0,
+    "go_binary_findings": 0,
+    "native_decision": "proceed-with-warnings",
+    "native_candidate_groups": 14,
+    "native_candidate_groups_changed": false,
+    "renewed_source_reachability_hashes_match": true,
+    "review": "packaging/security-reviews/2026-12-06-v0.71.6.json",
+    "limitation": "The 14 previously reviewed raw native candidate groups remain retained; incomplete native/user-system coverage is not a clean security result."
+  },
+  "packaged_wayland_checks": [
+    "cold launch mapped exactly one forecast window",
+    "repeated show retained the same visible window",
+    "show focused the existing forecast window",
+    "hidden window preserved its background service 1",
+    "hidden forecast reopened and focused 1",
+    "hidden window preserved its background service 2",
+    "hidden forecast reopened and focused 2",
+    "hidden window preserved its background service 3",
+    "hidden forecast reopened and focused 3",
+    "private service and native frontend quit cleanly"
+  ],
+  "private_real_archive_upgrade_checks": [
+    "verified candidate staged from real archive; old selection retained; 0755 folders migrated",
+    "launcher repaired legacy permissions and retained published v0.71.5",
+    "installation selected v0.71.6 without changing the old runtime",
+    "verified v0.71.6 launched and quit through the managed selector",
+    "unsafe writable folder was refused without chmod or selector replacement"
+  ],
+  "installed_release_checks": {
+    "controls.json_preferences_preserved": true,
+    "bar_layout_preserved": true,
+    "saved_locations_preserved": true,
+    "installed_version": "0.71.6",
+    "window_visible": true,
+    "forecast_fresh": true,
+    "compact_enabled": true
+  },
+  "live_visual_checks": [
+    "All ten localized dates are fully visible in the installed app; temperature graphs fit the remaining horizontal space.",
+    "The installed compact weather widget displays its condition icon, temperature and a plain alert exclamation mark in the bar typography."
+  ]
+}
