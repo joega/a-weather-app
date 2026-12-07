@@ -114,6 +114,48 @@ class I18nTest : public QObject {
         controller.setPreference("auto");
         QCOMPARE(controller.preference(), QString("auto"));
     }
+    void forecastDayOrdinals() {
+        QQmlEngine engine;
+        // Regional date order must not expand the forecast label again.
+        NativeI18n controller(&engine, QLocale("en_DK"));
+        controller.setPreference("en");
+        const QStringList ordinals{"1st",  "2nd",  "3rd",  "4th",  "5th",  "6th",  "7th",  "8th",
+                                   "9th",  "10th", "11th", "12th", "13th", "14th", "15th", "16th",
+                                   "17th", "18th", "19th", "20th", "21st", "22nd", "23rd", "24th",
+                                   "25th", "26th", "27th", "28th", "29th", "30th", "31st"};
+        for (int day = 1; day <= 31; ++day) {
+            const QDate date(2026, 12, day);
+            const auto expected = QLocale("en").dayName(date.dayOfWeek(), QLocale::ShortFormat) +
+                                  " " + ordinals[day - 1];
+            QCOMPARE(
+                controller.date(date.toString(Qt::ISODate), "Pacific/Auckland", "forecast_day"),
+                expected);
+        }
+        QCOMPARE(controller.date("2026-12-07", "UTC", "forecast_day"), QString("Mon 7th"));
+        QCOMPARE(controller.date("2026-12-16", "UTC", "forecast_day"), QString("Wed 16th"));
+        QCOMPARE(controller.date("2027-01-01T00:30:00Z", "America/New_York", "forecast_day"),
+                 QString("Thu 31st"));
+        QCOMPARE(controller.date("2027-01-01T00:30:00Z", "UTC", "forecast_day"),
+                 QString("Fri 1st"));
+        const QLocale regional("en_DK");
+        QCOMPARE(controller.date("2026-12-07", "UTC", "day"),
+                 "Mon " + regional.toString(QDate(2026, 12, 7), QLocale::ShortFormat));
+        QCOMPARE(controller.date("2026-12-07", "UTC", "date"),
+                 regional.toString(QDate(2026, 12, 7), QLocale::ShortFormat));
+    }
+    void localizedForecastDays() {
+        QQmlEngine engine;
+        NativeI18n controller(&engine, QLocale("en_US"));
+        const QList<QPair<QString, QString>> labels{
+            {"es", "lun 7"}, {"fr", "lun. 7"},      {"de", "Mo. 7"},       {"pt", "seg. 7"},
+            {"ja", "月 7"},  {"zh-Hans", "周一 7"}, {"zh-Hant", "週一 7"}, {"uk", "пн 7"},
+            {"hi", "सोम 7"}, {"it", "lun 7"},       {"ko", "월 7"},        {"id", "Sen 7"},
+            {"pl", "pon. 7"}};
+        for (const auto& label : labels) {
+            controller.setPreference(label.first);
+            QCOMPARE(controller.date("2026-12-07", "UTC", "forecast_day"), label.second);
+        }
+    }
     void regionalTimeAndDST() {
         QQmlEngine engine;
         NativeI18n controller(&engine);

@@ -79,6 +79,9 @@ rows and controls adapt to enlarged text. These preferences survive restart,
 apply to forecast image exports, and add no weather requests or polling.
 **Customize dashboard** is in the same Appearance section.
 
+The **10-day forecast** uses short weekday-and-day labels, such as **Mon 7th**
+in English. Open a day's details to see its full date.
+
 **Rain & snow totals**, inside a day's details, opens
 daily liquid-equivalent precipitation, rain and showers, new snowfall, and hourly
 amounts. Choose a date to see available ground-snow and freezing-level samples.

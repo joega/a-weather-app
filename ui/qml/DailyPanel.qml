@@ -36,7 +36,7 @@ GlassPanel {
         return remaining >= 160 * Tokens.textScale ? Math.min(160 * Tokens.textScale, (remaining - columnSpacing) * 0.4) : 0;
     }
     function dayText(day) {
-        return I18n.date(day.date, root.timezone, "day") || day.day_label;
+        return I18n.date(day.date, root.timezone, "forecast_day") || day.day_label;
     }
     FontMetrics {
         id: rowFont

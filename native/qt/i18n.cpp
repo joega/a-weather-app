@@ -8,6 +8,26 @@
 #include <QGuiApplication>
 #include <QFontDatabase>
 
+namespace {
+QString forecastDayLabel(const QDate& date, const QString& language, const QLocale& regional) {
+    const int day = date.day();
+    QString suffix;
+    if (language == "en") {
+        suffix = "th";
+        if (day < 11 || day > 13) {
+            if (day % 10 == 1)
+                suffix = "st";
+            else if (day % 10 == 2)
+                suffix = "nd";
+            else if (day % 10 == 3)
+                suffix = "rd";
+        }
+    }
+    return QLocale(language).dayName(date.dayOfWeek(), QLocale::ShortFormat) + " " +
+           regional.toString(day) + suffix;
+}
+} // namespace
+
 bool CatalogTranslator::read(const QString& code) {
     entries.clear();
     language = code;
@@ -161,6 +181,8 @@ QString NativeI18n::number(double value, int decimals) const {
 QString NativeI18n::date(const QString& stamp, const QString& zone, const QString& kind) const {
     if (stamp.size() == 10) {
         const QDate date = QDate::fromString(stamp, Qt::ISODate);
+        if (date.isValid() && kind == "forecast_day")
+            return forecastDayLabel(date, effective, regional);
         if (date.isValid())
             return kind == "day"
                        ? QLocale(effective).dayName(date.dayOfWeek(), QLocale::ShortFormat) + " " +
@@ -174,6 +196,8 @@ QString NativeI18n::date(const QString& stamp, const QString& zone, const QStrin
     if (!instant.isValid() || !tz.isValid())
         return QCoreApplication::translate("App", "Time unavailable");
     const auto local = instant.toTimeZone(tz);
+    if (kind == "forecast_day")
+        return forecastDayLabel(local.date(), effective, regional);
     if (kind == "day")
         return QLocale(effective).dayName(local.date().dayOfWeek(), QLocale::ShortFormat) + " " +
                regional.toString(local.date(), QLocale::ShortFormat);

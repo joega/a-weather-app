@@ -2708,7 +2708,7 @@ class FrontendTest : public QObject {
         auto* date = visualItem(panel, "forecastDayDate_0");
         QVERIFY(date);
         QTRY_COMPARE(date->property("text").toString(),
-                     nativeLanguage.date("2026-12-06", "UTC", "day"));
+                     nativeLanguage.date("2026-12-06", "UTC", "forecast_day"));
         checkColumns();
     }
     void shareCardDayPeriodsLayout_data() {
