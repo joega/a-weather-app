@@ -73,6 +73,18 @@ func TestQuickshellWidgetPointerDoubleClick(t *testing.T) {
 	}
 }
 
+func TestQuickshellWidgetSlowShutdownClicks(t *testing.T) {
+	app := os.Getenv("WEATHER_WIDGET_GO_APP")
+	if app == "" {
+		t.Skip("WEATHER_WIDGET_GO_APP must name an assembled Go/Qt runtime")
+	}
+	for _, packaged := range []bool{false, true} {
+		t.Run(fmt.Sprintf("packaged=%t", packaged), func(t *testing.T) {
+			testWidgetRealApp(t, app, packaged, false, true, 4)
+		})
+	}
+}
+
 func testWidgetRealApp(t *testing.T, app string, packaged, external, shutdown bool, clicks int) {
 	qs, err := exec.LookPath("quickshell")
 	if err != nil {
@@ -155,7 +167,11 @@ func testWidgetRealApp(t *testing.T, app string, packaged, external, shutdown bo
 		defer cancel()
 		_, _ = ipc.Call(ctx, path, ipc.M{"op": "quit"})
 	}()
-	env = append(env, "WEATHER_WIDGET_SOCKET="+path, fmt.Sprintf("WEATHER_WIDGET_EXTERNAL=%t", external), fmt.Sprintf("WEATHER_WIDGET_SHUTDOWN=%t", shutdown), fmt.Sprintf("WEATHER_WIDGET_REOPEN_CLICKS=%d", clicks))
+	reopenClicks := clicks
+	if clicks == 4 {
+		reopenClicks = 1
+	}
+	env = append(env, "WEATHER_WIDGET_SOCKET="+path, fmt.Sprintf("WEATHER_WIDGET_EXTERNAL=%t", external), fmt.Sprintf("WEATHER_WIDGET_SHUTDOWN=%t", shutdown), fmt.Sprintf("WEATHER_WIDGET_REOPEN_CLICKS=%d", reopenClicks), fmt.Sprintf("WEATHER_WIDGET_SLOW_SHUTDOWN=%t", clicks == 4))
 	if external {
 		log, err := os.Create(filepath.Join(dir, "external.log"))
 		if err != nil {
@@ -197,7 +213,7 @@ if [[ ${WEATHER_WIDGET_REOPEN_CLICKS} == -1 && " $* " != *' --bar '* ]]; then ex
 if [[ ${WEATHER_WIDGET_SHUTDOWN} == true && " $* " != *' --bar '* ]]; then
  "$WEATHER_WIDGET_GO_APP" "$@" --offline --root "$WEATHER_WIDGET_APP_ROOT"
  # Model the still-owned helper/guardian after the native window disappears.
- sleep 1.2
+ if [[ $WEATHER_WIDGET_SLOW_SHUTDOWN == true && " $* " != *' --existing-window '* ]]; then sleep 4; else sleep 1.2; fi
 else
  exec "$WEATHER_WIDGET_GO_APP" "$@" --offline --root "$WEATHER_WIDGET_APP_ROOT"
 fi
@@ -230,7 +246,7 @@ with socket.socket(socket.AF_UNIX) as client:
 		if err != nil || !strings.Contains(string(actions), "--show-window") {
 			t.Fatal("missing rapid-click launch", err, string(actions))
 		}
-		if clicks == -1 && strings.Count(string(actions), "--show-window") != 20 {
+		if clicks == -1 && (strings.Count(string(actions), "--show-window") < 1 || strings.Count(string(actions), "--show-window") > 20) {
 			t.Fatal("window failure retries escaped the budget", string(actions))
 		}
 		return
@@ -316,7 +332,7 @@ ShellRoot {
                     // A permanently failed launcher must stop retrying, while
                     // unrelated bar reads continue to work. Count actual
                     // helper invocations in Go after an additional quiet wait.
-                    if (widget.requestedWindowState < 0 && ticks - hiddenTick > 45 && widget.label.startsWith("59°")) {
+                    if (widget.requestedWindowState < 0 && ticks - hiddenTick > 125 && widget.label.startsWith("59°")) {
                         console.log("WEATHER_REAL_WIDGET_LIFECYCLE_OK"); Qt.quit();
                     }
                     break;

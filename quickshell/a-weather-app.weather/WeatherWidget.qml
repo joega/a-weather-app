@@ -221,6 +221,12 @@ OmarchyUi.BarWidget {
         else
             finishWindowRequest();
     }
+    function retryWindowAction() {
+        windowActionPending = true;
+        // Cover a slow helper exit without spending all retries immediately.
+        windowActionRetry.interval = Math.min(500, 100 * Math.pow(2, Math.max(0, windowActionAttempts - 1)));
+        windowActionRetry.restart();
+    }
     function windowControlFinished(code) {
         settleVisibility();
         if (requestedWindowState < 0)
@@ -229,8 +235,7 @@ OmarchyUi.BarWidget {
             // This is still the user's request, not an automatic restart.
             // Short controls stay --existing-window; only the owned launcher
             // may start a service after the previous helper has finished.
-            windowActionPending = true;
-            windowActionRetry.restart();
+            retryWindowAction();
         } else if (windowActionPending)
             Qt.callLater(dispatchWindowAction);
     }
@@ -566,8 +571,7 @@ OmarchyUi.BarWidget {
         onExited: code => {
             root.settleVisibility();
             if (root.requestedWindowState >= 0 && code !== 0) {
-                root.windowActionPending = true;
-                windowActionRetry.restart();
+                root.retryWindowAction();
             } else if (root.windowActionPending)
                 Qt.callLater(root.dispatchWindowAction);
         }
