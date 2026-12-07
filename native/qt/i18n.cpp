@@ -150,6 +150,7 @@ NativeI18n::NativeI18n(QQmlEngine* target, const QLocale& formatting)
         const auto formatter = engine->newQObject(this);
         engine->globalObject().setProperty("weatherFormatNumber", formatter.property("number"));
         engine->globalObject().setProperty("weatherFormatDate", formatter.property("date"));
+        engine->globalObject().setProperty("weatherFormatClock", formatter.property("clock"));
     }
     QCoreApplication::installTranslator(&translator);
     apply("auto", automatic);
@@ -186,6 +187,11 @@ void NativeI18n::apply(const QString& value, const QString& resolved) {
 QString NativeI18n::number(double value, int decimals) const {
     return regional.toString(value, 'f', qBound(0, decimals, 6));
 }
+QString NativeI18n::clock(int hour, int minute) const {
+    const QTime time(hour, minute);
+    return time.isValid() ? regional.toString(time, QLocale::ShortFormat)
+                          : QCoreApplication::translate("App", "Time unavailable");
+}
 QString NativeI18n::date(const QString& stamp, const QString& zone, const QString& kind) const {
     if (stamp.size() == 10) {
         const QDate date = QDate::fromString(stamp, Qt::ISODate);
@@ -206,6 +212,17 @@ QString NativeI18n::date(const QString& stamp, const QString& zone, const QStrin
     if (!instant.isValid() || !tz.isValid())
         return QCoreApplication::translate("App", "Time unavailable");
     const auto local = instant.toTimeZone(tz);
+    if (kind == "weekday")
+        return regional.dayName(local.date().dayOfWeek(), QLocale::ShortFormat);
+    if (kind == "zoned_time")
+        return regional.toString(local.time(), QLocale::ShortFormat) + " " +
+               local.timeZoneAbbreviation() + " (" + local.toString("ttt") + ")";
+    if (kind == "long_offset" || kind == "long_seconds") {
+        const auto time = regional.toString(
+            local.time(), kind == "long_seconds" ? QLocale::LongFormat : QLocale::ShortFormat);
+        return regional.toString(local.date(), QLocale::ShortFormat) + " " + time + " " +
+               local.timeZoneAbbreviation() + " (" + local.toString("ttt") + ")";
+    }
     if (kind == "forecast_day")
         return forecastDayLabel(local.date(), effective, regional);
     if (kind == "forecast_date")

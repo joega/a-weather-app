@@ -178,6 +178,42 @@ class I18nTest : public QObject {
         controller.setPreference("fr");
         QCOMPARE(controller.date("2026-12-07", "UTC", "forecast_date"), expected);
     }
+    void regionalClocksAndAmbiguousHours_data() {
+        QTest::addColumn<QString>("region");
+        QTest::newRow("US") << QString("en_US");
+        QTest::newRow("UK") << QString("en_GB");
+        QTest::newRow("German") << QString("de_DE");
+        QTest::newRow("Japanese") << QString("ja_JP");
+        QTest::newRow("Hindi") << QString("hi_IN");
+    }
+    void regionalClocksAndAmbiguousHours() {
+        QFETCH(QString, region);
+        const QLocale locale(region);
+        QQmlEngine engine;
+        NativeI18n controller(&engine, locale);
+        controller.setPreference("en");
+        for (int hour = 0; hour < 24; ++hour)
+            QCOMPARE(controller.clock(hour), locale.toString(QTime(hour, 0), QLocale::ShortFormat));
+        QCOMPARE(controller.clock(13, 30), locale.toString(QTime(13, 30), QLocale::ShortFormat));
+        QCOMPARE(controller.clock(24), QString("Time unavailable"));
+        QCOMPARE(controller.clock(-1), QString("Time unavailable"));
+        const auto first =
+            controller.date("2026-11-01T05:30:00Z", "America/New_York", "zoned_time");
+        const auto second =
+            controller.date("2026-11-01T06:30:00Z", "America/New_York", "zoned_time");
+        QVERIFY(first.endsWith("EDT (-04:00)"));
+        QVERIFY(second.endsWith("EST (-05:00)"));
+        QVERIFY(first != second);
+        const auto radar =
+            controller.date("2026-11-01T06:30:17Z", "America/New_York", "long_seconds");
+        QVERIFY(radar.contains(locale.toString(QTime(1, 30, 17), QLocale::LongFormat)));
+        QVERIFY(radar.endsWith("EST (-05:00)"));
+        QCOMPARE(controller.date("2026-12-08T00:30:00Z", "America/New_York", "weekday"),
+                 locale.dayName(1, QLocale::ShortFormat));
+        const auto clockBefore = controller.clock(13);
+        controller.setPreference("fr");
+        QCOMPARE(controller.clock(13), clockBefore);
+    }
     void regionalTimeAndDST() {
         QQmlEngine engine;
         NativeI18n controller(&engine);

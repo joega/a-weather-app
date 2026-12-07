@@ -44,6 +44,7 @@ class NativeI18n final : public QObject {
     Q_INVOKABLE void setPreference(const QString& value);
     Q_INVOKABLE void sync(const QString& value, const QString& resolved);
     Q_INVOKABLE QString number(double value, int decimals = 0) const;
+    Q_INVOKABLE QString clock(int hour, int minute = 0) const;
     Q_INVOKABLE QString date(const QString& stamp, const QString& zone, const QString& kind) const;
   signals:
     void changed();
