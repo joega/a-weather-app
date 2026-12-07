@@ -88,6 +88,9 @@ func TestInvalidCLIInputsDoNotCreateState(t *testing.T) {
 }
 
 func TestExistingWindowControlsDoNotStartService(t *testing.T) {
+	previousMode := buildMode
+	buildMode = "package"
+	t.Cleanup(func() { buildMode = previousMode })
 	for _, stale := range []bool{false, true} {
 		t.Run(map[bool]string{false: "missing", true: "stale"}[stale], func(t *testing.T) {
 			// Keep the complete Unix socket path below sockaddr_un's limit.

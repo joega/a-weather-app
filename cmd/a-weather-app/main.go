@@ -228,7 +228,7 @@ func launch(args []string) error {
 	if options.installUpdate {
 		return startUpdate(false)
 	}
-	if !updates.Development {
+	if !updates.Development && !options.existingWindow {
 		needed, err := engine.NeedsRecovery()
 		if err != nil {
 			return fmt.Errorf("update recovery: %w", err)

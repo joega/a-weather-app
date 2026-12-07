@@ -9,8 +9,8 @@
   "reviewed_changed_sources": {
     "Makefile": "2c8b396de69f68fd4aa39b2af7cac7c3cea4e35d492b5712b981959d901de9f3",
     "a-weather-app": "708b2e4bd88e440c743dda08cb8071d759170616eef5286a723ac79092c11e61",
-    "cmd/a-weather-app/main.go": "2c57ed0c647c8248b76024987400797a5356ea153405b175a1df665219443f76",
-    "cmd/a-weather-app/main_test.go": "02700eb5e815cb66e0a3e8c47b30003081df3ef9b2b2e6fe91a111d34cf75410",
+    "cmd/a-weather-app/main.go": "22996171322ef0e85c0906902fcb8e2ec0165d0e0e023e635555d2d23e3c0d7f",
+    "cmd/a-weather-app/main_test.go": "81bef793c3c523bf0fd4a38ffea13b1630a30c0cd31d8dc46adcdfb59454c6a6",
     "cmd/a-weather-app/options.go": "d550033bfac8d8999e1c5fdcdbb84fa477191055b67536ae50932be38ce40521",
     "internal/app/app_test.go": "a9a786dd342fee7ef8d1fd1f93814bdbea6cb45510cbbc8e382efeb5acfb0dff",
     "internal/app/bar.go": "9b9a919153101410dcf8b57c4ea137ff232c3b08c48cfdf36eb9d06c27e9af6d",
