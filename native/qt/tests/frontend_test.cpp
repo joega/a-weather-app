@@ -2577,6 +2577,140 @@ class FrontendTest : public QObject {
             QCOMPARE(period["precipitation"].toString(), QString("Peak chance —"));
         }
     }
+    void dailyForecastResponsiveColumns_data() {
+        QTest::addColumn<int>("panelWidth");
+        QTest::addColumn<double>("textScale");
+        QTest::addColumn<QString>("language");
+        QTest::addColumn<QString>("units");
+        QTest::newRow("narrow") << 350 << 1.0 << QString("en") << QString("F");
+        QTest::newRow("screenshot-width") << 700 << 1.0 << QString("en") << QString("F");
+        QTest::newRow("wide") << 1000 << 1.0 << QString("en") << QString("C");
+        QTest::newRow("enlarged") << 480 << 1.5 << QString("en") << QString("F");
+        QTest::newRow("german") << 480 << 1.5 << QString("de") << QString("C");
+        QTest::newRow("french") << 480 << 1.5 << QString("fr") << QString("F");
+        QTest::newRow("japanese") << 350 << 1.0 << QString("ja") << QString("C");
+        QTest::newRow("hindi") << 480 << 1.5 << QString("hi") << QString("F");
+    }
+    void dailyForecastResponsiveColumns() {
+        QFETCH(int, panelWidth);
+        QFETCH(double, textScale);
+        QFETCH(QString, language);
+        QFETCH(QString, units);
+        QQmlEngine engine;
+        NativeI18n nativeLanguage(&engine, QLocale(language == "en" ? "en_US" : language));
+        nativeLanguage.setPreference(language);
+        engine.rootContext()->setContextProperty("nativeI18n", &nativeLanguage);
+        QVariantList days;
+        for (int i = 0; i < 10; ++i) {
+            days.append(QVariantMap{
+                {"date", QDate(2026, 12, 6).addDays(i).toString(Qt::ISODate)},
+                {"day_label", "Fallback date"},
+                {"condition", i % 2 ? "rain" : "partly_cloudy"},
+                {"low_c", i == 9 ? QVariant::fromValue(nullptr) : QVariant(i == 8 ? 40 : -20 + i)},
+                {"high_c",
+                 i == 9 ? QVariant::fromValue(nullptr) : QVariant(i == 8 ? 40 : 10 + i)}});
+        }
+        QQmlComponent component(&engine);
+        component.setData(R"(
+            import QtQuick
+            import "qrc:/ui/qml"
+            Window {
+                id: host
+                visible: true
+                width: 700
+                height: panel.implicitHeight + 32
+                color: "#0b1725"
+                property var testDays
+                property real testScale: 1
+                property string testUnits: "F"
+                Component.onCompleted: Tokens.textScale = host.testScale
+                DailyPanel {
+                    id: panel
+                    objectName: "dailyTestPanel"
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: 16
+                    width: parent.width
+                    height: implicitHeight
+                    days: host.testDays
+                    units: host.testUnits
+                }
+            }
+        )",
+                          QUrl());
+        QScopedPointer<QObject> owner(
+            component.createWithInitialProperties({{"width", panelWidth},
+                                                   {"testScale", textScale},
+                                                   {"testDays", days},
+                                                   {"testUnits", units}}));
+        QVERIFY2(owner, qPrintable(component.errorString()));
+        auto* window = qobject_cast<QQuickWindow*>(owner.data());
+        QVERIFY(window);
+        QTRY_VERIFY(window->isExposed());
+        QTest::qWait(80);
+        auto* panel = owner->findChild<QQuickItem*>("dailyTestPanel");
+        QVERIFY(panel);
+        const auto checkColumns = [&]() {
+            qreal firstDateWidth = -1, firstTrackX = -1;
+            for (int i = 0; i < 10; ++i) {
+                const auto item = [&](const char* prefix) {
+                    return visualItem(panel, QString::fromLatin1(prefix) + QString::number(i));
+                };
+                auto* date = item("forecastDayDate_");
+                auto* low = item("forecastDayLow_");
+                auto* track = item("forecastDayTrack_");
+                auto* range = item("forecastDayRange_");
+                auto* high = item("forecastDayHigh_");
+                QVERIFY(date && low && track && range && high);
+                QTRY_COMPARE(date->width(), panel->property("dateColumnWidth").toReal());
+                QTRY_COMPARE(low->width(), panel->property("temperatureColumnWidth").toReal());
+                QTRY_VERIFY(track->width() > 0);
+                QVERIFY(!date->property("truncated").toBool());
+                QTRY_VERIFY2(date->width() + 0.1 >= date->implicitWidth(),
+                             qPrintable(QString("%1: allocated %2, text %3")
+                                            .arg(date->property("text").toString())
+                                            .arg(date->width())
+                                            .arg(date->implicitWidth())));
+                QVERIFY(low->width() + 0.1 >= low->implicitWidth());
+                QVERIFY(high->width() + 0.1 >= high->implicitWidth());
+                QVERIFY(date->x() + date->width() <= low->x());
+                QVERIFY(low->x() + low->width() <= track->x());
+                QVERIFY(track->x() + track->width() <= high->x());
+                QVERIFY(high->x() + high->width() <= high->parentItem()->width() + 0.1);
+                QVERIFY(range->x() >= 0 && range->x() + range->width() <= track->width() + 0.1);
+                if (i < 9)
+                    QVERIFY(range->isVisible() && range->width() > 0);
+                else
+                    QVERIFY(!range->isVisible());
+                if (i == 0) {
+                    firstDateWidth = date->width();
+                    firstTrackX = track->x();
+                } else {
+                    QCOMPARE(date->width(), firstDateWidth);
+                    QCOMPARE(track->x(), firstTrackX);
+                }
+            }
+        };
+        checkColumns();
+        auto* track = visualItem(panel, "forecastDayTrack_0");
+        QVERIFY(track);
+        const auto beforeWidth = track->width();
+        const auto prefix = qEnvironmentVariable("WEATHER_QT_DAILY_SCREENSHOT_PREFIX");
+        if (!prefix.isEmpty()) {
+            QVERIFY(QFileInfo(prefix).absoluteDir().mkpath("."));
+            QVERIFY(window->grabWindow().save(
+                prefix + "-" + QString::fromLatin1(QTest::currentDataTag()) + ".png"));
+        }
+        window->setWidth(panelWidth + 260);
+        QTRY_VERIFY(track->width() > beforeWidth);
+        checkColumns();
+        nativeLanguage.setPreference(language == "en" ? "fr" : "en");
+        owner->setProperty("testUnits", units == "F" ? "C" : "F");
+        auto* date = visualItem(panel, "forecastDayDate_0");
+        QVERIFY(date);
+        QTRY_COMPARE(date->property("text").toString(),
+                     nativeLanguage.date("2026-12-06", "UTC", "day"));
+        checkColumns();
+    }
     void shareCardDayPeriodsLayout_data() {
         QTest::addColumn<int>("width");
         QTest::addColumn<double>("textScale");

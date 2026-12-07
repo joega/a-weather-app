@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Layouts
 import "Forecast.js" as Forecast
 
 GlassPanel {
@@ -10,6 +11,38 @@ GlassPanel {
     property string timezone: "UTC"
     property string units: "F"
     property bool compact: false
+    readonly property real columnSpacing: 8 * Tokens.textScale
+    readonly property real dateColumnWidth: {
+        // Read the font property so measurements also follow font resolution
+        // and text-size changes, rather than only changes to the day strings.
+        const padding = rowFont.font.pixelSize / 8;
+        let width = 0;
+        for (let day of days.slice(0, 10))
+            width = Math.max(width, rowFont.advanceWidth(dayText(day)));
+        return Math.ceil(width + padding);
+    }
+    readonly property real temperatureColumnWidth: {
+        const padding = rowFont.font.pixelSize / 8;
+        let width = 0;
+        for (let day of days.slice(0, 10))
+            for (let value of [day.low_c, day.high_c])
+                width = Math.max(width, rowFont.advanceWidth(I18n.observe(Forecast.temp(value, units))));
+        return Math.ceil(width + padding);
+    }
+    // Reserve readable dates, icons and numeric temperatures first. Conditions
+    // may elide or disappear; the graph takes all remaining horizontal space.
+    readonly property real conditionColumnWidth: {
+        const remaining = Math.max(0, width - 56 - dateColumnWidth - 34 - 2 * temperatureColumnWidth - 4 * columnSpacing);
+        return remaining >= 160 * Tokens.textScale ? Math.min(160 * Tokens.textScale, (remaining - columnSpacing) * 0.4) : 0;
+    }
+    function dayText(day) {
+        return I18n.date(day.date, root.timezone, "day") || day.day_label;
+    }
+    FontMetrics {
+        id: rowFont
+        font.family: I18n.fontFamily
+        font.pixelSize: Tokens.fontSize(15)
+    }
     readonly property int rowHeight: Math.ceil((compact ? 33 : 37) * Tokens.textScale)
     signal daySelected(var day)
     property real rangeLow: {
@@ -66,47 +99,51 @@ GlassPanel {
                     color: dayRow.hovered || dayRow.activeFocus ? "#305e819a" : "transparent"
                     border.color: dayRow.activeFocus ? Tokens.accent : "transparent"
                 }
-                contentItem: Item {
+                contentItem: RowLayout {
+                    spacing: root.columnSpacing
                     PlainLabel {
-                        x: 0
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 58 * Tokens.textScale
-                        text: (I18n.date(dayRow.modelData.date, root.timezone, "day") || dayRow.modelData.day_label)
+                        objectName: "forecastDayDate_" + dayRow.index
+                        Layout.minimumWidth: root.dateColumnWidth
+                        Layout.maximumWidth: root.dateColumnWidth
+                        text: root.dayText(dayRow.modelData)
                         font.pixelSize: Tokens.fontSize(15)
+                        elide: Text.ElideNone
                     }
                     WeatherIcon {
-                        x: 58 * Tokens.textScale
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 34
-                        height: 31
+                        Layout.minimumWidth: 34
+                        Layout.maximumWidth: 34
+                        Layout.preferredHeight: 31
                         condition: dayRow.modelData.condition
                     }
                     PlainLabel {
-                        x: 102 * Tokens.textScale
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: Math.max(0, parent.width * 0.40 - 102 * Tokens.textScale)
-                        visible: parent.width > 400 * Tokens.textScale
+                        Layout.minimumWidth: root.conditionColumnWidth
+                        Layout.maximumWidth: root.conditionColumnWidth
+                        visible: root.conditionColumnWidth > 0
                         text: I18n.observe(Forecast.title(dayRow.modelData.condition))
                         font.pixelSize: Tokens.fontSize(13)
                         color: Tokens.secondary
                     }
                     PlainLabel {
-                        x: parent.width * 0.47 - 30
-                        anchors.verticalCenter: parent.verticalCenter
+                        objectName: "forecastDayLow_" + dayRow.index
+                        Layout.minimumWidth: root.temperatureColumnWidth
+                        Layout.maximumWidth: root.temperatureColumnWidth
+                        horizontalAlignment: Text.AlignRight
                         text: I18n.observe(Forecast.temp(dayRow.modelData.low_c, root.units))
                         font.pixelSize: Tokens.fontSize(15)
                     }
                     Rectangle {
-                        x: parent.width * 0.53
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: parent.width * 0.31
-                        height: 5
+                        objectName: "forecastDayTrack_" + dayRow.index
+                        Layout.fillWidth: true
+                        Layout.minimumWidth: 0
+                        Layout.preferredWidth: 0
+                        Layout.preferredHeight: 5
                         radius: 3
                         color: "#507d94a9"
                         Rectangle {
+                            objectName: "forecastDayRange_" + dayRow.index
                             visible: dayRow.modelData.low_c !== null && dayRow.modelData.high_c !== null
-                            x: (dayRow.modelData.low_c - root.rangeLow) / Math.max(1, root.rangeHigh - root.rangeLow) * parent.width
-                            width: Math.max(3, (dayRow.modelData.high_c - dayRow.modelData.low_c) / Math.max(1, root.rangeHigh - root.rangeLow) * parent.width)
+                            x: Math.max(0, Math.min(parent.width - width, (dayRow.modelData.low_c - root.rangeLow) / Math.max(1, root.rangeHigh - root.rangeLow) * parent.width))
+                            width: Math.min(parent.width, Math.max(3, (dayRow.modelData.high_c - dayRow.modelData.low_c) / Math.max(1, root.rangeHigh - root.rangeLow) * parent.width))
                             height: 5
                             radius: 3
                             gradient: Gradient {
@@ -123,8 +160,10 @@ GlassPanel {
                         }
                     }
                     PlainLabel {
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
+                        objectName: "forecastDayHigh_" + dayRow.index
+                        Layout.minimumWidth: root.temperatureColumnWidth
+                        Layout.maximumWidth: root.temperatureColumnWidth
+                        horizontalAlignment: Text.AlignRight
                         text: I18n.observe(Forecast.temp(dayRow.modelData.high_c, root.units))
                         font.pixelSize: Tokens.fontSize(15)
                     }
