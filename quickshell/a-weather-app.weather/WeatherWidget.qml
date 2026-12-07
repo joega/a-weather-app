@@ -88,6 +88,8 @@ OmarchyUi.BarWidget {
     property string buffer: ""
     property bool rejected: false
     property bool pendingOpen: false
+    property bool pendingToggle: false
+    property bool launchToggle: false
     property bool pendingRead: false
     property int visibilityReads: 0
     property var update: ({
@@ -181,12 +183,17 @@ OmarchyUi.BarWidget {
             }
             return;
         }
+        launchWindow(false);
+    }
+    function launchWindow(toggleWindow) {
         if (backgroundRefresh.running) {
             pendingOpen = true;
+            pendingToggle = toggleWindow;
             backgroundRefresh.signal(15);
             refreshKill.restart();
             return;
         }
+        launchToggle = toggleWindow;
         app.running = true;
         settleVisibility();
     }
@@ -200,11 +207,11 @@ OmarchyUi.BarWidget {
     function toggle() {
         if (!configured || windowToggle.running)
             return;
-        if (app.running || windowActionsSupported) {
+        if (app.running) {
             windowToggle.running = true;
             toggleDeadline.restart();
         } else
-            open();
+            launchWindow(true);
     }
     function acceptRead() {
         try {
@@ -520,7 +527,9 @@ OmarchyUi.BarWidget {
             root.refresh();
             if (root.pendingOpen) {
                 root.pendingOpen = false;
-                Qt.callLater(root.open);
+                const toggleWindow = root.pendingToggle;
+                root.pendingToggle = false;
+                Qt.callLater(() => root.launchWindow(toggleWindow));
             }
         }
     }
@@ -530,7 +539,7 @@ OmarchyUi.BarWidget {
         command: {
             let args = [root.projectPath + "/a-weather-app", "--state-dir", root.statePath];
             if (root.windowActionsSupported)
-                args.push("--show-window");
+                args.push(root.launchToggle ? "--toggle-window" : "--show-window");
             if (root.instance !== "")
                 args.push("--instance", root.instance);
             if (root.output !== "")

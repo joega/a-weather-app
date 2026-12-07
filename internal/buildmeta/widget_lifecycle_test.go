@@ -110,7 +110,7 @@ func testWidgetRealApp(t *testing.T, app string, packaged, external bool) {
 		defer cancel()
 		_, _ = ipc.Call(ctx, path, ipc.M{"op": "quit"})
 	}()
-	env = append(env, "WEATHER_WIDGET_SOCKET="+path)
+	env = append(env, "WEATHER_WIDGET_SOCKET="+path, fmt.Sprintf("WEATHER_WIDGET_EXTERNAL=%t", external))
 	if external {
 		log, err := os.Create(filepath.Join(dir, "external.log"))
 		if err != nil {
@@ -174,7 +174,11 @@ with socket.socket(socket.AF_UNIX) as client:
 		}
 	}
 	actions, err := os.ReadFile(dir + "/actions")
-	if err != nil || strings.Count(string(actions), "--show-window") != 3 || !strings.Contains(string(actions), "--hide-window") || !strings.Contains(string(actions), "--toggle-window") {
+	shows := 2
+	if external {
+		shows = 3
+	}
+	if err != nil || strings.Count(string(actions), "--show-window") != shows || !strings.Contains(string(actions), "--hide-window") || !strings.Contains(string(actions), "--toggle-window") {
 		t.Fatal("unexpected lifecycle actions", err, string(actions))
 	}
 }
@@ -205,10 +209,16 @@ ShellRoot {
                 if (++ticks > 220) { fail(); return; }
                 switch (step) {
                 case 0:
-                    if (widget.windowActionsSupported && widget.label.startsWith("59°")) { widget.open(); step++; }
+                    if (widget.windowActionsSupported && widget.label.startsWith("59°")) {
+                        if (Quickshell.env("WEATHER_WIDGET_EXTERNAL") === "true") widget.open();
+                        else widget.activateWidget();
+                        step++;
+                    }
                     break;
                 case 1:
-                    if (widget.opened) { widget.close(); step++; }
+                    // A real bar click must retain cold-launch ownership beyond
+                    // the three-second deadline used for short IPC commands.
+                    if (widget.opened && ticks > 40) { widget.close(); step++; }
                     break;
                 case 2:
                     if (!widget.opened) { widget.open(); step++; }
