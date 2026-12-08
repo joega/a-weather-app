@@ -570,6 +570,7 @@ func TestSavedLocationsAlertExpiriesRetainFullFeedAndLegacyCache(t *testing.T) {
 	}
 	// A schema-1 manifest written by the prior app keeps its owned full profile.
 	legacy := store.document()
+	delete(object(savedEntry(legacy, "place-100")["summary"]), "alert_severities")
 	delete(object(savedEntry(legacy, "place-100")["summary"]), "alert_expiries")
 	if err := files.Write(savedLocationsFile, legacy, savedMetadataBytes); err != nil {
 		t.Fatal(err)
@@ -616,6 +617,25 @@ func TestSavedLocationsAlertExpiryMetadataValidationAndBound(t *testing.T) {
 		if err := validateSavedSummary(bad, "US"); err == nil {
 			t.Fatal("malformed per-alert metadata accepted", bad)
 		}
+	}
+	for _, raw := range []any{"bad", []any{"Critical"}, []any{}, []any{nil}, []any{M{"severity": "Severe"}}} {
+		bad := weather.Clone(summary).(M)
+		bad["alert_severities"] = raw
+		if err := validateSavedSummary(bad, "US"); err == nil {
+			t.Fatal("invalid severity metadata accepted", bad)
+		}
+	}
+	for _, invalid := range []any{"Critical", nil, M{"severity": "Severe"}} {
+		bad := weather.Clone(summary).(M)
+		bad["alert_severities"].([]any)[0] = invalid
+		if err := validateSavedSummary(bad, "US"); err == nil {
+			t.Fatal("invalid individual severity accepted", invalid)
+		}
+	}
+	counted := weather.Clone(summary).(M)
+	delete(counted, "alert_severities")
+	if err := validateSavedSummary(counted, "US"); err != nil {
+		t.Fatal("count-only legacy metadata rejected", err)
 	}
 	// Twenty worst-case summaries fit the bounded metadata file without slots.
 	doc := M{"schema_version": 1.0, "generation": strings.Repeat("a", 32), "primary": "place-100", "viewed": "place-100", "places": []any{}, "cache_order": []any{}}

@@ -399,7 +399,10 @@ click determines whether the window stays open.
 The horizontal widget defaults to a compact condition icon and the selected-unit
 temperature. A plain `!` marks active alerts and matches the app's severity
 colors: yellow for Moderate, salmon for Severe/Extreme, and blue for Minor/Unknown.
-With several alerts, the highest known severity determines its color. Older
+With several alerts, the highest known severity determines its color. Saved-location
+cards use the same colors and show severity beside the alert count; hover for its
+status and severity, also included in screen-reader descriptions. Colors and counts
+update as individual alerts expire. Older
 runtimes without severity data use the neutral blue until the runtime is updated.
 Hover for the saved location, full condition and alert details. `◷` marks stale
 weather, and `?` means the current alert status is unknown. To use full text, right-click and disable **Compact bar

@@ -1055,5 +1055,7 @@
   "reopen the installed version before updating": "riapri la versione installata prima di aggiornare",
   "running runtime version does not match its manifest": "la versione del runtime in esecuzione non corrisponde al manifesto",
   "Compact bar display": "Visualizzazione compatta nella barra",
-  "Full details in the tooltip": "Tutti i dettagli nel suggerimento"
+  "Full details in the tooltip": "Tutti i dettagli nel suggerimento",
+  "%1 · %2": "%1 · %2",
+  "Severity: %1": "Gravità: %1"
 }

@@ -246,9 +246,14 @@ Gravidade %3 · %4 · %5</translation>
 Precipitação total %4 · Vento até %5 · Rajadas %6</translation>
     </message>
     <message>
-      <location filename="../ui/qml/LocationPicker.qml" />
+      <location filename="../ui/qml/Forecast.js" />
       <source>%1 weather alerts</source>
       <translation>Alertas meteorológicos de %1</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/Forecast.js" />
+      <source>%1 · %2</source>
+      <translation>%1 · %2</translation>
     </message>
     <message>
       <location filename="../ui/qml/OutdoorPlanner.qml" />
@@ -3779,6 +3784,11 @@ Horas modeladas com pelo menos 50% de probabilidade de precipitação.</translat
       <translation>Graves e extremos</translation>
     </message>
     <message>
+      <location filename="../ui/qml/Forecast.js" />
+      <source>Severity: %1</source>
+      <translation>Gravidade: %1</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/EffectsDrawer.qml" />
       <location filename="../ui/qml/ForecastShare.qml" />
       <source>Share forecast</source>
@@ -4718,7 +4728,7 @@ Tente novamente.</translation>
     </message>
     <message>
       <location filename="../internal/app/bar.go" />
-      <location filename="../ui/qml/LocationPicker.qml" />
+      <location filename="../ui/qml/Forecast.js" />
       <source>Weather alert</source>
       <translation>Alerta meteorológico</translation>
     </message>

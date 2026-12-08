@@ -84,18 +84,29 @@ func savedSummaryPresentation(summary M, now time.Time, expires *time.Time) M {
 		boundary(alertExpiry)
 	}
 	var alertCount any = 0
+	var alertSeverity any
 	if status == "active" || status == "cached" {
 		alertCount = nil // Legacy badges establish presence, but not an exact count.
 		if expiries, known := summary["alert_expiries"].([]any); known {
-			count := 0
-			for _, value := range expiries {
+			count, highest := 0, 0
+			severities, ranked := summary["alert_severities"].([]any)
+			ranked = ranked && len(severities) == len(expiries)
+			for index, value := range expiries {
 				stamp, expiryErr := weather.Instant(value)
 				if expiryErr == nil && stamp.After(now) {
 					count++
+					if ranked {
+						if rank := alertSeverityRank(severities[index]); rank > highest {
+							highest = rank
+						}
+					}
 					boundary(stamp)
 				}
 			}
 			alertCount = count
+			if count > 0 && ranked {
+				alertSeverity = alertSeverityName(highest)
+			}
 		}
 	}
 	if err == nil {
@@ -103,5 +114,5 @@ func savedSummaryPresentation(summary M, now time.Time, expires *time.Time) M {
 		boundary(alertFetched.Add(weather.RefreshSeconds*time.Second + time.Nanosecond))
 		boundary(alertFetched.Add(weather.StaleSeconds*time.Second + time.Nanosecond))
 	}
-	return M{"temperature_c": summary["temperature_c"], "condition": summary["condition"], "is_day": summary["is_day"], "fetched_at": summary["fetched_at"], "valid_at": summary["valid_at"], "freshness": freshness, "alert_status": status, "alert_count": alertCount}
+	return M{"temperature_c": summary["temperature_c"], "condition": summary["condition"], "is_day": summary["is_day"], "fetched_at": summary["fetched_at"], "valid_at": summary["valid_at"], "freshness": freshness, "alert_status": status, "alert_count": alertCount, "alert_severity": alertSeverity}
 }

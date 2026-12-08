@@ -247,9 +247,14 @@ Issued %2
 Загальні опади %4 · Вітер до %5 · Пориви %6</translation>
     </message>
     <message>
-      <location filename="../ui/qml/LocationPicker.qml" />
+      <location filename="../ui/qml/Forecast.js" />
       <source>%1 weather alerts</source>
       <translation>Погодні попередження: %1</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/Forecast.js" />
+      <source>%1 · %2</source>
+      <translation>%1 · %2</translation>
     </message>
     <message>
       <location filename="../ui/qml/OutdoorPlanner.qml" />
@@ -3789,6 +3794,11 @@ Modeled hours with at least 50% precipitation chance.</source>
       <translation>Серйозні й надзвичайні</translation>
     </message>
     <message>
+      <location filename="../ui/qml/Forecast.js" />
+      <source>Severity: %1</source>
+      <translation>Серйозність: %1</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/EffectsDrawer.qml" />
       <location filename="../ui/qml/ForecastShare.qml" />
       <source>Share forecast</source>
@@ -4728,7 +4738,7 @@ Try again.</source>
     </message>
     <message>
       <location filename="../internal/app/bar.go" />
-      <location filename="../ui/qml/LocationPicker.qml" />
+      <location filename="../ui/qml/Forecast.js" />
       <source>Weather alert</source>
       <translation>Погодне попередження</translation>
     </message>

@@ -245,9 +245,14 @@ Issued %2
 合計降水量 %4 · 最大風速 %5 · 突風 %6</translation>
     </message>
     <message>
-      <location filename="../ui/qml/LocationPicker.qml" />
+      <location filename="../ui/qml/Forecast.js" />
       <source>%1 weather alerts</source>
       <translation>%1の気象警報</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/Forecast.js" />
+      <source>%1 · %2</source>
+      <translation>%1 · %2</translation>
     </message>
     <message>
       <location filename="../ui/qml/OutdoorPlanner.qml" />
@@ -3769,6 +3774,11 @@ Modeled hours with at least 50% precipitation chance.</source>
       <translation>重大・非常に重大</translation>
     </message>
     <message>
+      <location filename="../ui/qml/Forecast.js" />
+      <source>Severity: %1</source>
+      <translation>重大度: %1</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/EffectsDrawer.qml" />
       <location filename="../ui/qml/ForecastShare.qml" />
       <source>Share forecast</source>
@@ -4708,7 +4718,7 @@ Try again.</source>
     </message>
     <message>
       <location filename="../internal/app/bar.go" />
-      <location filename="../ui/qml/LocationPicker.qml" />
+      <location filename="../ui/qml/Forecast.js" />
       <source>Weather alert</source>
       <translation>気象警報</translation>
     </message>

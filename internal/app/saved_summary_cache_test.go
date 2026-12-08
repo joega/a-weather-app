@@ -160,7 +160,7 @@ func TestSavedCurrentSummaryOverlayUsesBothTimestampsAndIndependentAlerts(t *tes
 		if (combined["temperature_c"] == 30.0) != tc.useCurrent {
 			t.Fatal("timestamp order selected incorrect current conditions", tc, combined)
 		}
-		for _, field := range []string{"alert_expires", "alert_fetched_at", "alert_status", "alert_expiries"} {
+		for _, field := range []string{"alert_expires", "alert_fetched_at", "alert_status", "alert_expiries", "alert_severities"} {
 			if !reflect.DeepEqual(combined[field], previous[field]) {
 				t.Fatal("current cache changed independent alerts", field, combined)
 			}
@@ -226,6 +226,7 @@ func TestSavedLegacyAlertCountUsesOnlyAlreadyLoadedOwnedForecast(t *testing.T) {
 		t.Fatal(err)
 	}
 	legacy := a.saved.document()
+	delete(object(savedEntry(legacy, "place-100")["summary"]), "alert_severities")
 	delete(object(savedEntry(legacy, "place-100")["summary"]), "alert_expiries")
 	if err := a.saved.commit(legacy); err != nil {
 		t.Fatal(err)

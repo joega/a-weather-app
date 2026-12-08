@@ -152,7 +152,7 @@ func savedSummary(profile M) M {
 		return nil
 	}
 	current, _ := weather.WeatherRecord(object(forecast["current"]))
-	summary := M{"fetched_at": savedTime(forecast["fetched_at"]), "valid_at": current["time"], "temperature_c": current["temperature_c"], "condition": current["condition"], "is_day": current["is_day"], "alert_expires": nil, "alert_fetched_at": nil, "alert_status": "unavailable", "alert_expiries": nil}
+	summary := M{"fetched_at": savedTime(forecast["fetched_at"]), "valid_at": current["time"], "temperature_c": current["temperature_c"], "condition": current["condition"], "is_day": current["is_day"], "alert_expires": nil, "alert_fetched_at": nil, "alert_status": "unavailable", "alert_expiries": nil, "alert_severities": nil}
 	if profile["country_code"] != "US" {
 		if profile["country_code"] != nil {
 			summary["alert_status"] = "not_supported_here"
@@ -172,6 +172,7 @@ func savedSummary(profile M) M {
 	// Preserve each validated feed expiry so the count falls as individual
 	// alerts expire, independently of weather freshness and without slot reads.
 	summary["alert_expiries"] = []any{}
+	summary["alert_severities"] = []any{}
 	rows, _ := alerts["items"].([]any)
 	for _, row := range rows {
 		expires, err := weather.Instant(object(row)["expires"])
@@ -179,6 +180,7 @@ func savedSummary(profile M) M {
 			continue
 		}
 		summary["alert_expiries"] = append(summary["alert_expiries"].([]any), savedTime(object(row)["expires"]))
+		summary["alert_severities"] = append(summary["alert_severities"].([]any), alertSeverityName(alertSeverityRank(object(row)["severity"])))
 		previous, _ := weather.Instant(summary["alert_expires"])
 		if summary["alert_expires"] == nil || expires.After(previous) {
 			summary["alert_expires"] = savedTime(object(row)["expires"])
@@ -194,6 +196,9 @@ func validateSavedSummary(summary M, country any) error {
 	fields := []string{"fetched_at", "valid_at", "temperature_c", "condition", "is_day", "alert_expires", "alert_fetched_at", "alert_status"}
 	if _, present := summary["alert_expiries"]; present {
 		fields = append(fields, "alert_expiries")
+	}
+	if _, present := summary["alert_severities"]; present {
+		fields = append(fields, "alert_severities")
 	}
 	if !savedFields(summary, fields...) {
 		return errors.New("invalid saved summary fields")
@@ -256,22 +261,38 @@ func validateSavedSummary(summary M, country any) error {
 			return errors.New("inconsistent saved alert expiries")
 		}
 	}
+	if raw, present := summary["alert_severities"]; present && raw != nil {
+		severities, ok := raw.([]any)
+		expiries, counted := summary["alert_expiries"].([]any)
+		if !ok || !counted || len(severities) != len(expiries) || len(severities) > 256 {
+			return errors.New("invalid saved alert severities")
+		}
+		for _, severity := range severities {
+			name, ok := severity.(string)
+			if !ok || name != alertSeverityName(alertSeverityRank(name)) {
+				return errors.New("invalid saved alert severity")
+			}
+		}
+	}
 	return nil
 }
 
 // Older manifests lack per-alert expiries. All original summary fields still
 // bind the cache to its owned forecast, and new metadata must match when present.
 func savedSummaryMatches(profileSummary, manifestSummary M) bool {
-	if _, present := manifestSummary["alert_expiries"]; !present && profileSummary != nil {
-		legacy := make(M, len(profileSummary)-1)
-		for key, value := range profileSummary {
-			if key != "alert_expiries" {
-				legacy[key] = value
+	if profileSummary == nil {
+		return manifestSummary == nil
+	}
+	projected := make(M, len(profileSummary))
+	for key, value := range profileSummary {
+		if key == "alert_expiries" || key == "alert_severities" {
+			if _, present := manifestSummary[key]; !present {
+				continue
 			}
 		}
-		return reflect.DeepEqual(legacy, manifestSummary)
+		projected[key] = value
 	}
-	return reflect.DeepEqual(profileSummary, manifestSummary)
+	return reflect.DeepEqual(projected, manifestSummary)
 }
 
 func savedEntry(doc M, id string) M {

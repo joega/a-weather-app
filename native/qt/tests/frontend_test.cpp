@@ -3297,7 +3297,7 @@ class FrontendTest : public QObject {
             registry["items"] = items;
             return registry;
         };
-        for (const QString status : {QString("active"), QString("cached")}) {
+        for (const QString& status : {QString("active"), QString("cached")}) {
             QVERIFY(accepts(withAlertCount(status, 1)));
             QVERIFY(accepts(withAlertCount(status, 6)));
             QVERIFY(accepts(withAlertCount(status, 256)));
@@ -3310,6 +3310,26 @@ class FrontendTest : public QObject {
         QVERIFY(accepts(withAlertCount("unavailable", 0)));
         QVERIFY(!accepts(withAlertCount("none", 1)));
         QVERIFY(!accepts(withAlertCount("unavailable", 6)));
+        const auto withSeverity = [&](const QString& status, const QJsonValue& severity) {
+            auto registry = withAlertCount(status, status == "active" ? 1 : 0);
+            auto items = registry["items"].toArray();
+            auto row = items[0].toObject();
+            auto summary = row["summary"].toObject();
+            summary["alert_severity"] = severity;
+            row["summary"] = summary;
+            items[0] = row;
+            registry["items"] = items;
+            return registry;
+        };
+        for (const auto& severity :
+             QStringList{"Extreme", "Severe", "Moderate", "Minor", "Unknown"})
+            QVERIFY(accepts(withSeverity("active", severity)));
+        QVERIFY(accepts(withSeverity("active", QJsonValue::Null)));
+        QVERIFY(accepts(withSeverity("none", QJsonValue::Null)));
+        QVERIFY(!accepts(withSeverity("none", "Severe")));
+        for (const auto& invalid :
+             QList<QJsonValue>{"Critical", "#ff0000", "<img src=x>", 2, true, QJsonObject{}})
+            QVERIFY(!accepts(withSeverity("active", invalid)));
         const auto legacyJson =
             QString::fromUtf8(QJsonDocument(valid).toJson(QJsonDocument::Compact));
         QVERIFY(evaluate(engine, scope.data(),
@@ -3349,6 +3369,8 @@ class FrontendTest : public QObject {
             summary["alert_status"] = status;
             summary["alert_count"] = count;
             summary["freshness"] = "fresh";
+            if (status != "active" && status != "cached")
+                summary.remove("alert_severity");
             row["summary"] = summary;
             rows[index] = row;
         };
@@ -3356,6 +3378,13 @@ class FrontendTest : public QObject {
         updateAlert(1, "active", 6);
         updateAlert(2, "cached", 6);
         updateAlert(3, "none", 0);
+        for (int index = 0; index < 3; ++index) {
+            auto row = rows[index].toObject();
+            auto summary = row["summary"].toObject();
+            summary["alert_severity"] = QStringList{"Moderate", "Severe", "Minor"}[index];
+            row["summary"] = summary;
+            rows[index] = row;
+        }
         const auto publish = [&] {
             registry["items"] = rows;
             state["saved_locations"] = registry;
@@ -3375,20 +3404,32 @@ class FrontendTest : public QObject {
         for (int index = 0; index < 4; ++index)
             QTRY_VERIFY(badge(index));
         QTRY_VERIFY(badge(0)->isVisible());
-        QCOMPARE(badge(0)->property("text").toString(), QString("Weather alert"));
+        QCOMPARE(badge(0)->property("text").toString(), QString("Moderate · Weather alert"));
         QTRY_VERIFY(badge(1)->isVisible());
-        QCOMPARE(badge(1)->property("text").toString(), QString("6 weather alerts"));
+        QCOMPARE(badge(1)->property("text").toString(), QString("Severe · 6 weather alerts"));
         QTRY_VERIFY(badge(2)->isVisible());
-        QCOMPARE(badge(2)->property("text").toString(), QString("6 weather alerts"));
+        QCOMPARE(badge(2)->property("text").toString(), QString("Minor · 6 weather alerts"));
         QVERIFY(!badge(2)->property("text").toString().contains("Cached"));
         QVERIFY(!badge(3)->isVisible());
         QVERIFY(!badge(1)->property("truncated").toBool());
+        QCOMPARE(badge(0)->property("color").value<QColor>(), QColor("#f5d678"));
+        QCOMPARE(badge(1)->property("color").value<QColor>(), QColor("#ffb5a7"));
+        QCOMPARE(badge(2)->property("color").value<QColor>(), QColor("#8de4f6"));
+        auto* alertTooltip = badge(2)->findChild<QObject*>("savedLocationAlertTooltip_2");
+        QVERIFY(alertTooltip);
+        QVERIFY(alertTooltip->property("text").toString().contains("Cached NWS alert"));
+        QVERIFY(alertTooltip->property("text").toString().contains("Severity: Minor"));
+        auto* alertButton = visualItem(picker, "viewSaved_1");
+        QVERIFY(alertButton);
+        auto* accessible = QAccessible::queryAccessibleInterface(alertButton);
+        QVERIFY(accessible);
+        QVERIFY(accessible->text(QAccessible::Name).contains("Severity: Severe"));
         // Count changes arrive as ordinary snapshots, without reopening Locations.
         state["snapshot_revision"] = 2;
         updateAlert(1, "active", 1);
         updateAlert(3, "unavailable", 0);
         publish();
-        QTRY_COMPARE(badge(1)->property("text").toString(), QString("Weather alert"));
+        QTRY_COMPARE(badge(1)->property("text").toString(), QString("Severe · Weather alert"));
         QVERIFY(badge(1)->isVisible());
         QVERIFY(!badge(3)->isVisible());
         state["snapshot_revision"] = 3;
@@ -3405,11 +3446,13 @@ class FrontendTest : public QObject {
         auto legacy = rows[2].toObject();
         auto legacySummary = legacy["summary"].toObject();
         legacySummary.remove("alert_count");
+        legacySummary.remove("alert_severity");
         legacy["summary"] = legacySummary;
         rows[2] = legacy;
         publish();
         QTRY_VERIFY(badge(2)->isVisible());
         QCOMPARE(badge(2)->property("text").toString(), QString("Weather alert"));
+        QCOMPARE(badge(2)->property("color").value<QColor>(), QColor("#8de4f6"));
     }
     void savedLocationDisplayNames() {
         QQmlEngine engine;

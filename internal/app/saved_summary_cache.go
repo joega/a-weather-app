@@ -111,7 +111,7 @@ func (a *App) legacyAlertSummary(entry M) M {
 	if previous == nil {
 		return nil
 	}
-	if _, present := previous["alert_expiries"]; present {
+	if _, present := previous["alert_severities"]; present {
 		return previous
 	}
 	// Home and the viewed city already own decoded, validated full forecasts.
@@ -142,12 +142,12 @@ func (a *App) overlaySavedSummary(entry M) M {
 		return previous
 	}
 	summary := weather.Clone(record.summary).(M)
-	summary["alert_expires"], summary["alert_fetched_at"], summary["alert_status"], summary["alert_expiries"] = nil, nil, "unavailable", nil
+	summary["alert_expires"], summary["alert_fetched_at"], summary["alert_status"], summary["alert_expiries"], summary["alert_severities"] = nil, nil, "unavailable", nil, nil
 	if country := identity["country_code"]; country != nil && country != "US" {
 		summary["alert_status"] = "not_supported_here"
 	}
 	if previous != nil {
-		for _, field := range []string{"alert_expires", "alert_fetched_at", "alert_status", "alert_expiries"} {
+		for _, field := range []string{"alert_expires", "alert_fetched_at", "alert_status", "alert_expiries", "alert_severities"} {
 			summary[field] = previous[field]
 		}
 	}

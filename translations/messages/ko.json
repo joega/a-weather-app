@@ -1045,5 +1045,7 @@
   "wrong runtime answered after restart": "다시 시작한 후 다른 런타임이 응답했습니다",
   "© OpenStreetMap contributors (ODbL)": "© OpenStreetMap contributors (ODbL)",
   "Compact bar display": "간결한 표시줄 표시",
-  "Full details in the tooltip": "도구 설명에 전체 정보 표시"
+  "Full details in the tooltip": "도구 설명에 전체 정보 표시",
+  "%1 · %2": "%1 · %2",
+  "Severity: %1": "심각도: %1"
 }

@@ -246,9 +246,14 @@ Issued %2
 कुल वर्षण %4 · हवा अधिकतम %5 · झोंके %6</translation>
     </message>
     <message>
-      <location filename="../ui/qml/LocationPicker.qml" />
+      <location filename="../ui/qml/Forecast.js" />
       <source>%1 weather alerts</source>
       <translation>%1 की मौसम चेतावनियाँ</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/Forecast.js" />
+      <source>%1 · %2</source>
+      <translation>%1 · %2</translation>
     </message>
     <message>
       <location filename="../ui/qml/OutdoorPlanner.qml" />
@@ -3779,6 +3784,11 @@ Modeled hours with at least 50% precipitation chance.</source>
       <translation>गंभीर और अत्यधिक</translation>
     </message>
     <message>
+      <location filename="../ui/qml/Forecast.js" />
+      <source>Severity: %1</source>
+      <translation>गंभीरता: %1</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/EffectsDrawer.qml" />
       <location filename="../ui/qml/ForecastShare.qml" />
       <source>Share forecast</source>
@@ -4718,7 +4728,7 @@ Try again.</source>
     </message>
     <message>
       <location filename="../internal/app/bar.go" />
-      <location filename="../ui/qml/LocationPicker.qml" />
+      <location filename="../ui/qml/Forecast.js" />
       <source>Weather alert</source>
       <translation>मौसम चेतावनी</translation>
     </message>

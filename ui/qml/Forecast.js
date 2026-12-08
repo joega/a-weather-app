@@ -833,7 +833,12 @@ function savedLocations(v) {
             const data = row.summary;
             const summaryFields = ["temperature_c", "condition", "is_day", "fetched_at", "valid_at", "freshness", "alert_status"];
             const counted = Object.prototype.hasOwnProperty.call(data, "alert_count");
-            if (!exact(data, counted ? summaryFields.concat(["alert_count"]) : summaryFields) || (data.is_day !== null && typeof data.is_day !== "boolean") || ["fresh", "stale", "expired", "invalid_future"].indexOf(data.freshness) < 0 || ["active", "cached", "none", "unavailable", "not_supported_here"].indexOf(data.alert_status) < 0)
+            const ranked = Object.prototype.hasOwnProperty.call(data, "alert_severity");
+            if (counted)
+                summaryFields.push("alert_count");
+            if (ranked)
+                summaryFields.push("alert_severity");
+            if (!exact(data, summaryFields) || (data.is_day !== null && typeof data.is_day !== "boolean") || ["fresh", "stale", "expired", "invalid_future"].indexOf(data.freshness) < 0 || ["active", "cached", "none", "unavailable", "not_supported_here"].indexOf(data.alert_status) < 0)
                 throw Error("Invalid saved summary");
             if ((["active", "cached", "none"].indexOf(data.alert_status) >= 0 && country !== "US") || (data.alert_status === "not_supported_here" && (country === null || country === "US")))
                 throw Error("Invalid saved alert coverage");
@@ -841,6 +846,9 @@ function savedLocations(v) {
             const hasAlerts = data.alert_status === "active" || data.alert_status === "cached";
             if (hasAlerts && alertCount === 0 || !hasAlerts && alertCount !== null && alertCount !== 0)
                 throw Error("Invalid saved alert count");
+            const severity = ranked && data.alert_severity !== null ? data.alert_severity : null;
+            if (severity !== null && (!hasAlerts || ["Extreme", "Severe", "Moderate", "Minor", "Unknown"].indexOf(severity) < 0))
+                throw Error("Invalid saved alert severity");
             summary = {
                 temperature_c: optional(data.temperature_c, -150, 100),
                 condition: condition(data.condition),
@@ -849,7 +857,8 @@ function savedLocations(v) {
                 valid_at: time(data.valid_at),
                 freshness: data.freshness,
                 alert_status: data.alert_status,
-                alert_count: alertCount
+                alert_count: alertCount,
+                alert_severity: severity
             };
         }
         const zone = string(row.timezone, 100);
@@ -913,14 +922,25 @@ function savedName(row) {
 function savedUnits(row, controls) {
     return controls.units_mode === "auto" ? (row.country_code === null || row.country_code === "US" ? "F" : "C") : controls.units;
 }
+function savedAlertBadgeText(row) {
+    const summary = row && row.summary;
+    const count = summary && summary.alert_count;
+    const text = count > 1 ? qsTranslate("App", "%1 weather alerts").arg(displayNumber(count, 0)) : qsTranslate("App", "Weather alert");
+    return summary && summary.alert_severity ? qsTranslate("App", "%1 · %2").arg(qsTranslate("App", summary.alert_severity)).arg(text) : text;
+}
 function savedAlertText(row) {
-    return row && row.summary ? ({
+    const summary = row && row.summary;
+    const status = summary ? ({
             active: qsTranslate("App", "NWS alert in saved feed"),
             cached: qsTranslate("App", "Cached NWS alert"),
             none: qsTranslate("App", "No active alerts in saved NWS feed"),
             unavailable: qsTranslate("App", "Alert status unavailable"),
             not_supported_here: qsTranslate("App", "Official alerts not supported here")
-        })[row.summary.alert_status] : qsTranslate("App", "Alert status unavailable");
+        })[summary.alert_status] : qsTranslate("App", "Alert status unavailable");
+    if (!summary || ["active", "cached"].indexOf(summary.alert_status) < 0)
+        return status;
+    const severity = qsTranslate("App", "Severity: %1").arg(qsTranslate("App", summary.alert_severity || "Unknown"));
+    return qsTranslate("App", "%1 · %2").arg(status).arg(severity);
 }
 function locationErrorText(error) {
     return ({

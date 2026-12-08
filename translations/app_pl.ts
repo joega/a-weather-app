@@ -247,9 +247,14 @@ Poziom zagrożenia %3 · %4 · %5</translation>
 Suma opadów %4 · Wiatr do %5 · Porywy %6</translation>
     </message>
     <message>
-      <location filename="../ui/qml/LocationPicker.qml" />
+      <location filename="../ui/qml/Forecast.js" />
       <source>%1 weather alerts</source>
       <translation>Ostrzeżenia pogodowe %1</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/Forecast.js" />
+      <source>%1 · %2</source>
+      <translation>%1 · %2</translation>
     </message>
     <message>
       <location filename="../ui/qml/OutdoorPlanner.qml" />
@@ -3789,6 +3794,11 @@ Modelowane godziny z co najmniej 50% prawdopodobieństwem opadów.</translation>
       <translation>Poważne i ekstremalne</translation>
     </message>
     <message>
+      <location filename="../ui/qml/Forecast.js" />
+      <source>Severity: %1</source>
+      <translation>Poziom zagrożenia: %1</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/EffectsDrawer.qml" />
       <location filename="../ui/qml/ForecastShare.qml" />
       <source>Share forecast</source>
@@ -4728,7 +4738,7 @@ Spróbuj ponownie.</translation>
     </message>
     <message>
       <location filename="../internal/app/bar.go" />
-      <location filename="../ui/qml/LocationPicker.qml" />
+      <location filename="../ui/qml/Forecast.js" />
       <source>Weather alert</source>
       <translation>Ostrzeżenie pogodowe</translation>
     </message>

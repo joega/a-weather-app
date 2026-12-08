@@ -246,9 +246,14 @@ Schweregrad %3 · %4 · %5</translation>
 %4 Gesamtniederschlag · Wind bis %5 · Böen %6</translation>
     </message>
     <message>
-      <location filename="../ui/qml/LocationPicker.qml" />
+      <location filename="../ui/qml/Forecast.js" />
       <source>%1 weather alerts</source>
       <translation>Wetterwarnungen für %1</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/Forecast.js" />
+      <source>%1 · %2</source>
+      <translation>%1 · %2</translation>
     </message>
     <message>
       <location filename="../ui/qml/OutdoorPlanner.qml" />
@@ -3779,6 +3784,11 @@ Modellierte Stunden mit mindestens 50% Niederschlagswahrscheinlichkeit.</transla
       <translation>Schwer und extrem</translation>
     </message>
     <message>
+      <location filename="../ui/qml/Forecast.js" />
+      <source>Severity: %1</source>
+      <translation>Schweregrad: %1</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/EffectsDrawer.qml" />
       <location filename="../ui/qml/ForecastShare.qml" />
       <source>Share forecast</source>
@@ -4718,7 +4728,7 @@ Versuchen Sie es erneut.</translation>
     </message>
     <message>
       <location filename="../internal/app/bar.go" />
-      <location filename="../ui/qml/LocationPicker.qml" />
+      <location filename="../ui/qml/Forecast.js" />
       <source>Weather alert</source>
       <translation>Wetterwarnung</translation>
     </message>

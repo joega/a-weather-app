@@ -83,7 +83,7 @@ func Bar(state *safeio.Directory, now time.Time) M {
 	if country == "US" && alerts["status"] == "available" {
 		compact["alert_count"] = len(items)
 		if len(items) > 0 {
-			compact["alert_severity"] = barAlertSeverity(items)
+			compact["alert_severity"] = highestAlertSeverity(items)
 			label += " · " + locale.N(language, "%n alert(s)", len(items))
 		}
 		events := []string{}
@@ -113,17 +113,4 @@ func Bar(state *safeio.Directory, now time.Time) M {
 	}
 	r["tooltip"] = plainText(plainText(location["name"], 244)+" · "+condition+" · "+alertText, 256)
 	return r
-}
-
-// Only the already selected, age/expiry-filtered alerts contribute. Unknown
-// provider values stay neutral rather than implying a known high severity.
-func barAlertSeverity(items []any) string {
-	for _, severity := range []string{"Extreme", "Severe", "Moderate", "Minor"} {
-		for _, item := range items {
-			if object(item)["severity"] == severity {
-				return severity
-			}
-		}
-	}
-	return "Unknown"
 }

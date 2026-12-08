@@ -1045,5 +1045,7 @@
   "reopen the installed version before updating": "buka ulang versi terpasang sebelum memperbarui",
   "running runtime version does not match its manifest": "versi lingkungan eksekusi yang berjalan tidak cocok dengan manifesnya",
   "Compact bar display": "Tampilan bilah ringkas",
-  "Full details in the tooltip": "Detail lengkap di tooltip"
+  "Full details in the tooltip": "Detail lengkap di tooltip",
+  "%1 · %2": "%1 · %2",
+  "Severity: %1": "Tingkat keparahan: %1"
 }

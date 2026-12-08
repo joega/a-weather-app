@@ -136,7 +136,10 @@
     "ui/qml/Outdoor.js"
   ],
   "%1 weather alerts": [
-    "ui/qml/LocationPicker.qml"
+    "ui/qml/Forecast.js"
+  ],
+  "%1 · %2": [
+    "ui/qml/Forecast.js"
   ],
   "%1 · %2 to %3 · %4\nHourly precipitation: up to %5 and %6\nWind up to %7 · Gusts up to %8": [
     "ui/qml/OutdoorPlanner.qml"
@@ -2253,6 +2256,9 @@
   "Severe and extreme": [
     "ui/qml/WarningNotificationsPanel.qml"
   ],
+  "Severity: %1": [
+    "ui/qml/Forecast.js"
+  ],
   "Share forecast": [
     "ui/qml/EffectsDrawer.qml",
     "ui/qml/ForecastShare.qml"
@@ -2835,7 +2841,7 @@
   ],
   "Weather alert": [
     "internal/app/bar.go",
-    "ui/qml/LocationPicker.qml"
+    "ui/qml/Forecast.js"
   ],
   "Weather alerts": [
     "ui/qml/AlertsPanel.qml"

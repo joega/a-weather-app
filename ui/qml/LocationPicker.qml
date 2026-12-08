@@ -382,12 +382,38 @@ GlassPanel {
                             color: Tokens.secondary
                         }
                         PlainLabel {
+                            id: alertBadge
                             objectName: "savedLocationAlerts_" + placeRow.index
                             Layout.fillWidth: true
                             visible: placeRow.summary !== null && (placeRow.summary.alert_status === "active" || placeRow.summary.alert_status === "cached")
-                            text: placeRow.summary && placeRow.summary.alert_count > 1 ? I18n.t("%1 weather alerts").arg(placeRow.summary.alert_count) : I18n.t("Weather alert")
-                            color: Tokens.gold
+                            text: I18n.observe(Forecast.savedAlertBadgeText(placeRow.modelData))
+                            color: Tokens.alertColor(placeRow.summary ? placeRow.summary.alert_severity : null)
+                            wrapMode: Text.Wrap
+                            elide: Text.ElideNone
                             font.pixelSize: Tokens.fontSize(12)
+                            HoverHandler {
+                                id: alertHover
+                            }
+                            ToolTip {
+                                id: alertTooltip
+                                objectName: "savedLocationAlertTooltip_" + placeRow.index
+                                visible: alertBadge.visible && alertHover.hovered
+                                text: I18n.observe(Forecast.savedAlertText(placeRow.modelData))
+                                delay: 600
+                                padding: 10
+                                width: Math.min(implicitWidth, Tokens.fontSize(300))
+                                contentItem: PlainLabel {
+                                    text: alertTooltip.text
+                                    color: Tokens.foreground
+                                    font.pixelSize: Tokens.fontSize(13)
+                                    wrapMode: Text.Wrap
+                                }
+                                background: Rectangle {
+                                    radius: 8
+                                    color: "#162b3e"
+                                    border.color: Tokens.border
+                                }
+                            }
                         }
                         ColumnLayout {
                             Layout.fillWidth: true

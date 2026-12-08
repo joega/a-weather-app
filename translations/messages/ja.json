@@ -1045,5 +1045,7 @@
   "wrong runtime answered after restart": "再起動後に異なる実行環境が応答しました",
   "© OpenStreetMap contributors (ODbL)": "© OpenStreetMap contributors (ODbL)",
   "Compact bar display": "バーのコンパクト表示",
-  "Full details in the tooltip": "詳細はツールチップに表示"
+  "Full details in the tooltip": "詳細はツールチップに表示",
+  "%1 · %2": "%1 · %2",
+  "Severity: %1": "重大度: %1"
 }

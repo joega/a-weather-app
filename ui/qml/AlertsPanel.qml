@@ -17,7 +17,7 @@ GlassPanel {
         return alert.id || alert.event + "|" + alert.expires;
     }
     function accent(severity) {
-        return severity === "Extreme" || severity === "Severe" ? "#ffb5a7" : severity === "Moderate" ? Tokens.gold : Tokens.accent;
+        return Tokens.alertColor(severity);
     }
     function reveal(item, showDetails = false) {
         // The dashboard owns scrolling, including keyboard focus in expanded details.

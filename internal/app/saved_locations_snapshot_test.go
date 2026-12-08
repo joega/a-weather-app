@@ -66,6 +66,7 @@ func TestSavedListSnapshotUsesMetadataAndReusesPresentation(t *testing.T) {
 
 func TestSavedSummaryPresentationTimeAndWarningBoundaries(t *testing.T) {
 	summary := savedSummary(savedFixture(0))
+	delete(summary, "alert_severities")
 	delete(summary, "alert_expiries") // Exercise the prior manifest representation.
 	summary["alert_expires"] = savedRuntimeNow.Add(time.Hour).Format(time.RFC3339)
 	for _, tc := range []struct {
@@ -140,32 +141,43 @@ func TestSavedSummaryAlertCountExpiryAndIndependentFreshness(t *testing.T) {
 	alerts := object(object(profile["forecast"])["alerts"])
 	alerts["items"] = append(savedAlertRows(2, savedRuntimeNow.Add(2*time.Second)), savedAlertRows(1, savedRuntimeNow.Add(time.Hour))...)
 	alerts["items"] = append(alerts["items"].([]any), savedAlertRows(1, savedRuntimeNow.Add(-time.Second))...)
+	rows := alerts["items"].([]any)
+	object(rows[2])["severity"] = "Moderate"
+	object(rows[3])["severity"] = "Extreme" // already expired
 	summary := savedSummary(profile)
 	for _, tc := range []struct {
-		age    time.Duration
-		count  int
-		status string
+		age      time.Duration
+		count    int
+		status   string
+		severity any
 	}{
-		{0, 3, "active"},
-		{2 * time.Second, 1, "active"},
-		{16 * time.Minute, 1, "cached"},
-		{45 * time.Minute, 1, "cached"},
-		{45*time.Minute + time.Nanosecond, 0, "unavailable"},
-		{-time.Second, 0, "unavailable"},
+		{0, 3, "active", "Severe"},
+		{2 * time.Second, 1, "active", "Moderate"},
+		{16 * time.Minute, 1, "cached", "Moderate"},
+		{45 * time.Minute, 1, "cached", "Moderate"},
+		{45*time.Minute + time.Nanosecond, 0, "unavailable", nil},
+		{-time.Second, 0, "unavailable", nil},
 	} {
 		now := savedRuntimeNow.Add(tc.age)
 		deadline := now.Add(time.Minute)
 		row := savedSummaryPresentation(summary, now, &deadline)
-		if row["alert_count"] != tc.count || row["alert_status"] != tc.status {
+		if row["alert_count"] != tc.count || row["alert_status"] != tc.status || row["alert_severity"] != tc.severity {
 			t.Fatal("count/expiry/freshness mismatch", tc, row)
 		}
 		if tc.age == 0 && deadline != savedRuntimeNow.Add(2*time.Second) {
 			t.Fatal("individual expiry did not invalidate list presentation", deadline)
 		}
 	}
+	// Count-only manifests remain readable without guessing a severity.
+	legacy := savedSummary(profile)
+	delete(legacy, "alert_severities")
+	deadline := savedRuntimeNow.Add(time.Minute)
+	if row := savedSummaryPresentation(legacy, savedRuntimeNow, &deadline); row["alert_count"] != 3 || row["alert_severity"] != nil {
+		t.Fatal("legacy severity invented", row)
+	}
 	alerts["items"] = []any{}
 	summary = savedSummary(profile)
-	deadline := savedRuntimeNow.Add(time.Minute)
+	deadline = savedRuntimeNow.Add(time.Minute)
 	if row := savedSummaryPresentation(summary, savedRuntimeNow, &deadline); row["alert_status"] != "none" || row["alert_count"] != 0 {
 		t.Fatal("empty official feed count", row)
 	}

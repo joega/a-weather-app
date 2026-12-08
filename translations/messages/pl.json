@@ -1065,5 +1065,7 @@
   "reopen the installed version before updating": "otwórz zainstalowaną wersję przed aktualizacją",
   "running runtime version does not match its manifest": "wersja działającego środowiska uruchomieniowego nie pasuje do manifestu",
   "Compact bar display": "Kompaktowy widok na pasku",
-  "Full details in the tooltip": "Pełne szczegóły w podpowiedzi"
+  "Full details in the tooltip": "Pełne szczegóły w podpowiedzi",
+  "%1 · %2": "%1 · %2",
+  "Severity: %1": "Poziom zagrożenia: %1"
 }

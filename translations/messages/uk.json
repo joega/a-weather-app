@@ -1067,5 +1067,7 @@
   "wrong runtime answered after restart": "після перезапуску відповіло неправильне середовище виконання",
   "© OpenStreetMap contributors (ODbL)": "© OpenStreetMap contributors (ODbL)",
   "Compact bar display": "Компактний вигляд на панелі",
-  "Full details in the tooltip": "Усі подробиці в підказці"
+  "Full details in the tooltip": "Усі подробиці в підказці",
+  "%1 · %2": "%1 · %2",
+  "Severity: %1": "Серйозність: %1"
 }
