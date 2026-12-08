@@ -30,7 +30,10 @@ the plugin or launcher link. Keep the previous package and a backup of saved
 state until the new version is verified.
 
 The widget defaults to a compact icon and temperature, with a plain `!` for
-active alerts; hover for the full details. `◷` marks stale weather, and `?` means
+active alerts, colored like the app: yellow for Moderate, salmon for
+Severe/Extreme, and blue for Minor/Unknown. The highest known severity determines
+the color when several alerts are active. Older runtimes without severity data
+use neutral blue until updated. Hover for the full details. `◷` marks stale weather, and `?` means
 current alert status is unknown. To use full text, right-click and disable
 **Compact bar display**, or run
 `omarchy bar set a-weather-app.weather compact false --json` (`true` restores

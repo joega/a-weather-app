@@ -3,6 +3,7 @@ package buildmeta
 import (
 	"context"
 	"fmt"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -86,6 +87,8 @@ ShellRoot {
             pluginId: "a-weather-app.weather"
             moduleName: pluginId
             barSize: 30
+            barForeground: "#f0f5fc"
+            fontFamily: "monospace"
             shell: QtObject {
                 property int writes: 0
                 function updateEntryInline(id, entry) {
@@ -101,6 +104,15 @@ ShellRoot {
             bar: fixtureBar
             settings: ({projectPath: "", retained: "yes"})
         }
+        WeatherApp.AlertsPanel { id: appAlerts; visible: false }
+        function named(item, name) {
+            if (item.objectName === name) return item;
+            for (const child of item.children) {
+                const found = named(child, name);
+                if (found) return found;
+            }
+            return null;
+        }
         function testCompact() {
             const snapshot = {schema_version: 1, label: "59° · Clear · 2 alerts", tooltip: "Saved place · Clear · Flood warning", freshness: "fresh", compact: {temperature: "59°", condition: "clear", is_day: true, alert_count: 2}};
             function accept() { compactWidget.buffer = JSON.stringify(snapshot); compactWidget.acceptRead(); }
@@ -109,6 +121,23 @@ ShellRoot {
             if (!compactWidget.setCompact(false) || compactWidget.compact || compactWidget.displayLabel !== snapshot.label) throw "full text preference was not respected";
             if (!compactWidget.setCompact(true) || !compactWidget.compact || compactWidget.alertIndicator !== "!" || !compactWidget.displayLabel.endsWith(" 59°")) throw "compact display did not activate";
             if (compactWidget.tooltip !== snapshot.tooltip || fixtureBar.shell.writes !== 2) throw "compact lost details or did not persist";
+            const indicator = named(compactWidget, "weatherBarAlertIndicator");
+            const label = named(compactWidget, "weatherBarLabel");
+            if (!indicator || !label) throw "missing rendered bar text";
+            for (const severity of ["Minor", "Moderate", "Severe", "Extreme", "Unknown"]) {
+                snapshot.compact.alert_severity = severity; accept();
+                const expected = appAlerts.accent(severity);
+                if (!Qt.colorEqual(compactWidget.alertColor, expected) || !Qt.colorEqual(indicator.color, expected)) throw "bar severity differs from app: " + severity;
+                fixtureBar.vertical = true;
+                if (!Qt.colorEqual(label.color, expected)) throw "vertical bar lost severity: " + severity;
+                fixtureBar.vertical = false;
+                if (!Qt.colorEqual(label.color, fixtureBar.barForeground)) throw "horizontal forecast text was tinted";
+            }
+            for (const invalid of [undefined, null, "Critical", "#ff0000", "<img src=x>", 2, {severity: "Extreme"}]) {
+                snapshot.compact.alert_severity = invalid; accept();
+                if (!compactWidget.compact || compactWidget.alertSeverity !== "Unknown" || !Qt.colorEqual(indicator.color, appAlerts.accent("Unknown"))) throw "invalid severity did not stay neutral";
+            }
+            snapshot.compact.alert_severity = "Moderate"; accept();
             const day = compactWidget.conditionIcon();
             snapshot.compact.is_day = false; accept();
             if (compactWidget.conditionIcon() === day) throw "missing night icon";
@@ -117,7 +146,7 @@ ShellRoot {
                 if (!compactWidget.compact || !compactWidget.conditionIcon()) throw "missing condition icon";
             }
             snapshot.freshness = "stale"; snapshot.compact.alert_count = null; accept();
-            if (compactWidget.alertIndicator !== "?" || !compactWidget.displayLabel.endsWith(" ◷")) throw "compact lost uncertainty or freshness";
+            if (compactWidget.alertIndicator !== "?" || !compactWidget.displayLabel.endsWith(" ◷") || !Qt.colorEqual(compactWidget.alertColor, Commons.Color.muted)) throw "compact lost uncertainty or freshness";
             snapshot.freshness = "fresh"; snapshot.compact.alert_count = 0; accept();
             if (compactWidget.alertIndicator !== "") throw "zero alerts should not have an indicator";
             snapshot.compact.alert_count = 256; accept();
@@ -160,6 +189,12 @@ ShellRoot {
     }
 }
 `
+	uiRoot, err := filepath.Abs("../../ui/qml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	uiURL := (&url.URL{Scheme: "file", Path: filepath.ToSlash(uiRoot)}).String()
+	qml = strings.Replace(qml, "import qs.Ui as OmarchyUi\n", fmt.Sprintf("import qs.Ui as OmarchyUi\nimport %q as WeatherApp\n", uiURL), 1)
 	writeRuntimeFixture(t, filepath.Join(dir, "shell.qml"), []byte(qml), 0600)
 	for _, name := range []string{"runtime", "config", "state"} {
 		if e = os.Mkdir(filepath.Join(dir, name), 0700); e != nil {

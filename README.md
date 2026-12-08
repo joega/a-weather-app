@@ -397,9 +397,12 @@ The widget defaults to the center section; existing user placement is preserved.
 Rapid clicks are retained while the weather window closes or reopens; the final
 click determines whether the window stays open.
 The horizontal widget defaults to a compact condition icon and the selected-unit
-temperature. A plain `!` marks active alerts; hover for the saved location, full
-condition and alert details. `◷` marks stale weather, and `?` means the current
-alert status is unknown. To use full text, right-click and disable **Compact bar
+temperature. A plain `!` marks active alerts and matches the app's severity
+colors: yellow for Moderate, salmon for Severe/Extreme, and blue for Minor/Unknown.
+With several alerts, the highest known severity determines its color. Older
+runtimes without severity data use the neutral blue until the runtime is updated.
+Hover for the saved location, full condition and alert details. `◷` marks stale
+weather, and `?` means the current alert status is unknown. To use full text, right-click and disable **Compact bar
 display**, or run `omarchy bar set a-weather-app.weather compact false --json`
 (use `true` to restore compact mode). Explicit display preferences are preserved.
 An older runtime without compact data retains its full label.

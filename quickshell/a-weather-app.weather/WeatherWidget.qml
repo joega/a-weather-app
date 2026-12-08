@@ -28,6 +28,10 @@ OmarchyUi.BarWidget {
     readonly property bool compact: setting("compact", true) === true && compactWeather !== null
     readonly property bool canSetCompact: !!(barHost && barHost.shell && typeof barHost.shell.updateEntryInline === "function")
     readonly property string alertIndicator: !compact || compactWeather.alert_count === 0 ? "" : compactWeather.alert_count === null ? "?" : "!"
+    readonly property string alertSeverity: compactWeather && compactWeather.alert_count > 0 && ["Extreme", "Severe", "Moderate", "Minor", "Unknown"].indexOf(compactWeather.alert_severity) >= 0 ? compactWeather.alert_severity : "Unknown"
+    // Match AlertsPanel's severity palette, including neutral unknown severity.
+    readonly property color alertColor: !compactWeather || !(compactWeather.alert_count > 0) ? Commons.Color.muted : alertSeverity === "Extreme" || alertSeverity === "Severe" ? "#ffb5a7" : alertSeverity === "Moderate" ? "#f5d678" : "#8de4f6"
+
     readonly property string displayLabel: (vertical ? (compact ? conditionIcon() : "☁") : compact ? conditionIcon() + " " + compactWeather.temperature + (freshness === "stale" ? " ◷" : "") : label) + (updateNotice ? " ↑" : "")
     readonly property string shellLanguage: Commons.I18n.language
     readonly property var languageEnvironment: ({
@@ -583,8 +587,9 @@ OmarchyUi.BarWidget {
         Text {
             anchors.verticalCenter: parent.verticalCenter
             textFormat: Text.PlainText
+            objectName: "weatherBarLabel"
             text: root.displayLabel
-            color: root.vertical && root.compact && root.compactWeather.alert_count > 0 ? Commons.Color.urgent : root.barHost ? root.barHost.barForeground : root.barColors.text
+            color: root.vertical && root.compact && root.compactWeather.alert_count > 0 ? root.alertColor : root.barHost ? root.barHost.barForeground : root.barColors.text
             font.family: root.barHost ? root.barHost.fontFamily : "monospace"
             font.pixelSize: root.fontTokens.body
         }
@@ -592,8 +597,9 @@ OmarchyUi.BarWidget {
             visible: !root.vertical && root.alertIndicator !== ""
             anchors.verticalCenter: parent.verticalCenter
             textFormat: Text.PlainText
+            objectName: "weatherBarAlertIndicator"
             text: root.alertIndicator
-            color: root.compactWeather && root.compactWeather.alert_count > 0 ? Commons.Color.urgent : Commons.Color.muted
+            color: root.alertColor
             font.family: root.barHost ? root.barHost.fontFamily : "monospace"
             font.pixelSize: root.fontTokens.body
         }

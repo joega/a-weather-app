@@ -100,7 +100,7 @@ func TestBarFreshnessAndAlerts(t *testing.T) {
 	d := testState(t)
 	now := time.Date(2026, 9, 27, 12, 0, 0, 0, time.UTC)
 	f := appFixture(now)
-	object(f["alerts"])["items"] = []any{M{"event": "<Rain>", "effective": "2026-09-27T11:00:00Z", "expires": "2026-09-27T14:00:00Z"}}
+	object(f["alerts"])["items"] = []any{M{"event": "<Rain>", "severity": "Moderate", "effective": "2026-09-27T11:00:00Z", "expires": "2026-09-27T14:00:00Z"}}
 	if e := d.Write("forecast.json", f, weather.MaxBytes); e != nil {
 		t.Fatal(e)
 	}
@@ -114,10 +114,10 @@ func TestBarFreshnessAndAlerts(t *testing.T) {
 		}
 		compact := object(s["compact"])
 		if c.fresh == "fresh" {
-			if compact["alert_count"] != 1 || compact["condition"] != "clear" {
+			if compact["alert_count"] != 1 || compact["condition"] != "clear" || compact["alert_severity"] != "Moderate" {
 				t.Fatal("compact bar lost current alerts", s)
 			}
-		} else if compact["alert_count"] != nil {
+		} else if compact["alert_count"] != nil || compact["alert_severity"] != nil {
 			t.Fatal("compact bar treated an old alert feed as current", s)
 		}
 		if c.fresh == "stale" && !strings.Contains(stringOf(s["tooltip"]), "Stale") {
@@ -189,9 +189,54 @@ func TestBarCoverageDoesNotTrustLegacyAllClear(t *testing.T) {
 			if Bar(d, now)["tooltip"] != "New York, NY · Clear · "+expected {
 				t.Fatal("bar misrepresented country coverage", Bar(d, now))
 			}
-			count := object(Bar(d, now)["compact"])["alert_count"]
+			compact := object(Bar(d, now)["compact"])
+			if compact["alert_severity"] != nil {
+				t.Fatal("empty or unsupported coverage invented a severity", compact)
+			}
+			count := compact["alert_count"]
 			if country == "US" && count != 0 || country != "US" && count != nil {
 				t.Fatal("compact bar misrepresented alert coverage", Bar(d, now))
+			}
+		})
+	}
+}
+
+func TestBarHighestActiveAlertSeverity(t *testing.T) {
+	now := time.Date(2026, 9, 27, 12, 0, 0, 0, time.UTC)
+	for _, tc := range []struct {
+		name       string
+		severities []any
+		want       any
+	}{
+		{"no active alerts", nil, nil},
+		{"minor", []any{"Minor"}, "Minor"},
+		{"moderate", []any{"Moderate"}, "Moderate"},
+		{"severe", []any{"Severe"}, "Severe"},
+		{"extreme", []any{"Extreme"}, "Extreme"},
+		{"unknown", []any{"Unknown"}, "Unknown"},
+		{"missing", []any{nil}, "Unknown"},
+		{"unrecognized", []any{"Critical"}, "Unknown"},
+		{"moderate outranks minor", []any{"Minor", "Moderate", "Unknown"}, "Moderate"},
+		{"severe outranks moderate", []any{"Moderate", "Severe"}, "Severe"},
+		{"order independent", []any{"Extreme", "Severe", "Minor", "Moderate"}, "Extreme"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			d := testState(t)
+			f := appFixture(now)
+			items := []any{}
+			for _, severity := range tc.severities {
+				items = append(items, M{"event": "Fixture", "severity": severity, "effective": now.Add(-time.Hour).Format(time.RFC3339), "expires": now.Add(time.Hour).Format(time.RFC3339)})
+			}
+			// An expired high-severity alert must not override a current moderate one
+			// or turn a feed without active alerts into a warning.
+			items = append(items, M{"event": "Expired", "severity": "Extreme", "effective": now.Add(-time.Hour).Format(time.RFC3339), "expires": now.Add(-time.Second).Format(time.RFC3339)})
+			object(f["alerts"])["items"] = items
+			if err := d.Write("forecast.json", f, weather.MaxBytes); err != nil {
+				t.Fatal(err)
+			}
+			compact := object(Bar(d, now)["compact"])
+			if compact["alert_severity"] != tc.want || compact["alert_count"] != len(tc.severities) {
+				t.Fatalf("compact = %v; want severity %v", compact, tc.want)
 			}
 		})
 	}
