@@ -139,7 +139,8 @@
     "ui/qml/Forecast.js"
   ],
   "%1 · %2": [
-    "ui/qml/Forecast.js"
+    "ui/qml/Forecast.js",
+    "ui/qml/shell.qml"
   ],
   "%1 · %2 to %3 · %4\nHourly precipitation: up to %5 and %6\nWind up to %7 · Gusts up to %8": [
     "ui/qml/OutdoorPlanner.qml"
@@ -995,7 +996,8 @@
   ],
   "Forecast changes": [
     "ui/qml/EffectsDrawer.qml",
-    "ui/qml/ForecastChanges.qml"
+    "ui/qml/ForecastChanges.qml",
+    "ui/qml/shell.qml"
   ],
   "Forecast copied.": [
     "ui/qml/ForecastShare.qml"

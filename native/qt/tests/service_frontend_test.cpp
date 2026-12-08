@@ -2744,6 +2744,18 @@ class ServiceFrontendTest : public QObject {
         };
         auto* loader = named("forecastChangesLoader");
         QVERIFY(!loader->property("item").value<QObject*>());
+        auto* preview = qobject_cast<QQuickItem*>(named("forecastChangePreview"));
+        QVERIFY(preview && preview->isVisible());
+        QVERIFY(preview->property("text").toString().contains("2 more"));
+        activate("forecastChangePreview");
+        QTRY_VERIFY(eval("root.changesOpen && changesLoader.item!==null").toBool());
+        QVERIFY(named("forecastChangesProvenance")
+                    ->property("text")
+                    .toString()
+                    .contains("Previous viewed:"));
+        QTest::keyClick(window, Qt::Key_Escape);
+        QTRY_VERIFY(!loader->property("item").value<QObject*>());
+        QTRY_VERIFY(preview->hasActiveFocus());
         showSettingsSection("settingsExperimentalSection");
         activate("openForecastChanges");
         QTRY_VERIFY(eval("root.changesOpen && changesLoader.item!==null").toBool());

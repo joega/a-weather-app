@@ -68,6 +68,9 @@ Day details show one full date, such as **Mon, Dec 7, 2026**. Dates, clocks and
 numbers follow the selected app language and desktop locale; forecast times use
 the viewed city's timezone. Saved summaries show a localized date and regional
 clock format in each saved location's timezone.
+When a newer forecast has significant changes, select the summary below the
+forecast briefing to compare it with the previous forecast you viewed for that
+city. The details include affected hours and retrieval times.
 Keep a complete pre-update state backup for downgrades, especially to versions
 without worldwide city support.
 

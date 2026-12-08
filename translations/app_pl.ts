@@ -253,6 +253,7 @@ Suma opadów %4 · Wiatr do %5 · Porywy %6</translation>
     </message>
     <message>
       <location filename="../ui/qml/Forecast.js" />
+      <location filename="../ui/qml/shell.qml" />
       <source>%1 · %2</source>
       <translation>%1 · %2</translation>
     </message>
@@ -1693,6 +1694,7 @@ Astronomiczny (−18°): %3</translation>
     <message>
       <location filename="../ui/qml/EffectsDrawer.qml" />
       <location filename="../ui/qml/ForecastChanges.qml" />
+      <location filename="../ui/qml/shell.qml" />
       <source>Forecast changes</source>
       <translation>Zmiany prognozy</translation>
     </message>

@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import "backend"
 import "Forecast.js" as Forecast
 import "Dashboard.js" as Dashboard
+import "Changes.js" as Changes
 
 QtObject {
     id: root
@@ -1011,6 +1012,41 @@ QtObject {
                             font.pixelSize: Tokens.fontSize(18)
                             wrapMode: Text.Wrap
                             elide: Text.ElideNone
+                        }
+                        ActionButton {
+                            id: forecastChangePreview
+                            objectName: "forecastChangePreview"
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: topPadding + changeCaption.contentHeight + changeContent.spacing + changeHeadline.contentHeight + bottomPadding
+                            leftPadding: 14
+                            rightPadding: 14
+                            topPadding: 10
+                            bottomPadding: 10
+                            visible: bridge.available && bridge.changesResult !== null && bridge.changesResult.changes.length > 0
+                            text: visible ? I18n.observe(Changes.summary(bridge.changesResult, bridge.changesState, root.units)) : ""
+                            accessibleLabel: I18n.t("%1 · %2").arg(I18n.t("Forecast changes")).arg(text)
+                            onClicked: root.openChanges()
+                            contentItem: Column {
+                                id: changeContent
+                                spacing: 3
+                                PlainLabel {
+                                    id: changeCaption
+                                    width: parent.width
+                                    text: I18n.t("Forecast changes")
+                                    color: Tokens.accent
+                                    font.pixelSize: Tokens.fontSize(13)
+                                    wrapMode: Text.Wrap
+                                    elide: Text.ElideNone
+                                }
+                                PlainLabel {
+                                    id: changeHeadline
+                                    objectName: "forecastChangeHeadline"
+                                    width: parent.width
+                                    text: forecastChangePreview.text
+                                    wrapMode: Text.Wrap
+                                    elide: Text.ElideNone
+                                }
+                            }
                         }
                     }
                 }

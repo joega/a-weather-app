@@ -251,6 +251,7 @@ Issued %2
     </message>
     <message>
       <location filename="../ui/qml/Forecast.js" />
+      <location filename="../ui/qml/shell.qml" />
       <source>%1 · %2</source>
       <translation>%1 · %2</translation>
     </message>
@@ -1679,6 +1680,7 @@ Astronomical (−18°): %3</source>
     <message>
       <location filename="../ui/qml/EffectsDrawer.qml" />
       <location filename="../ui/qml/ForecastChanges.qml" />
+      <location filename="../ui/qml/shell.qml" />
       <source>Forecast changes</source>
       <translation>予報の変化</translation>
     </message>

@@ -252,6 +252,7 @@ Gravedad %3 · %4 · %5</translation>
     </message>
     <message>
       <location filename="../ui/qml/Forecast.js" />
+      <location filename="../ui/qml/shell.qml" />
       <source>%1 · %2</source>
       <translation>%1 · %2</translation>
     </message>
@@ -1686,6 +1687,7 @@ Astronómico (−18°): %3</translation>
     <message>
       <location filename="../ui/qml/EffectsDrawer.qml" />
       <location filename="../ui/qml/ForecastChanges.qml" />
+      <location filename="../ui/qml/shell.qml" />
       <source>Forecast changes</source>
       <translation>Cambios del pronóstico</translation>
     </message>

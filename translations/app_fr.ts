@@ -252,6 +252,7 @@ Précipitations totales %4 · Vent jusqu’à %5 · Rafales %6</translation>
     </message>
     <message>
       <location filename="../ui/qml/Forecast.js" />
+      <location filename="../ui/qml/shell.qml" />
       <source>%1 · %2</source>
       <translation>%1 · %2</translation>
     </message>
@@ -1686,6 +1687,7 @@ Astronomique (−18°) : %3</translation>
     <message>
       <location filename="../ui/qml/EffectsDrawer.qml" />
       <location filename="../ui/qml/ForecastChanges.qml" />
+      <location filename="../ui/qml/shell.qml" />
       <source>Forecast changes</source>
       <translation>Changements de prévision</translation>
     </message>
