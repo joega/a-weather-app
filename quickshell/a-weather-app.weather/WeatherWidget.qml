@@ -375,10 +375,10 @@ OmarchyUi.BarWidget {
         running: root.configured
         onTriggered: root.refreshSaved()
     }
-    // The helper persists the daily deadline, shared with the native app. Keep
-    // update requests separate from the weather refresh's shorter deadline.
+    // The helper shares check deadlines with the native app. Recheck sooner
+    // while a published release is waiting for its verified pin.
     Timer {
-        interval: 3600000
+        interval: root.update.state === "publishing" ? 300000 : 3600000
         repeat: true
         running: root.configured
         onTriggered: root.checkUpdates()

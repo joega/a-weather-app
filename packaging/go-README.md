@@ -29,6 +29,10 @@ the package, stop any active desktop effects and quit the app before switching
 the plugin or launcher link. Keep the previous package and a backup of saved
 state until the new version is verified.
 
+If a release is still being published, the app retries the release pin with
+fresh metadata and checks again about every five minutes while running.
+Updates require a verified repository pin and matching archive.
+
 The widget defaults to a compact icon and temperature, with a plain `!` for
 active alerts, colored like the app: yellow for Moderate, salmon for
 Severe/Extreme, and blue for Minor/Unknown. The highest known severity determines

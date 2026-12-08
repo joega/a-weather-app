@@ -168,8 +168,10 @@ settings, location, units and bar placement are retained. Effects are stopped
 during the update; choose **Live desktop** again when you want them running.
 
 The updater uses the reviewed repository release pin, archive checksum and
-runtime inventory. During the interval between GitHub publication and a pin
-update, it waits for the supported pin instead of installing an unpinned build.
+runtime inventory. If GitHub reports a newer release than the pin, the updater
+makes one fresh pin request. While publication is pending, it checks again
+about every five minutes while the app or widget is running. Installation
+requires a verified pin and matching archive.
 For Omarchy installations, it fast-forwards only this plugin's official, clean
 main checkout and checks that its pin matches the runtime being installed.
 Linked development plugins, custom branches and local edits are preserved;

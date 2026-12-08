@@ -17,9 +17,11 @@ import (
 	"github.com/joega/a-weather-app/internal/safeio"
 )
 
-// CheckInterval is the minimum interval between automatic release checks.
+// CheckInterval is the usual interval between automatic release checks.
 const CheckInterval = 24 * time.Hour
+const publishingCheckInterval = 5 * time.Minute
 const statusFile = "update-status.json"
+const releasePinURL = "https://raw.githubusercontent.com/joega/a-weather-app/main/packaging/release-lock.json"
 
 var versionPattern = regexp.MustCompile(`^v?(0)\.([1-9][0-9]*)\.(0|[1-9][0-9]*)$`)
 
@@ -193,8 +195,8 @@ func (c Config) AcknowledgeUpdate(installed string) error {
 // Save atomically persists a bounded updater notice in the private state directory.
 func (c Config) Save(s Status) error { return safeio.Write(c.StatePath+"/"+statusFile, s, 16384) }
 
-// Check serializes bar and application checks. A failed automatic check preserves
-// the last useful result and still backs off for a day; manual checks can retry.
+// Check serializes bar and application checks. Automatic checks preserve the
+// last useful result on failure and use a shorter interval during publication.
 func (c Config) Check(ctx context.Context, force bool) (Status, error) {
 	if c.Development {
 		return c.base(), nil
@@ -222,7 +224,11 @@ func (c Config) Check(ctx context.Context, force bool) (Status, error) {
 	defer lock.Close()
 	s := c.Status()
 	now := c.now()
-	if !force && s.CheckedAt > 0 && now.Sub(time.Unix(s.CheckedAt, 0)) < CheckInterval {
+	interval := CheckInterval
+	if s.State == "publishing" {
+		interval = publishingCheckInterval
+	}
+	if !force && s.CheckedAt > 0 && now.Sub(time.Unix(s.CheckedAt, 0)) < interval {
 		return s, nil
 	}
 	source := c.Source
@@ -256,7 +262,7 @@ func (c Config) Check(ctx context.Context, force bool) (Status, error) {
 		s.Available = ""
 		s.Pin = nil
 	}
-	if n, e := Compare(latest, pin.Tag); e == nil && n > 0 && cmp >= 0 {
+	if n, e := Compare(latest, c.Installed); e == nil && n > 0 && cmp >= 0 {
 		s.State = "publishing"
 		s.Message = "A new release is being prepared. It will be offered when its verified release pin is ready."
 	}
@@ -264,8 +270,8 @@ func (c Config) Check(ctx context.Context, force bool) (Status, error) {
 }
 
 // GitHubSource reads the official repository supported pin and stable release.
-// Nil Client uses a bounded client with redirects refused; injected clients
-// are responsible for equivalent timeout and redirect protections.
+// Nil Client uses a bounded HTTPS client. Injected clients are responsible for
+// equivalent timeout and redirect protections.
 type GitHubSource struct{ Client *http.Client }
 
 func (g GitHubSource) get(ctx context.Context, url string, limit int64) ([]byte, error) {
@@ -284,6 +290,7 @@ func (g GitHubSource) get(ctx context.Context, url string, limit int64) ([]byte,
 	}
 	req.Header.Set("User-Agent", "a-weather-app-updater")
 	req.Header.Set("Accept", "application/vnd.github+json")
+	req.Header.Set("Cache-Control", "no-cache")
 	resp, e := client.Do(req)
 	if e != nil {
 		return nil, e
@@ -316,22 +323,44 @@ func (g GitHubSource) Published(ctx context.Context) (Pin, string, error) {
 	if v["draft"] != false || v["prerelease"] != false || !strings.HasPrefix(tag, "v") || versionPattern.FindStringSubmatch(tag) == nil {
 		return Pin{}, "", errors.New("not a stable release")
 	}
-	raw, e = g.get(ctx, "https://raw.githubusercontent.com/joega/a-weather-app/main/packaging/release-lock.json", 4096)
+	pin, e := g.readPin(ctx, releasePinURL)
 	if e != nil {
 		return Pin{}, "", e
 	}
-	lock, e := safeio.Object(raw, 4096)
-	if e != nil || len(lock) != 4 {
-		return Pin{}, "", errors.New("invalid release pin")
-	}
-	var pin Pin
-	if json.Unmarshal(raw, &pin) != nil || pin.Validate() != nil {
-		return Pin{}, "", errors.New("invalid release pin")
-	}
-	if n, e := Compare(pin.Tag, tag); e != nil || n > 0 {
+	order, e := Compare(pin.Tag, tag)
+	if e != nil || order > 0 {
 		return Pin{}, "", errors.New("release publication is not consistent yet")
+	}
+	if order < 0 {
+		// A CDN can serve a cached main-branch response even with no-cache.
+		// Make one request with a fresh cache key, including when a previous
+		// retry happened before the new pin actually landed.
+		retryURL := releasePinURL + "?revalidate=" + strconv.FormatInt(time.Now().UnixNano(), 10)
+		if fresh, err := g.readPin(ctx, retryURL); err == nil {
+			newer, newerErr := Compare(fresh.Tag, pin.Tag)
+			published, publishedErr := Compare(fresh.Tag, tag)
+			if newerErr == nil && newer > 0 && publishedErr == nil && published <= 0 {
+				pin = fresh
+			}
+		}
 	}
 	// /latest is informational; installation is always selected by the reviewed pin.
 	// The installer must independently verify that the pin's release assets exist.
 	return pin, tag, nil
+}
+
+func (g GitHubSource) readPin(ctx context.Context, url string) (Pin, error) {
+	raw, err := g.get(ctx, url, 4096)
+	if err != nil {
+		return Pin{}, err
+	}
+	lock, err := safeio.Object(raw, 4096)
+	if err != nil || len(lock) != 4 {
+		return Pin{}, errors.New("invalid release pin")
+	}
+	var pin Pin
+	if json.Unmarshal(raw, &pin) != nil || pin.Validate() != nil {
+		return Pin{}, errors.New("invalid release pin")
+	}
+	return pin, nil
 }
