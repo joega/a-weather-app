@@ -230,6 +230,10 @@ QString NativeI18n::date(const QString& stamp, const QString& zone, const QStrin
         return forecastDayLabel(local.date(), effective, regional);
     if (kind == "forecast_date")
         return forecastDateLabel(local.date(), regional);
+    if (kind == "saved_weather_time")
+        return forecastDateLabel(local.date(), regional) + " · " +
+               regional.toString(local.time(), QLocale::ShortFormat) + " " +
+               local.timeZoneAbbreviation();
     if (kind == "day")
         return QLocale(effective).dayName(local.date().dayOfWeek(), QLocale::ShortFormat) + " " +
                regional.toString(local.date(), QLocale::ShortFormat);

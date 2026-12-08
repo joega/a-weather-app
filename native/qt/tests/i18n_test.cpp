@@ -174,6 +174,9 @@ class I18nTest : public QObject {
         QCOMPARE(controller.date("2026-12-07", "Pacific/Auckland", "forecast_date"), expected);
         QCOMPARE(controller.date("2026-12-08T00:30:00Z", "America/New_York", "forecast_date"),
                  expected);
+        QCOMPARE(controller.date("2026-12-08T00:30:00Z", "America/New_York", "saved_weather_time"),
+                 expected + " · " + QLocale(locale).toString(QTime(19, 30), QLocale::ShortFormat) +
+                     " EST");
         // Changing the UI language preserves the user's regional date format.
         controller.setPreference("fr");
         QCOMPARE(controller.date("2026-12-07", "UTC", "forecast_date"), expected);

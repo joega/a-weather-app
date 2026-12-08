@@ -707,8 +707,9 @@ location becomes Home without changing saved places or their order.
 The first chosen place becomes primary when starting from the unchosen default.
 The picker is constructed only while open; its list reuses compact summaries with
 freshness and warning coverage. Updating these summaries does not load a full
-forecast for each saved city. Summary
-timestamps use each saved location’s timezone. Missing or expired weather displays a dash.
+forecast for each saved city. Summary timestamps use the same localized date as
+day details, followed by your regional clock format and the saved city's
+timezone. Missing or expired weather displays a dash.
 The new manifest is authoritative once migration succeeds. A damaged forecast
 cache leaves its saved identity available; invalid metadata does not silently
 restore a different city from older files. Before downgrading, quit the app and

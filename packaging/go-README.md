@@ -64,8 +64,8 @@ places. Opening a city without a retained forecast needs a connection.
 Daily forecast rows use short local dates (for example, **Mon 7th** in US English).
 Day details show one full date, such as **Mon, Dec 7, 2026**. Dates, clocks and
 numbers follow the selected app language and desktop locale; forecast times use
-the viewed city's timezone. Saved-summary weather times use each saved
-location's timezone.
+the viewed city's timezone. Saved summaries show a localized date and regional
+clock format in each saved location's timezone.
 Keep a complete pre-update state backup for downgrades, especially to versions
 without worldwide city support.
 
