@@ -958,7 +958,7 @@
   "Weather service · %1": "Погодна служба · %1",
   "Weather source": "Джерело погоди",
   "Weather time unavailable": "Час погоди недоступний",
-  "Weather times use your desktop timezone.": "Погодні часи використовують часовий пояс робочого столу.",
+  "Weather times use each location’s timezone.": "Час погоди відображається в часовому поясі кожного місця.",
   "Weather unavailable": "Погода недоступна",
   "Wed": "Ср",
   "Wind": "Вітер",

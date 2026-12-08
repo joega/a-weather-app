@@ -21,37 +21,32 @@ Live desktop rain demo. [Watch the video](media/demo.mp4).
 
 ## Screenshots
 
-Forecast screenshots were captured with live weather data on October 10, 2026;
-the language-menu screenshot was captured on October 12, 2026. Conditions and
-alerts reflect those captures, not current weather.
+These current UI captures use **illustrative sample weather and alerts**, rendered
+on December 7, 2026. They show the date formats, severity colors and independent
+Home/Viewing locations; they are not live forecasts or warnings.
 
-**San Diego · weather alerts**
+**Boston · forecast, with San Diego as Home for the bar and notifications**
 
-[![San Diego forecast with weather alerts](preview.png)](preview.png)
+[![Boston sample forecast with a yellow Moderate alert and Home reminder](preview.png)](preview.png)
 
-| Boston · forecast | London · saved locations |
+| Saved locations · severity and Home/Viewing | 10-day forecast · short dates |
 | --- | --- |
-| [![Boston forecast](media/forecast-boston.png)](media/forecast-boston.png) | [![London forecast with saved-location sidebar](media/locations-london.png)](media/locations-london.png) |
+| [![Saved locations with severity colors and Home versus Viewing guidance](media/locations-current.png)](media/locations-current.png) | [![Ten-day forecast with readable ordinal dates and scaled temperature bars](media/daily-current.png)](media/daily-current.png) |
 
-| Tokyo · hourly details | Mumbai · forecast |
-| --- | --- |
-| [![Tokyo hourly forecast details](media/forecast-details-tokyo.png)](media/forecast-details-tokyo.png) | [![Mumbai forecast](media/forecast-mumbai.png)](media/forecast-mumbai.png) |
+**Day details · one full date**
+
+[![Sample day details showing a single localized full date](media/day-details-current.png)](media/day-details-current.png)
+
+The following specialized views are historical live-data captures from October
+10, 2026 (language settings: October 12). Conditions reflect those captures.
 
 | San Diego · observed radar | Mumbai · air quality |
 | --- | --- |
 | [![San Diego observed radar and playback timeline](media/radar-san-diego.png)](media/radar-san-diego.png) | [![Mumbai air-quality information](media/air-quality-mumbai.png)](media/air-quality-mumbai.png) |
 
-<table width="100%">
-  <thead>
-    <tr><th width="50%">Shanghai · language settings</th><th width="50%"></th></tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td width="50%"><a href="media/language-settings-shanghai.png"><img src="media/language-settings-shanghai.png" alt="Shanghai forecast in Simplified Chinese with Settings open and the language menu expanded" width="100%"></a></td>
-      <td width="50%"></td>
-    </tr>
-  </tbody>
-</table>
+[![Shanghai language settings](media/language-settings-shanghai.png)](media/language-settings-shanghai.png)
+
+Capture provenance and reproduction instructions are in [media/README.md](media/README.md).
 
 Select an image for full size. Use the **Locations** sidebar button in the toolbar,
 or **Ctrl+L**, to switch places. Home is the startup location and
@@ -713,7 +708,7 @@ The first chosen place becomes primary when starting from the unchosen default.
 The picker is constructed only while open; its list reuses compact summaries with
 freshness and warning coverage. Updating these summaries does not load a full
 forecast for each saved city. Summary
-timestamps use your desktop timezone. Missing or expired weather displays a dash.
+timestamps use each saved location’s timezone. Missing or expired weather displays a dash.
 The new manifest is authoritative once migration succeeds. A damaged forecast
 cache leaves its saved identity available; invalid metadata does not silently
 restore a different city from older files. Before downgrading, quit the app and

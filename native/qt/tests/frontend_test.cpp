@@ -7297,6 +7297,142 @@ class FrontendTest : public QObject {
         QVERIFY(status);
         QVERIFY(status->property("text").toString().contains("unavailable"));
     }
+    void renderDocumentationScreenshots() {
+        const QString prefix = qEnvironmentVariable("WEATHER_QT_DOC_SCREENSHOT_PREFIX");
+        if (prefix.isEmpty())
+            QSKIP("Set WEATHER_QT_DOC_SCREENSHOT_PREFIX to capture documented sample data");
+        FakeTransport transport;
+        QQmlApplicationEngine engine;
+        NativeI18n nativeLanguage(&engine, QLocale("en_US"));
+        engine.rootContext()->setContextProperty("nativeI18n", &nativeLanguage);
+        engine.setInitialProperties(
+            {{"weatherTransport", QVariant::fromValue<QObject*>(&transport)},
+             {"mapTiles", QVariant::fromValue<QObject*>(nullptr)}});
+        engine.load(QUrl("qrc:/ui/qml/shell.qml"));
+        QCOMPARE(engine.rootObjects().size(), 1);
+        auto* root = engine.rootObjects().first();
+        auto* window = root->findChild<QQuickWindow*>("weatherWindow");
+        QVERIFY(window);
+        window->resize(900, 950);
+        QTRY_VERIFY(window->isExposed());
+        auto state = metricSnapshot(1);
+        const auto saved = savedSnapshot(1, 3);
+        state["location_settings"] = saved["location_settings"];
+        state["location"] = QJsonObject{{"name", "Boston, MA"}, {"timezone", "America/New_York"}};
+        auto source = state["source"].toObject();
+        source["fetched_at"] = "2026-12-07T17:00:00Z";
+        source["freshness"] = "fresh";
+        source["age_seconds"] = 0;
+        state["source"] = source;
+        auto current = state["current"].toObject();
+        current["time"] = "2026-12-07T17:00:00Z";
+        current["temperature_c"] = 5;
+        current["apparent_temperature_c"] = 2;
+        current["condition"] = "partly_cloudy";
+        current["dew_point_c"] = -1;
+        state["current"] = current;
+        QJsonArray hours, days;
+        const int lows[] = {0, 2, 0, 4, 3, 3, 3, 3, 7, 13};
+        const int highs[] = {6, 18, 8, 9, 7, 7, 7, 11, 15, 16};
+        const int temperatures[] = {5, 6, 6, 5, 4, 3, 3, 2,  2,  1,  0,  0,
+                                    0, 1, 1, 2, 3, 5, 8, 11, 14, 16, 17, 18};
+        for (int i = 0; i < 24; ++i) {
+            auto hour = current;
+            const auto time =
+                QDateTime(QDate(2026, 12, 7), QTime(17, 0), QTimeZone::UTC).addSecs(i * 3600);
+            hour["time"] = time.toString(Qt::ISODate);
+            hour["local_date"] =
+                time.toTimeZone(QTimeZone("America/New_York")).date().toString(Qt::ISODate);
+            hour["local_hour"] = time.toTimeZone(QTimeZone("America/New_York")).toString("h AP");
+            hour["temperature_c"] = temperatures[i];
+            hour["apparent_temperature_c"] = temperatures[i] - 3;
+            hour["precipitation_probability"] = .15;
+            hours.append(hour);
+        }
+        for (int i = 0; i < 10; ++i) {
+            const auto date = QDate(2026, 12, 7).addDays(i);
+            days.append(QJsonObject{{"date", date.toString(Qt::ISODate)},
+                                    {"day_label", date.toString("ddd")},
+                                    {"condition", i % 3 ? "rain" : "partly_cloudy"},
+                                    {"low_c", lows[i]},
+                                    {"high_c", highs[i]},
+                                    {"sunrise", QJsonValue::Null},
+                                    {"sunset", QJsonValue::Null},
+                                    {"sunrise_label", "7:01 AM"},
+                                    {"sunset_label", "4:12 PM"},
+                                    {"precipitation_probability", i % 3 ? .65 : .15}});
+        }
+        state["hourly"] = hours;
+        state["daily"] = days;
+        auto atmosphere = state["atmosphere"].toObject();
+        atmosphere["sun_elevation"] = 20;
+        state["atmosphere"] = atmosphere;
+        state["alerts"] = QJsonObject{
+            {"status", "available"},
+            {"coverage", "US"},
+            {"source", "National Weather Service"},
+            {"fetched_at", "2026-12-07T17:00:00Z"},
+            {"freshness", "current"},
+            {"items", QJsonArray{QJsonObject{
+                          {"id", "documentation-sample"},
+                          {"event", "Sample weather alert"},
+                          {"headline", "Sample data for documentation"},
+                          {"severity", "Moderate"},
+                          {"urgency", "Expected"},
+                          {"expires", "2026-12-08T17:00:00Z"},
+                          {"description",
+                           "Illustrative alert only. This is not a live weather warning."}}}}};
+        auto registry = saved["saved_locations"].toObject();
+        auto rows = registry["items"].toArray();
+        for (int i = 0; i < rows.size(); ++i) {
+            auto row = rows[i].toObject();
+            row["name"] = QStringList{"San Diego, CA", "Boston, MA", "New York, NY"}[i];
+            row["label"] = "";
+            row["timezone"] = i == 0 ? "America/Los_Angeles" : "America/New_York";
+            auto summary = row["summary"].toObject();
+            summary["condition"] = i == 1 ? "partly_cloudy" : "rain";
+            summary["temperature_c"] = i == 0 ? 19 : i == 1 ? 5 : 7;
+            summary["freshness"] = "fresh";
+            summary["fetched_at"] = "2026-12-07T17:00:00Z";
+            summary["valid_at"] = "2026-12-07T17:00:00Z";
+            summary["alert_status"] = "active";
+            summary["alert_count"] = i == 0 ? 2 : 1;
+            summary["alert_severity"] = QStringList{"Severe", "Moderate", "Minor"}[i];
+            row["summary"] = summary;
+            rows[i] = row;
+        }
+        registry["items"] = rows;
+        registry["viewed"] = "place-101";
+        registry["primary_forecast_available"] = true;
+        state["saved_locations"] = registry;
+        deliver(transport, {{"version", 1}, {"event", "snapshot"}, {"snapshot", state}});
+        root->setProperty("effectsOpen", false);
+        QVERIFY(QFileInfo(prefix).absoluteDir().mkpath("."));
+        const auto capture = [&](const QString& suffix) {
+            QTest::qWait(180);
+            return window->grabWindow().save(prefix + suffix + ".png");
+        };
+        QVERIFY(capture("-forecast"));
+        evaluate(engine, root, "openLocations()");
+        QTRY_VERIFY(shellItem(root, "savedLocationRoles"));
+        QVERIFY(capture("-locations"));
+        root->setProperty("locationsOpen", false);
+        window->resize(700, 850);
+        auto* scroll = root->findChild<QQuickItem*>("forecastScroll");
+        QVERIFY(scroll);
+        auto* flick = scroll->property("contentItem").value<QQuickItem*>();
+        QVERIFY(flick);
+        QTRY_VERIFY(visualItem(window->contentItem(), "forecastDay_0"));
+        auto* day = visualItem(window->contentItem(), "forecastDay_0");
+        const auto dayTop =
+            day->mapToItem(flick, QPointF()).y() + flick->property("contentY").toReal();
+        flick->setProperty("contentY", qMax(0.0, dayTop - 65));
+        QVERIFY(capture("-dates"));
+        evaluate(engine, root, "details.showDay(root.days[0])");
+        QTRY_VERIFY(root->findChild<QObject*>("forecastDetails")->property("visible").toBool());
+        QVERIFY(capture("-day"));
+        window->hide();
+    }
     void renderPointMetricsScreenshots() {
         const QString prefix = qEnvironmentVariable("WEATHER_QT_METRICS_SCREENSHOT_PREFIX");
         if (prefix.isEmpty())

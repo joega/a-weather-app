@@ -948,7 +948,7 @@
   "Weather service · %1": "मौसम सेवा · %1",
   "Weather source": "मौसम का स्रोत",
   "Weather time unavailable": "मौसम का समय उपलब्ध नहीं",
-  "Weather times use your desktop timezone.": "मौसम के समय आपके डेस्कटॉप के समय क्षेत्र में हैं।",
+  "Weather times use each location’s timezone.": "मौसम का समय हर स्थान के समय क्षेत्र के अनुसार है।",
   "Weather unavailable": "मौसम उपलब्ध नहीं",
   "Wed": "बुध",
   "Wind": "हवा",

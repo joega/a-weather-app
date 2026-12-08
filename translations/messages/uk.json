@@ -1071,5 +1071,6 @@
   "%1 · %2": "%1 · %2",
   "Severity: %1": "Серйозність: %1",
   "Home opens at startup and supplies the bar and notifications. Viewing controls the forecast and Live desktop.": "Домівка відкривається під час запуску та надає погоду для панелі й сповіщень. Місце, яке ви переглядаєте, визначає прогноз і живий робочий стіл.",
-  "Bar and notifications use Home: %1": "Панель і сповіщення використовують Домівку: %1"
+  "Bar and notifications use Home: %1": "Панель і сповіщення використовують Домівку: %1",
+  "Weather times use each location’s timezone.": "Час погоди відображається в часовому поясі кожного місця."
 }

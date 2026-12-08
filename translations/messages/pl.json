@@ -1069,5 +1069,6 @@
   "%1 · %2": "%1 · %2",
   "Severity: %1": "Poziom zagrożenia: %1",
   "Home opens at startup and supplies the bar and notifications. Viewing controls the forecast and Live desktop.": "Dom otwiera się przy uruchomieniu i dostarcza pogodę dla paska oraz powiadomień. Oglądana lokalizacja określa prognozę i efekty pulpitu.",
-  "Bar and notifications use Home: %1": "Pasek i powiadomienia używają lokalizacji Dom: %1"
+  "Bar and notifications use Home: %1": "Pasek i powiadomienia używają lokalizacji Dom: %1",
+  "Weather times use each location’s timezone.": "Godziny pogody są wyświetlane w strefie czasowej każdej lokalizacji."
 }

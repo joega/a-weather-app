@@ -4870,8 +4870,8 @@ Try again.</source>
     </message>
     <message>
       <location filename="../ui/qml/LocationPicker.qml" />
-      <source>Weather times use your desktop timezone.</source>
-      <translation>मौसम के समय आपके डेस्कटॉप के समय क्षेत्र में हैं।</translation>
+      <source>Weather times use each location’s timezone.</source>
+      <translation>मौसम का समय हर स्थान के समय क्षेत्र के अनुसार है।</translation>
     </message>
     <message>
       <location filename="../internal/app/bar.go" />

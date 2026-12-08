@@ -938,7 +938,7 @@
   "Weather service · %1": "날씨 서비스 · %1",
   "Weather source": "날씨 출처",
   "Weather time unavailable": "날씨 시각을 사용할 수 없음",
-  "Weather times use your desktop timezone.": "날씨 시각은 데스크톱 시간대를 사용합니다.",
+  "Weather times use each location’s timezone.": "날씨 시간은 각 위치의 시간대를 사용합니다.",
   "Weather unavailable": "날씨를 사용할 수 없음",
   "Wed": "수",
   "Wind": "바람",

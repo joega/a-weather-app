@@ -634,7 +634,7 @@ GlassPanel {
         PlainLabel {
             Layout.fillWidth: true
             visible: root.page === "saved"
-            text: I18n.t("Weather times use your desktop timezone.")
+            text: I18n.t("Weather times use each location’s timezone.")
             color: Tokens.secondary
             wrapMode: Text.Wrap
             elide: Text.ElideNone

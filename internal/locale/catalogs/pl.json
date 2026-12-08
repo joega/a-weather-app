@@ -958,7 +958,7 @@
   "Weather service · %1": "Usługa pogody · %1",
   "Weather source": "Źródło pogody",
   "Weather time unavailable": "Czas pogody niedostępny",
-  "Weather times use your desktop timezone.": "Godziny pogody używają strefy czasowej pulpitu.",
+  "Weather times use each location’s timezone.": "Godziny pogody są wyświetlane w strefie czasowej każdej lokalizacji.",
   "Weather unavailable": "Pogoda niedostępna",
   "Wed": "śr",
   "Wind": "Wiatr",

@@ -4860,8 +4860,8 @@ Coba lagi.</translation>
     </message>
     <message>
       <location filename="../ui/qml/LocationPicker.qml" />
-      <source>Weather times use your desktop timezone.</source>
-      <translation>Waktu cuaca memakai zona waktu desktop Anda.</translation>
+      <source>Weather times use each location’s timezone.</source>
+      <translation>Waktu cuaca menggunakan zona waktu setiap lokasi.</translation>
     </message>
     <message>
       <location filename="../internal/app/bar.go" />

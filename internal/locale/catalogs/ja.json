@@ -938,7 +938,7 @@
   "Weather service · %1": "天気サービス · %1",
   "Weather source": "天気の提供元",
   "Weather time unavailable": "天気の時刻情報なし",
-  "Weather times use your desktop timezone.": "天気の時刻にはデスクトップのタイムゾーンを使用します。",
+  "Weather times use each location’s timezone.": "天気の時刻は各場所のタイムゾーンで表示されます。",
   "Weather unavailable": "天気を取得できません",
   "Wed": "水",
   "Wind": "風",

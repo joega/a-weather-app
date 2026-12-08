@@ -4870,8 +4870,8 @@ Versuchen Sie es erneut.</translation>
     </message>
     <message>
       <location filename="../ui/qml/LocationPicker.qml" />
-      <source>Weather times use your desktop timezone.</source>
-      <translation>Wetterzeiten verwenden die Zeitzone Ihres Desktops.</translation>
+      <source>Weather times use each location’s timezone.</source>
+      <translation>Wetterzeiten verwenden die Zeitzone des jeweiligen Ortes.</translation>
     </message>
     <message>
       <location filename="../internal/app/bar.go" />

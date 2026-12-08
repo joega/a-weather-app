@@ -938,7 +938,7 @@
   "Weather service · %1": "Layanan cuaca · %1",
   "Weather source": "Sumber cuaca",
   "Weather time unavailable": "Waktu cuaca tidak tersedia",
-  "Weather times use your desktop timezone.": "Waktu cuaca memakai zona waktu desktop Anda.",
+  "Weather times use each location’s timezone.": "Waktu cuaca menggunakan zona waktu setiap lokasi.",
   "Weather unavailable": "Cuaca tidak tersedia",
   "Wed": "Rab",
   "Wind": "Angin",

@@ -46,10 +46,28 @@ directories writable by other users, and symlinks are refused. Saved weather and
 preserved. This app update requires no reboot.
 Startup migrates older location state into `saved-locations.json`, retaining the
 original files unchanged for rollback. The manifest becomes authoritative; saved
-forecast caches are bounded and loaded only for active cities. The saved-city
-picker is under development; current city selection still changes the primary
-place used by the bar and desktop effects. Keep a complete pre-update state
-backup for downgrades, especially to versions without worldwide city support.
+forecast caches are bounded and loaded only for active cities. Open **Locations**
+(or **Ctrl+L**) to switch between up to 20 saved places. **Home** opens at startup
+and supplies the bar and background notifications. **Viewing** controls the
+forecast window and Live desktop; browsing another city keeps Home unchanged.
+When these differ, the forecast header names the Home used by the bar and
+notifications. Use the sidebar's sliders icon to add, rename, reorder, remove,
+or set a place as Home. Home stays first; choose another Home before removing it.
+
+Saved-location alert badges show the highest unexpired severity: yellow for
+Moderate, salmon for Severe/Extreme, and blue for Minor/Unknown. Hover for alert
+status and severity. Cached alerts retain their freshness label in the tooltip;
+unknown or unsupported coverage is not an all-clear. Full forecasts are retained
+for up to four cities; compact summaries can remain available for other saved
+places. Opening a city without a retained forecast needs a connection.
+
+Daily forecast rows use short local dates (for example, **Mon 7th** in US English).
+Day details show one full date, such as **Mon, Dec 7, 2026**. Dates, clocks and
+numbers follow the selected app language and desktop locale; forecast times use
+the viewed city's timezone. Saved-summary weather times use each saved
+location's timezone.
+Keep a complete pre-update state backup for downgrades, especially to versions
+without worldwide city support.
 
 Desktop effects require a compatible Hyprland build and explicit activation in
 Settings. If effects are unavailable after a compositor update, the forecast

@@ -4880,8 +4880,8 @@ Spróbuj ponownie.</translation>
     </message>
     <message>
       <location filename="../ui/qml/LocationPicker.qml" />
-      <source>Weather times use your desktop timezone.</source>
-      <translation>Godziny pogody używają strefy czasowej pulpitu.</translation>
+      <source>Weather times use each location’s timezone.</source>
+      <translation>Godziny pogody są wyświetlane w strefie czasowej każdej lokalizacji.</translation>
     </message>
     <message>
       <location filename="../internal/app/bar.go" />

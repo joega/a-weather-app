@@ -948,7 +948,7 @@
   "Weather service · %1": "Weather service · %1",
   "Weather source": "Weather source",
   "Weather time unavailable": "Weather time unavailable",
-  "Weather times use your desktop timezone.": "Weather times use your desktop timezone.",
+  "Weather times use each location’s timezone.": "Weather times use each location’s timezone.",
   "Weather unavailable": "Weather unavailable",
   "Wed": "Wed",
   "Wind": "Wind",

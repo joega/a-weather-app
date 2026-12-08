@@ -1049,5 +1049,6 @@
   "%1 · %2": "%1 · %2",
   "Severity: %1": "Tingkat keparahan: %1",
   "Home opens at startup and supplies the bar and notifications. Viewing controls the forecast and Live desktop.": "Rumah dibuka saat aplikasi dimulai dan menyediakan cuaca untuk bilah dan notifikasi. Lokasi yang dilihat menentukan prakiraan dan desktop langsung.",
-  "Bar and notifications use Home: %1": "Bilah dan notifikasi menggunakan Rumah: %1"
+  "Bar and notifications use Home: %1": "Bilah dan notifikasi menggunakan Rumah: %1",
+  "Weather times use each location’s timezone.": "Waktu cuaca menggunakan zona waktu setiap lokasi."
 }

@@ -1049,5 +1049,6 @@
   "%1 · %2": "%1 · %2",
   "Severity: %1": "심각도: %1",
   "Home opens at startup and supplies the bar and notifications. Viewing controls the forecast and Live desktop.": "시작 시 홈이 열리며 표시줄과 알림에 홈의 날씨가 사용됩니다. 보고 있는 위치는 예보와 라이브 데스크톱에 사용됩니다.",
-  "Bar and notifications use Home: %1": "표시줄과 알림에 사용하는 홈: %1"
+  "Bar and notifications use Home: %1": "표시줄과 알림에 사용하는 홈: %1",
+  "Weather times use each location’s timezone.": "날씨 시간은 각 위치의 시간대를 사용합니다."
 }

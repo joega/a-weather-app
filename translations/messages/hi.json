@@ -1061,5 +1061,6 @@
   "%1 · %2": "%1 · %2",
   "Severity: %1": "गंभीरता: %1",
   "Home opens at startup and supplies the bar and notifications. Viewing controls the forecast and Live desktop.": "शुरू होने पर होम खुलता है और बार तथा सूचनाओं के लिए मौसम देता है। देखा जा रहा स्थान पूर्वानुमान और लाइव डेस्कटॉप तय करता है।",
-  "Bar and notifications use Home: %1": "बार और सूचनाएँ होम का उपयोग करते हैं: %1"
+  "Bar and notifications use Home: %1": "बार और सूचनाएँ होम का उपयोग करते हैं: %1",
+  "Weather times use each location’s timezone.": "मौसम का समय हर स्थान के समय क्षेत्र के अनुसार है।"
 }

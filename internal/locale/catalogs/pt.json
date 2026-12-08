@@ -948,7 +948,7 @@
   "Weather service · %1": "Serviço meteorológico · %1",
   "Weather source": "Fonte meteorológica",
   "Weather time unavailable": "Hora meteorológica indisponível",
-  "Weather times use your desktop timezone.": "Os horários meteorológicos usam o fuso da área de trabalho.",
+  "Weather times use each location’s timezone.": "Os horários do tempo usam o fuso horário de cada local.",
   "Weather unavailable": "Tempo indisponível",
   "Wed": "qua",
   "Wind": "Vento",

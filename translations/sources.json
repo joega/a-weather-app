@@ -2925,7 +2925,7 @@
   "Weather time unavailable": [
     "ui/qml/LocationPicker.qml"
   ],
-  "Weather times use your desktop timezone.": [
+  "Weather times use each location’s timezone.": [
     "ui/qml/LocationPicker.qml"
   ],
   "Weather unavailable": [

@@ -948,7 +948,7 @@
   "Weather service · %1": "Wetterdienst · %1",
   "Weather source": "Wetterquelle",
   "Weather time unavailable": "Wetterzeit nicht verfügbar",
-  "Weather times use your desktop timezone.": "Wetterzeiten verwenden die Zeitzone Ihres Desktops.",
+  "Weather times use each location’s timezone.": "Wetterzeiten verwenden die Zeitzone des jeweiligen Ortes.",
   "Weather unavailable": "Wetter nicht verfügbar",
   "Wed": "Mi",
   "Wind": "Wind",

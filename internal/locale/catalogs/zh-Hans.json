@@ -938,7 +938,7 @@
   "Weather service · %1": "天气服务 · %1",
   "Weather source": "天气来源",
   "Weather time unavailable": "天气时间不可用",
-  "Weather times use your desktop timezone.": "天气时间使用桌面时区。",
+  "Weather times use each location’s timezone.": "天气时间使用各位置的时区。",
   "Weather unavailable": "天气不可用",
   "Wed": "周三",
   "Wind": "风",
