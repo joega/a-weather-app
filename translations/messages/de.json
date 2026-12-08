@@ -1057,5 +1057,7 @@
   "Compact bar display": "Kompakte Leistenanzeige",
   "Full details in the tooltip": "Alle Details im Tooltip",
   "%1 · %2": "%1 · %2",
-  "Severity: %1": "Schweregrad: %1"
+  "Severity: %1": "Schweregrad: %1",
+  "Home opens at startup and supplies the bar and notifications. Viewing controls the forecast and Live desktop.": "Zuhause wird beim Start geöffnet und liefert das Wetter für die Leiste und Benachrichtigungen. Der angezeigte Ort bestimmt die Vorhersage und den Live-Desktop.",
+  "Bar and notifications use Home: %1": "Leiste und Benachrichtigungen verwenden Zuhause: %1"
 }

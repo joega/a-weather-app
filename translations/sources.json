@@ -450,6 +450,9 @@
   "Back to top": [
     "ui/qml/shell.qml"
   ],
+  "Bar and notifications use Home: %1": [
+    "ui/qml/shell.qml"
+  ],
   "Browse 30 days before or after today": [
     "ui/qml/AstronomyDetails.qml"
   ],
@@ -1124,6 +1127,9 @@
     "ui/qml/ForecastChanges.qml"
   ],
   "Home": [
+    "ui/qml/LocationPicker.qml"
+  ],
+  "Home opens at startup and supplies the bar and notifications. Viewing controls the forecast and Live desktop.": [
     "ui/qml/LocationPicker.qml"
   ],
   "Home stays first. Choose another Home to remove this location.": [

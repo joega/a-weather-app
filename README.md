@@ -705,7 +705,9 @@ or choose **Set as Home**. Select the icon again to finish editing.
 There is one automatically saved list; weather timestamps describe the
 forecast, not saved sets. Each app startup opens Home. Browsing or adding a city
 keeps Home unchanged; the bar and background notifications follow Home, while
-Live desktop follows the viewed city. Removing Home requires an explicit replacement. The existing primary
+Live desktop follows the viewed city. The sidebar explains both roles; when viewing
+another city, the forecast header names the Home location used by the bar and
+notifications. Removing Home requires an explicit replacement. The existing primary
 location becomes Home without changing saved places or their order.
 The first chosen place becomes primary when starting from the unchosen default.
 The picker is constructed only while open; its list reuses compact summaries with

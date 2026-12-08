@@ -795,6 +795,11 @@ Fino a %3 · %4</translation>
       <translation>Torna in alto</translation>
     </message>
     <message>
+      <location filename="../ui/qml/shell.qml" />
+      <source>Bar and notifications use Home: %1</source>
+      <translation>La barra e le notifiche usano Casa: %1</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/AstronomyDetails.qml" />
       <source>Browse 30 days before or after today</source>
       <translation>Esplora 30 giorni prima o dopo oggi</translation>
@@ -1910,6 +1915,11 @@ Astronomico (−18°): %3</translation>
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>Home</source>
       <translation>Casa</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Home opens at startup and supplies the bar and notifications. Viewing controls the forecast and Live desktop.</source>
+      <translation>Casa si apre all’avvio e fornisce il meteo della barra e delle notifiche. Il luogo visualizzato determina le previsioni e il desktop animato.</translation>
     </message>
     <message>
       <location filename="../ui/qml/LocationPicker.qml" />

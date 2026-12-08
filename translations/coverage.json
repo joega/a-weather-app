@@ -1,6 +1,6 @@
 {
   "en": {
-    "translated": 1022,
+    "translated": 1024,
     "missing": [],
     "obsolete": [],
     "identical_source": [
@@ -141,6 +141,7 @@
       "Available precipitation chances reach %1 (%2).",
       "Back to locations",
       "Back to top",
+      "Bar and notifications use Home: %1",
       "Browse 30 days before or after today",
       "Cached NWS alert",
       "Cached alert feed · checking for updates…",
@@ -354,6 +355,7 @@
       "Highlights show larger revisions in matching forecast hours. Smaller changes may still matter. Precipitation windows describe modeled hours, not exact onset times. Retrieval times are when this app obtained the data. These comparisons do not measure forecast accuracy.",
       "History could not be saved. This comparison is available for this session; it may be lost after restarting.",
       "Home",
+      "Home opens at startup and supplies the bar and notifications. Viewing controls the forecast and Live desktop.",
       "Home stays first. Choose another Home to remove this location.",
       "Home · %1",
       "Hourly data unavailable",
@@ -1019,7 +1021,7 @@
     ]
   },
   "es": {
-    "translated": 1022,
+    "translated": 1024,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1058,7 +1060,7 @@
     ]
   },
   "fr": {
-    "translated": 1022,
+    "translated": 1024,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1108,7 +1110,7 @@
     ]
   },
   "de": {
-    "translated": 1022,
+    "translated": 1024,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1165,7 +1167,7 @@
     ]
   },
   "pt": {
-    "translated": 1022,
+    "translated": 1024,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1208,7 +1210,7 @@
     ]
   },
   "ja": {
-    "translated": 1022,
+    "translated": 1024,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1234,7 +1236,7 @@
     ]
   },
   "zh-Hans": {
-    "translated": 1022,
+    "translated": 1024,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1260,7 +1262,7 @@
     ]
   },
   "zh-Hant": {
-    "translated": 1022,
+    "translated": 1024,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1286,7 +1288,7 @@
     ]
   },
   "uk": {
-    "translated": 1022,
+    "translated": 1024,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1317,7 +1319,7 @@
     ]
   },
   "hi": {
-    "translated": 1022,
+    "translated": 1024,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1348,7 +1350,7 @@
     ]
   },
   "it": {
-    "translated": 1022,
+    "translated": 1024,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1390,7 +1392,7 @@
     ]
   },
   "ko": {
-    "translated": 1022,
+    "translated": 1024,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1417,7 +1419,7 @@
     ]
   },
   "id": {
-    "translated": 1022,
+    "translated": 1024,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1461,7 +1463,7 @@
     ]
   },
   "pl": {
-    "translated": 1022,
+    "translated": 1024,
     "missing": [],
     "obsolete": [
       " AM",

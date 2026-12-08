@@ -802,6 +802,11 @@ Do %3 · %4</translation>
       <translation>Wróć na górę</translation>
     </message>
     <message>
+      <location filename="../ui/qml/shell.qml" />
+      <source>Bar and notifications use Home: %1</source>
+      <translation>Pasek i powiadomienia używają lokalizacji Dom: %1</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/AstronomyDetails.qml" />
       <source>Browse 30 days before or after today</source>
       <translation>Przeglądaj 30 dni przed lub po dzisiaj</translation>
@@ -1918,6 +1923,11 @@ Astronomiczny (−18°): %3</translation>
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>Home</source>
       <translation>Dom</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Home opens at startup and supplies the bar and notifications. Viewing controls the forecast and Live desktop.</source>
+      <translation>Dom otwiera się przy uruchomieniu i dostarcza pogodę dla paska oraz powiadomień. Oglądana lokalizacja określa prognozę i efekty pulpitu.</translation>
     </message>
     <message>
       <location filename="../ui/qml/LocationPicker.qml" />

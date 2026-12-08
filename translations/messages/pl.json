@@ -1067,5 +1067,7 @@
   "Compact bar display": "Kompaktowy widok na pasku",
   "Full details in the tooltip": "Pełne szczegóły w podpowiedzi",
   "%1 · %2": "%1 · %2",
-  "Severity: %1": "Poziom zagrożenia: %1"
+  "Severity: %1": "Poziom zagrożenia: %1",
+  "Home opens at startup and supplies the bar and notifications. Viewing controls the forecast and Live desktop.": "Dom otwiera się przy uruchomieniu i dostarcza pogodę dla paska oraz powiadomień. Oglądana lokalizacja określa prognozę i efekty pulpitu.",
+  "Bar and notifications use Home: %1": "Pasek i powiadomienia używają lokalizacji Dom: %1"
 }

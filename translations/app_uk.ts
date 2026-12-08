@@ -802,6 +802,11 @@ Until %3 · %4</source>
       <translation>Нагору</translation>
     </message>
     <message>
+      <location filename="../ui/qml/shell.qml" />
+      <source>Bar and notifications use Home: %1</source>
+      <translation>Панель і сповіщення використовують Домівку: %1</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/AstronomyDetails.qml" />
       <source>Browse 30 days before or after today</source>
       <translation>Переглядати до 30 днів до або після сьогодні</translation>
@@ -1918,6 +1923,11 @@ Astronomical (−18°): %3</source>
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>Home</source>
       <translation>Головне місце</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Home opens at startup and supplies the bar and notifications. Viewing controls the forecast and Live desktop.</source>
+      <translation>Домівка відкривається під час запуску та надає погоду для панелі й сповіщень. Місце, яке ви переглядаєте, визначає прогноз і живий робочий стіл.</translation>
     </message>
     <message>
       <location filename="../ui/qml/LocationPicker.qml" />

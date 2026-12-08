@@ -3392,12 +3392,36 @@ class FrontendTest : public QObject {
         };
         publish();
         root->setProperty("effectsOpen", false);
+        auto* homeContext = shellItem(root, "homeWeatherContext");
+        QVERIFY(homeContext);
+        QVERIFY(!homeContext->isVisible());
+        registry["viewed"] = "place-101";
+        state["snapshot_revision"] = 2;
+        publish();
+        QTRY_VERIFY(homeContext->isVisible());
+        QCOMPARE(homeContext->property("text").toString(),
+                 QString("Bar and notifications use Home: Home"));
+        registry["primary"] = "place-102";
+        state["snapshot_revision"] = 3;
+        publish();
+        QTRY_COMPARE(homeContext->property("text").toString(),
+                     QString("Bar and notifications use Home: City 2"));
+        QCOMPARE(evaluate(engine, root, "root.savedLocations.viewed").toString(),
+                 QString("place-101"));
+        registry["primary"] = "place-100";
+        state["snapshot_revision"] = 4;
+        publish();
         evaluate(engine, root, "openLocations()");
         auto* loader = root->findChild<QQuickItem*>("locationPickerLoader");
         QVERIFY(loader);
         QTRY_VERIFY(loader->property("item").value<QObject*>());
         auto* picker = qobject_cast<QQuickItem*>(loader->property("item").value<QObject*>());
         QVERIFY(picker);
+        auto* roles = visualItem(picker, "savedLocationRoles");
+        QVERIFY(roles);
+        QVERIFY(roles->isVisible());
+        QVERIFY(roles->property("text").toString().contains("Viewing controls the forecast"));
+        QVERIFY(!roles->property("truncated").toBool());
         const auto badge = [&](int index) {
             return visualItem(picker, QString("savedLocationAlerts_%1").arg(index));
         };
@@ -3425,14 +3449,14 @@ class FrontendTest : public QObject {
         QVERIFY(accessible);
         QVERIFY(accessible->text(QAccessible::Name).contains("Severity: Severe"));
         // Count changes arrive as ordinary snapshots, without reopening Locations.
-        state["snapshot_revision"] = 2;
+        state["snapshot_revision"] = 5;
         updateAlert(1, "active", 1);
         updateAlert(3, "unavailable", 0);
         publish();
         QTRY_COMPARE(badge(1)->property("text").toString(), QString("Severe · Weather alert"));
         QVERIFY(badge(1)->isVisible());
         QVERIFY(!badge(3)->isVisible());
-        state["snapshot_revision"] = 3;
+        state["snapshot_revision"] = 6;
         updateAlert(1, "none", 0);
         auto unavailable = rows[3].toObject();
         unavailable["summary"] = QJsonValue::Null;
@@ -3442,7 +3466,7 @@ class FrontendTest : public QObject {
         QVERIFY(!badge(3)->isVisible());
         // An older service can report an alert without a count; retain a plain
         // badge rather than inventing a number or leaking a cache-status label.
-        state["snapshot_revision"] = 4;
+        state["snapshot_revision"] = 7;
         auto legacy = rows[2].toObject();
         auto legacySummary = legacy["summary"].toObject();
         legacySummary.remove("alert_count");

@@ -795,6 +795,11 @@ Jusqu’à %3 · %4</translation>
       <translation>Retour en haut</translation>
     </message>
     <message>
+      <location filename="../ui/qml/shell.qml" />
+      <source>Bar and notifications use Home: %1</source>
+      <translation>La barre et les notifications utilisent le domicile : %1</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/AstronomyDetails.qml" />
       <source>Browse 30 days before or after today</source>
       <translation>Parcourir les 30 jours avant ou après aujourd’hui</translation>
@@ -1910,6 +1915,11 @@ Astronomique (−18°) : %3</translation>
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>Home</source>
       <translation>Domicile</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Home opens at startup and supplies the bar and notifications. Viewing controls the forecast and Live desktop.</source>
+      <translation>Le domicile s’ouvre au démarrage et fournit la météo de la barre et des notifications. Le lieu affiché détermine les prévisions et le bureau animé.</translation>
     </message>
     <message>
       <location filename="../ui/qml/LocationPicker.qml" />

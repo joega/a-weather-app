@@ -788,6 +788,11 @@ Hingga %3 · %4</translation>
       <translation>Kembali ke atas</translation>
     </message>
     <message>
+      <location filename="../ui/qml/shell.qml" />
+      <source>Bar and notifications use Home: %1</source>
+      <translation>Bilah dan notifikasi menggunakan Rumah: %1</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/AstronomyDetails.qml" />
       <source>Browse 30 days before or after today</source>
       <translation>Jelajahi 30 hari sebelum atau sesudah hari ini</translation>
@@ -1902,6 +1907,11 @@ Astronomis (−18°): %3</translation>
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>Home</source>
       <translation>Rumah</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Home opens at startup and supplies the bar and notifications. Viewing controls the forecast and Live desktop.</source>
+      <translation>Rumah dibuka saat aplikasi dimulai dan menyediakan cuaca untuk bilah dan notifikasi. Lokasi yang dilihat menentukan prakiraan dan desktop langsung.</translation>
     </message>
     <message>
       <location filename="../ui/qml/LocationPicker.qml" />

@@ -1057,5 +1057,7 @@
   "Compact bar display": "Exibição compacta na barra",
   "Full details in the tooltip": "Detalhes completos na dica de ferramenta",
   "%1 · %2": "%1 · %2",
-  "Severity: %1": "Gravidade: %1"
+  "Severity: %1": "Gravidade: %1",
+  "Home opens at startup and supplies the bar and notifications. Viewing controls the forecast and Live desktop.": "Início abre ao iniciar e fornece o tempo da barra e das notificações. O local em visualização controla a previsão e a área de trabalho ao vivo.",
+  "Bar and notifications use Home: %1": "A barra e as notificações usam Início: %1"
 }

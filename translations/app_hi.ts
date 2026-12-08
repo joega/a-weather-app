@@ -795,6 +795,11 @@ Until %3 · %4</source>
       <translation>ऊपर जाएँ</translation>
     </message>
     <message>
+      <location filename="../ui/qml/shell.qml" />
+      <source>Bar and notifications use Home: %1</source>
+      <translation>बार और सूचनाएँ होम का उपयोग करते हैं: %1</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/AstronomyDetails.qml" />
       <source>Browse 30 days before or after today</source>
       <translation>आज से 30 दिन पहले या बाद तक देखें</translation>
@@ -1910,6 +1915,11 @@ Astronomical (−18°): %3</source>
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>Home</source>
       <translation>मुख्य स्थान</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Home opens at startup and supplies the bar and notifications. Viewing controls the forecast and Live desktop.</source>
+      <translation>शुरू होने पर होम खुलता है और बार तथा सूचनाओं के लिए मौसम देता है। देखा जा रहा स्थान पूर्वानुमान और लाइव डेस्कटॉप तय करता है।</translation>
     </message>
     <message>
       <location filename="../ui/qml/LocationPicker.qml" />

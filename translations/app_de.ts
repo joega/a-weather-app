@@ -795,6 +795,11 @@ Bis %3 · %4</translation>
       <translation>Nach oben</translation>
     </message>
     <message>
+      <location filename="../ui/qml/shell.qml" />
+      <source>Bar and notifications use Home: %1</source>
+      <translation>Leiste und Benachrichtigungen verwenden Zuhause: %1</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/AstronomyDetails.qml" />
       <source>Browse 30 days before or after today</source>
       <translation>30 Tage vor oder nach heute ansehen</translation>
@@ -1910,6 +1915,11 @@ Astronomische Dämmerung (−18°): %3</translation>
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>Home</source>
       <translation>Heimatort</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Home opens at startup and supplies the bar and notifications. Viewing controls the forecast and Live desktop.</source>
+      <translation>Zuhause wird beim Start geöffnet und liefert das Wetter für die Leiste und Benachrichtigungen. Der angezeigte Ort bestimmt die Vorhersage und den Live-Desktop.</translation>
     </message>
     <message>
       <location filename="../ui/qml/LocationPicker.qml" />

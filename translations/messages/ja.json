@@ -1047,5 +1047,7 @@
   "Compact bar display": "バーのコンパクト表示",
   "Full details in the tooltip": "詳細はツールチップに表示",
   "%1 · %2": "%1 · %2",
-  "Severity: %1": "重大度: %1"
+  "Severity: %1": "重大度: %1",
+  "Home opens at startup and supplies the bar and notifications. Viewing controls the forecast and Live desktop.": "ホームは起動時に開き、バーと通知の天気に使われます。表示中の場所は予報とライブデスクトップに使われます。",
+  "Bar and notifications use Home: %1": "バーと通知のホーム: %1"
 }

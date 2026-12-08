@@ -1047,5 +1047,7 @@
   "Compact bar display": "精簡列顯示",
   "Full details in the tooltip": "在工具提示中顯示完整詳細資訊",
   "%1 · %2": "%1 · %2",
-  "Severity: %1": "嚴重程度：%1"
+  "Severity: %1": "嚴重程度：%1",
+  "Home opens at startup and supplies the bar and notifications. Viewing controls the forecast and Live desktop.": "啟動時開啟主要位置，列中天氣和通知使用主要位置。正在檢視的位置決定天氣預報和即時桌面。",
+  "Bar and notifications use Home: %1": "列中天氣和通知使用主要位置：%1"
 }

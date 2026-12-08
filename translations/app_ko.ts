@@ -788,6 +788,11 @@ Until %3 · %4</source>
       <translation>맨 위로</translation>
     </message>
     <message>
+      <location filename="../ui/qml/shell.qml" />
+      <source>Bar and notifications use Home: %1</source>
+      <translation>표시줄과 알림에 사용하는 홈: %1</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/AstronomyDetails.qml" />
       <source>Browse 30 days before or after today</source>
       <translation>오늘 전후 30일 둘러보기</translation>
@@ -1902,6 +1907,11 @@ Astronomical (−18°): %3</source>
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>Home</source>
       <translation>기본 위치</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Home opens at startup and supplies the bar and notifications. Viewing controls the forecast and Live desktop.</source>
+      <translation>시작 시 홈이 열리며 표시줄과 알림에 홈의 날씨가 사용됩니다. 보고 있는 위치는 예보와 라이브 데스크톱에 사용됩니다.</translation>
     </message>
     <message>
       <location filename="../ui/qml/LocationPicker.qml" />

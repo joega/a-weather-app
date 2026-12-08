@@ -788,6 +788,11 @@ Until %3 · %4</source>
       <translation>先頭に戻る</translation>
     </message>
     <message>
+      <location filename="../ui/qml/shell.qml" />
+      <source>Bar and notifications use Home: %1</source>
+      <translation>バーと通知のホーム: %1</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/AstronomyDetails.qml" />
       <source>Browse 30 days before or after today</source>
       <translation>今日の前後30日を表示</translation>
@@ -1902,6 +1907,11 @@ Astronomical (−18°): %3</source>
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>Home</source>
       <translation>ホーム</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Home opens at startup and supplies the bar and notifications. Viewing controls the forecast and Live desktop.</source>
+      <translation>ホームは起動時に開き、バーと通知の天気に使われます。表示中の場所は予報とライブデスクトップに使われます。</translation>
     </message>
     <message>
       <location filename="../ui/qml/LocationPicker.qml" />

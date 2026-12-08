@@ -788,6 +788,11 @@ Until %3 · %4</source>
       <translation>返回頂部</translation>
     </message>
     <message>
+      <location filename="../ui/qml/shell.qml" />
+      <source>Bar and notifications use Home: %1</source>
+      <translation>列中天氣和通知使用主要位置：%1</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/AstronomyDetails.qml" />
       <source>Browse 30 days before or after today</source>
       <translation>查看今天前後 30 天</translation>
@@ -1902,6 +1907,11 @@ Astronomical (−18°): %3</source>
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>Home</source>
       <translation>主地點</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Home opens at startup and supplies the bar and notifications. Viewing controls the forecast and Live desktop.</source>
+      <translation>啟動時開啟主要位置，列中天氣和通知使用主要位置。正在檢視的位置決定天氣預報和即時桌面。</translation>
     </message>
     <message>
       <location filename="../ui/qml/LocationPicker.qml" />

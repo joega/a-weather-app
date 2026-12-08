@@ -223,6 +223,16 @@ GlassPanel {
             font.pixelSize: Tokens.fontSize(12)
         }
         PlainLabel {
+            objectName: "savedLocationRoles"
+            Layout.fillWidth: true
+            visible: root.page === "saved"
+            text: I18n.t("Home opens at startup and supplies the bar and notifications. Viewing controls the forecast and Live desktop.")
+            color: Tokens.secondary
+            wrapMode: Text.Wrap
+            elide: Text.ElideNone
+            font.pixelSize: Tokens.fontSize(12)
+        }
+        PlainLabel {
             objectName: "savedLocationStatus"
             Layout.fillWidth: true
             visible: text !== ""

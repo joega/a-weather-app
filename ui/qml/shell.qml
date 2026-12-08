@@ -890,6 +890,18 @@ QtObject {
                                     color: "#d4e3ee"
                                 }
                                 PlainLabel {
+                                    objectName: "homeWeatherContext"
+                                    skyText: true
+                                    width: parent.width
+                                    visible: root.savedLocations !== null && root.savedLocations.viewed !== root.savedLocations.primary
+                                    text: I18n.t("Bar and notifications use Home: %1").arg(root.primaryName)
+                                    horizontalAlignment: Text.AlignHCenter
+                                    wrapMode: Text.Wrap
+                                    elide: Text.ElideNone
+                                    font.pixelSize: Tokens.fontSize(13)
+                                    color: "#d4e3ee"
+                                }
+                                PlainLabel {
                                     id: currentTemperature
                                     skyText: true
                                     objectName: "currentTemperature"
