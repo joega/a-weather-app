@@ -684,6 +684,69 @@ class ServiceFrontendTest : public QObject {
         QTRY_COMPARE_WITH_TIMEOUT(exit.size(), 1, 5000);
         QTRY_COMPARE_WITH_TIMEOUT(fixture.service.state(), QProcess::NotRunning, 5000);
     }
+    void homeAlertsOpenForHomeWhileViewingAnotherCity() {
+        ServiceFixture fixture;
+        fixture.savedCities(2);
+        auto registry = fixture.saved("saved-locations.json");
+        auto places = registry["places"].toArray();
+        auto home = places[0].toObject();
+        auto summary = home["summary"].toObject();
+        auto slot = fixture.saved("saved-forecast-0.json");
+        auto profile = slot["profile"].toObject();
+        auto forecast = profile["forecast"].toObject();
+        const auto fetched = forecast["fetched_at"];
+        const auto expiry = QDateTime::currentDateTimeUtc().addSecs(3600).toString(Qt::ISODate);
+        forecast["alerts"] =
+            QJsonObject{{"status", "available"},
+                        {"coverage", "US"},
+                        {"fetched_at", fetched},
+                        {"items", QJsonArray{QJsonObject{{"id", "home-alert"},
+                                                         {"event", "Home advisory"},
+                                                         {"severity", "Moderate"},
+                                                         {"effective", fetched},
+                                                         {"expires", expiry}}}}};
+        profile["forecast"] = forecast;
+        slot["profile"] = profile;
+        fixture.save("saved-forecast-0.json", slot);
+        summary["alert_status"] = "current";
+        summary["alert_expires"] = expiry;
+        summary["alert_fetched_at"] = fetched;
+        home["summary"] = summary;
+        places[0] = home;
+        registry["places"] = places;
+        fixture.save("saved-locations.json", registry);
+
+        QVERIFY2(fixture.start(), qPrintable(fixture.service.readAll()));
+        auto showHome = [&] {
+            QProcess launcher;
+            launcher.start(
+                qEnvironmentVariable("GO_APP"),
+                {"--existing-window", "--show-home-alerts", "--state-dir", fixture.state});
+            QVERIFY(launcher.waitForFinished(3000));
+            QCOMPARE(launcher.exitCode(), 0);
+        };
+        showHome(); // The initial window has not subscribed yet.
+        QVERIFY(attach(fixture));
+        QTRY_VERIFY(eval("homeAlertsLoader.item && homeAlertsLoader.item.opened").toBool());
+        QCOMPARE(named("homeAlertsPlace")->property("text").toString(), QString("City 0"));
+        QCOMPARE(eval("root.homeAlertFeed.alerts.items[0].event").toString(),
+                 QString("Home advisory"));
+        QTest::keyClick(window, Qt::Key_Escape);
+        QTRY_VERIFY(!eval("root.homeAlertsOpen").toBool());
+        QTest::keyClick(window, Qt::Key_L, Qt::ControlModifier);
+        QTRY_VERIFY(eval("root.locationsOpen").toBool());
+        QTRY_VERIFY(qobject_cast<QQuickItem*>(named("savedLocationList"))->hasActiveFocus());
+        QTest::keyClick(window, Qt::Key_Down);
+        QTest::keyClick(window, Qt::Key_Return);
+        QTRY_COMPARE(eval("root.location").toString(), QString("City 1"));
+        showHome();
+        QTRY_VERIFY(eval("homeAlertsLoader.item && homeAlertsLoader.item.opened").toBool());
+        QCOMPARE(eval("root.location").toString(), QString("City 1"));
+        QCOMPARE(named("homeAlertsPlace")->property("text").toString(), QString("City 0"));
+        QCOMPARE(eval("root.homeAlertFeed.alerts.items[0].severity").toString(),
+                 QString("Moderate"));
+        QCOMPARE(fixture.saved("saved-locations.json")["primary"].toString(), QString("place-100"));
+    }
     void savedLocationsOfflineLifecycle_data() {
         QTest::addColumn<QSize>("windowSize");
         QTest::newRow("desktop") << QSize(1200, 850);

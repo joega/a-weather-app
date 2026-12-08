@@ -36,9 +36,19 @@ func Bar(state *safeio.Directory, now time.Time) M {
 	location, forecast, profile, mode, _, e := readSaved(state)
 	country, _ := profileIdentity(profile, mode)
 	if location != nil {
-		r["tooltip"] = plainText(plainText(location["name"], 244)+" · "+tr("Weather and alerts unavailable"), 256)
+		locationLimit := 244
+		if compact["alert_severity"] != nil {
+			// Preserve the severity even for an exceptionally long saved name.
+			locationLimit = 96
+		}
+		r["tooltip"] = plainText(plainText(location["name"], locationLimit)+" · "+tr("Weather and alerts unavailable"), 256)
 		if country != nil && country != "US" {
-			r["tooltip"] = plainText(plainText(location["name"], 244)+" · "+tr("Weather unavailable")+" · "+tr("Alerts not supported here"), 256)
+			locationLimit := 244
+			if compact["alert_severity"] != nil {
+				// Preserve the severity even for an exceptionally long saved name.
+				locationLimit = 96
+			}
+			r["tooltip"] = plainText(plainText(location["name"], locationLimit)+" · "+tr("Weather unavailable")+" · "+tr("Alerts not supported here"), 256)
 		}
 	}
 	if e != nil || forecast == nil {
@@ -107,10 +117,18 @@ func Bar(state *safeio.Directory, now time.Time) M {
 	} else if country == "US" && alerts["freshness"] == "stale" {
 		alertText = tr("Cached alert feed; current status unavailable")
 	}
+	if severity, ok := compact["alert_severity"].(string); ok {
+		alertText = strings.Replace(tr("Severity: %1"), "%1", tr(severity), 1) + " · " + alertText
+	}
 	r["label"] = plainText(label, 96)
 	if fresh == "stale" {
 		condition += " · " + tr("Stale")
 	}
-	r["tooltip"] = plainText(plainText(location["name"], 244)+" · "+condition+" · "+alertText, 256)
+	locationLimit := 244
+	if compact["alert_severity"] != nil {
+		// Preserve the severity even for an exceptionally long saved name.
+		locationLimit = 96
+	}
+	r["tooltip"] = plainText(plainText(location["name"], locationLimit)+" · "+condition+" · "+alertText, 256)
 	return r
 }

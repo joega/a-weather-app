@@ -23,6 +23,8 @@ OmarchyUi.BarWidget {
     readonly property bool opened: windowVisible
     property bool windowVisible: false
     property bool windowActionsSupported: false
+    property bool homeAlertsSupported: false
+    property bool homeAlertsRequested: false
     property var compactWeather: null
     property string freshness: "unavailable"
     readonly property bool compact: setting("compact", true) === true && compactWeather !== null
@@ -182,13 +184,15 @@ OmarchyUi.BarWidget {
     }
     function finishWindowRequest() {
         requestedWindowState = -1;
+        homeAlertsRequested = false;
         windowActionPending = false;
         windowActionRetry.stop();
         windowRequestDeadline.stop();
     }
-    function requestWindow(visible) {
+    function requestWindow(visible, showHomeAlerts) {
         if (!configured)
             return;
+        homeAlertsRequested = showHomeAlerts === true;
         requestedWindowState = visible ? 1 : 0;
         windowActionPending = true;
         windowActionAttempts = 0;
@@ -267,6 +271,7 @@ OmarchyUi.BarWidget {
             windowVisible = value.window_visible === true;
             if (requestedWindowState >= 0 && !windowActionPending && !windowShow.running && !windowHide.running && windowVisible === (requestedWindowState === 1))
                 finishWindowRequest();
+            homeAlertsSupported = value.home_alerts_action === true;
             windowActionsSupported = Array.isArray(value.window_actions) && value.window_actions.length <= 3 && value.window_actions.indexOf("show") >= 0 && value.window_actions.indexOf("hide") >= 0;
             const u = value.update;
             if (u && typeof u === "object" && !Array.isArray(u) && ["idle", "current", "available", "publishing", "failed", "checking", "downloading", "verifying", "restarting", "updated", "rolled_back", "development", "unsupported"].indexOf(u.state) >= 0 && typeof u.installed === "string" && u.installed.length <= 32 && typeof u.available === "string" && u.available.length <= 32 && typeof u.message === "string" && u.message.length <= 512 && typeof u.checked_at === "number" && isFinite(u.checked_at) && u.checked_at >= 0 && Math.floor(u.checked_at) === u.checked_at) {
@@ -284,6 +289,7 @@ OmarchyUi.BarWidget {
             }
         } catch (error) {
             compactWeather = null;
+            homeAlertsSupported = false;
             windowVisible = false;
             label = "—° · " + root.tr("Unavailable");
             tooltip = tr("A Weather App forecast unavailable");
@@ -467,7 +473,7 @@ OmarchyUi.BarWidget {
     Process {
         id: windowShow
         environment: root.languageEnvironment
-        command: [root.projectPath + "/a-weather-app", "--show-window", "--existing-window", "--state-dir", root.statePath]
+        command: [root.projectPath + "/a-weather-app", root.homeAlertsRequested ? "--show-home-alerts" : "--show-window", "--existing-window", "--state-dir", root.statePath]
         onExited: code => {
             showDeadline.stop();
             root.windowControlFinished(code);
@@ -565,7 +571,7 @@ OmarchyUi.BarWidget {
         command: {
             let args = [root.projectPath + "/a-weather-app", "--state-dir", root.statePath];
             if (root.windowActionsSupported)
-                args.push("--show-window");
+                args.push(root.homeAlertsRequested ? "--show-home-alerts" : "--show-window");
             if (root.instance !== "")
                 args.push("--instance", root.instance);
             if (root.output !== "")
@@ -686,6 +692,16 @@ OmarchyUi.BarWidget {
                 onClicked: {
                     updatePopup.open = false;
                     root.open();
+                }
+            }
+            OmarchyUi.Button {
+                text: root.tr("View Home alerts")
+                visible: root.homeAlertsSupported && root.compactWeather !== null && root.compactWeather.alert_count > 0
+                enabled: !root.updateBusy
+                focusable: true
+                onClicked: {
+                    updatePopup.open = false;
+                    root.requestWindow(true, true);
                 }
             }
             OmarchyUi.Toggle {

@@ -91,6 +91,7 @@ type Server struct {
 	ctx                       context.Context
 	cancel                    context.CancelFunc
 	uiSeen                    bool
+	openHomeAlerts            bool
 	last                      []byte
 	lastMapRevision           uint64
 	lastRadarRevision         uint64
@@ -166,6 +167,24 @@ func (s *Server) subscribers() []*peer {
 	}
 	return peers
 }
+
+// Do not lose an alert action that arrives while the first window is
+// connecting. A hidden window is already subscribed and receives it directly.
+func (s *Server) showHomeAlerts() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if !s.uiSeen {
+		s.openHomeAlerts = true
+		return
+	}
+	event := s.app.homeAlertsEvent()
+	for p := range s.peers {
+		if p.subscribed {
+			_ = s.send(p, event)
+		}
+	}
+}
+
 func (s *Server) broadcast(value M) {
 	raw, e := ipc.Encode(value, ipc.ResponseLimit)
 	if e != nil {
@@ -252,6 +271,12 @@ func (s *Server) subscribe(p *peer, reply M, native ...bool) error {
 		s.app.warningDesktop.add(p)
 	}
 	s.uiSeen = true
+	if s.openHomeAlerts {
+		s.openHomeAlerts = false
+		if e := s.send(p, s.app.homeAlertsEvent()); e != nil {
+			return e
+		}
+	}
 	select {
 	case s.presentationWake <- struct{}{}:
 	default:
@@ -373,10 +398,12 @@ func (s *Server) handle(p *peer) {
 			continue // Private one-way report; no QML request ID or reply.
 		}
 		op, _ := request["op"].(string)
-		if (op == "show_window" || op == "hide_window" || op == "toggle_window" || op == "window_status") && len(request) == 3 && request["version"] == 1.0 {
+		if (op == "show_window" || op == "hide_window" || op == "toggle_window" || op == "window_status" || op == "show_home_alerts") && len(request) == 3 && request["version"] == 1.0 {
 			if id, ok := request["request_id"].(float64); ok && id >= 0 && id <= 2147483647 && id == float64(int64(id)) {
 				reply := M{"version": 1.0, "request_id": id, "ok": true}
-				if op == "window_status" {
+				if op == "show_home_alerts" {
+					s.showHomeAlerts()
+				} else if op == "window_status" {
 					reply["visible"] = s.hasPresentation()
 				} else {
 					s.broadcast(M{"version": 1.0, "event": op})
@@ -485,7 +512,7 @@ func Serve(ctx context.Context, path string, a *App, onReady func()) error {
 		return e
 	}
 	ctx, cancel := context.WithCancel(ctx)
-	s := &Server{app: a, listener: listener, peers: map[*peer]bool{}, ctx: ctx, cancel: cancel, presentationWake: make(chan struct{}, 1)}
+	s := &Server{app: a, listener: listener, peers: map[*peer]bool{}, ctx: ctx, cancel: cancel, presentationWake: make(chan struct{}, 1), openHomeAlerts: a.options.OpenHomeAlerts}
 	var peersWG sync.WaitGroup
 	defer func() {
 		cancel()

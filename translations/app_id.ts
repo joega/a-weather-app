@@ -619,6 +619,7 @@ Hingga %3 · %4</translation>
     </message>
     <message>
       <location filename="../ui/qml/Forecast.js" />
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>Alert status unavailable</source>
       <translation>Status peringatan tidak tersedia</translation>
@@ -685,6 +686,7 @@ Hingga %3 · %4</translation>
       <translation>Apr</translation>
     </message>
     <message>
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>As of </source>
       <translation>Pada </translation>
@@ -808,6 +810,7 @@ Hingga %3 · %4</translation>
       <translation>Peringatan dalam cache · memeriksa pembaruan…</translation>
     </message>
     <message>
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>Cached alert feed · current alert status unavailable</source>
       <translation>Peringatan dalam cache · status saat ini tidak tersedia</translation>
@@ -1038,6 +1041,7 @@ Astronomis (−18°): %3</translation>
     <message>
       <location filename="../quickshell/a-weather-app.weather/WeatherWidget.qml" />
       <location filename="../translations/extra-sources.json" />
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <source>Close</source>
       <translation>Tutup</translation>
     </message>
@@ -2765,6 +2769,7 @@ Peluang %4 · %5</translation>
       <translation>Tidak ada akumulasi model</translation>
     </message>
     <message>
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>No active NWS alerts reported</source>
       <translation>Tidak ada peringatan NWS aktif yang dilaporkan</translation>
@@ -2936,6 +2941,7 @@ Peluang %4 · %5</translation>
       <translation>Peringatan resmi AS</translation>
     </message>
     <message>
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>Official alerts are not supported here</source>
       <translation>Peringatan resmi tidak didukung di sini</translation>
@@ -3784,6 +3790,7 @@ Jam model dengan setidaknya 50% peluang presipitasi.</translation>
       <translation>Parah dan ekstrem</translation>
     </message>
     <message>
+      <location filename="../internal/app/bar.go" />
       <location filename="../ui/qml/Forecast.js" />
       <source>Severity: %1</source>
       <translation>Tingkat keparahan: %1</translation>
@@ -4601,6 +4608,12 @@ Coba lagi.</translation>
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>View </source>
       <translation>Lihat </translation>
+    </message>
+    <message>
+      <location filename="../quickshell/a-weather-app.weather/WeatherWidget.qml" />
+      <location filename="../ui/qml/HomeAlerts.qml" />
+      <source>View Home alerts</source>
+      <translation>Lihat peringatan Rumah</translation>
     </message>
     <message>
       <location filename="../native/qt/desktopwarnings.cpp" />

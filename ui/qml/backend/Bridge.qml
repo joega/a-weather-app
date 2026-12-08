@@ -282,6 +282,7 @@ Item {
     }
     signal closed(int exitCode)
     signal toggleWindow
+    signal homeAlertsRequested(var feed)
     signal showWindow
     signal hideWindow
     signal warningRequested(var reference, string activationToken)
@@ -767,7 +768,10 @@ Item {
                     toggleWindow();
                 else if (value.event === "show_window")
                     showWindow();
-                else if (value.event === "hide_window")
+                else if (value.event === "show_home_alerts") {
+                    if (!closing)
+                        homeAlertsRequested(Forecast.homeAlerts(value));
+                } else if (value.event === "hide_window")
                     hideWindow();
                 else if (value.event === "warning_open") {
                     const reference = (Forecast.warningReference(value.warning));

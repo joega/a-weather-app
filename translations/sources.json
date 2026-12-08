@@ -350,6 +350,7 @@
   ],
   "Alert status unavailable": [
     "ui/qml/Forecast.js",
+    "ui/qml/HomeAlerts.qml",
     "ui/qml/shell.qml"
   ],
   "Alerts not supported here": [
@@ -390,6 +391,7 @@
     "ui/qml/Share.js"
   ],
   "As of ": [
+    "ui/qml/HomeAlerts.qml",
     "ui/qml/LocationPicker.qml"
   ],
   "Astronomy date in year-month-day format": [
@@ -463,6 +465,7 @@
     "ui/qml/shell.qml"
   ],
   "Cached alert feed · current alert status unavailable": [
+    "ui/qml/HomeAlerts.qml",
     "ui/qml/shell.qml"
   ],
   "Cached alert feed; current status unavailable": [
@@ -602,7 +605,8 @@
   ],
   "Close": [
     "quickshell/a-weather-app.weather/WeatherWidget.qml",
-    "translations/extra-sources.json"
+    "translations/extra-sources.json",
+    "ui/qml/HomeAlerts.qml"
   ],
   "Close air quality outlook": [
     "ui/qml/AirOutlookDetails.qml"
@@ -1644,6 +1648,7 @@
     "ui/qml/Precipitation.js"
   ],
   "No active NWS alerts reported": [
+    "ui/qml/HomeAlerts.qml",
     "ui/qml/shell.qml"
   ],
   "No active alerts in cached feed": [
@@ -1747,6 +1752,7 @@
     "ui/qml/WarningNotificationsPanel.qml"
   ],
   "Official alerts are not supported here": [
+    "ui/qml/HomeAlerts.qml",
     "ui/qml/shell.qml"
   ],
   "Official alerts not supported here": [
@@ -2263,6 +2269,7 @@
     "ui/qml/WarningNotificationsPanel.qml"
   ],
   "Severity: %1": [
+    "internal/app/bar.go",
     "ui/qml/Forecast.js"
   ],
   "Share forecast": [
@@ -2768,6 +2775,10 @@
   ],
   "View ": [
     "ui/qml/LocationPicker.qml"
+  ],
+  "View Home alerts": [
+    "quickshell/a-weather-app.weather/WeatherWidget.qml",
+    "ui/qml/HomeAlerts.qml"
   ],
   "View details": [
     "native/qt/desktopwarnings.cpp",

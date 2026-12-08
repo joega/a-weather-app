@@ -170,7 +170,11 @@ bool decodeProtocol(const QByteArray& line, QJsonObject* object) {
         if (event != "snapshot" && event != "toggle_window" && event != "show_window" &&
             event != "hide_window" && event != "service_stopped" && event != "map" &&
             event != "radar" && event != "warning_desktop" && event != "warning_open" &&
-            event != "precipitation" && event != "air_outlook")
+            event != "precipitation" && event != "air_outlook" && event != "show_home_alerts")
+            return false;
+        if (event == "show_home_alerts" &&
+            (obj.size() != 5 || !obj.value("alerts").isObject() || !obj.value("place").isString() ||
+             !obj.value("timezone").isString()))
             return false;
         if (event == "warning_desktop" &&
             (obj.size() != 3 || !obj.value("native").isObject() ||

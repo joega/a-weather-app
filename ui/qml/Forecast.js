@@ -971,16 +971,62 @@ function appearance(v) {
         error: v.error
     };
 }
+function officialAlerts(feed) {
+    if (!object(feed))
+        throw Error("Invalid alerts");
+    if (!Array.isArray(feed.items) || feed.items.length > 8 || ["available", "unavailable", "not_supported_here"].indexOf(feed.status) < 0)
+        throw Error("Invalid alerts");
+    let alertSource = feed.source === undefined || feed.source === null ? null : string(feed.source, 80);
+    let coverage = feed.coverage === undefined ? "unknown" : feed.coverage;
+    if (["US", "unknown", "unsupported"].indexOf(coverage) < 0 || (alertSource !== null && alertSource !== "National Weather Service") || (alertSource !== null && coverage !== "US") || (feed.status === "not_supported_here" && coverage !== "unsupported") || (coverage === "unsupported" && feed.status !== "not_supported_here"))
+        throw Error("Invalid alert coverage");
+    let alertsFetchedAt = feed.fetched_at === undefined || feed.fetched_at === null ? null : time(feed.fetched_at);
+    const alertFreshness = feed.freshness === undefined ? (feed.status === "available" ? "current" : feed.status) : feed.freshness;
+    if (["current", "stale", "pending", "unavailable", "not_supported_here"].indexOf(alertFreshness) < 0 || (feed.refreshing !== undefined && typeof feed.refreshing !== "boolean"))
+        throw Error("Invalid alert freshness");
+    if (feed.freshness !== undefined && (((alertFreshness === "current" || alertFreshness === "stale") && (feed.status !== "available" || alertsFetchedAt === null)) || (alertFreshness === "pending" && (feed.status !== "unavailable" || feed.refreshing !== true || alertsFetchedAt !== null)) || (alertFreshness === "unavailable" && feed.status !== "unavailable")))
+        throw Error("Inconsistent alert freshness");
+    let alerts = [];
+    for (let a of feed.items) {
+        if (!object(a))
+            throw Error("Invalid alert");
+        if (a.text_truncated !== undefined && typeof a.text_truncated !== "boolean")
+            throw Error("Invalid alert truncation flag");
+        const text = (value, limit, multiline) => value === null || value === undefined ? "" : string(value, limit, multiline);
+        alerts.push({
+            id: text(a.id, 256),
+            event: text(a.event, 160) || "Weather alert",
+            headline: text(a.headline, 512),
+            description: text(a.description, 4096, true),
+            instruction: text(a.instruction, 2048, true),
+            severity: text(a.severity, 40) || "Unknown",
+            urgency: text(a.urgency, 40) || "Unknown",
+            expires: a.expires === undefined ? null : time(a.expires),
+            expires_label: text(a.expires_label, 64),
+            text_truncated: a.text_truncated === true
+        });
+    }
+    return {
+        status: feed.status,
+        freshness: alertFreshness,
+        refreshing: feed.refreshing === true,
+        items: alerts,
+        source: alertSource,
+        coverage: coverage,
+        fetched_at: alertsFetchedAt
+    };
+}
+
+function homeAlerts(v) {
+    return {
+        place: string(v.place, 244),
+        timezone: string(v.timezone, 100),
+        alerts: officialAlerts(v.alerts)
+    };
+}
 function snapshot(v) {
     if (!object(v) || v.schema_version !== 1 || !object(v.controls) || !object(v.alerts) || !object(v.source) || !object(v.location))
         throw Error("Invalid snapshot");
-    if (!Array.isArray(v.alerts.items) || v.alerts.items.length > 8 || ["available", "unavailable", "not_supported_here"].indexOf(v.alerts.status) < 0)
-        throw Error("Invalid alerts");
-    let alertSource = v.alerts.source === undefined || v.alerts.source === null ? null : string(v.alerts.source, 80);
-    let coverage = v.alerts.coverage === undefined ? "unknown" : v.alerts.coverage;
-    if (["US", "unknown", "unsupported"].indexOf(coverage) < 0 || (alertSource !== null && alertSource !== "National Weather Service") || (alertSource !== null && coverage !== "US") || (v.alerts.status === "not_supported_here" && coverage !== "unsupported") || (coverage === "unsupported" && v.alerts.status !== "not_supported_here"))
-        throw Error("Invalid alert coverage");
-    let alertsFetchedAt = v.alerts.fetched_at === undefined || v.alerts.fetched_at === null ? null : time(v.alerts.fetched_at);
     let controls = {};
     for (let k of ["reduced_motion", "lightning_enabled", "window_physics", "accumulation", "pause_fullscreen"]) {
         if (typeof v.controls[k] !== "boolean")
@@ -1025,31 +1071,6 @@ function snapshot(v) {
         });
     else if (!Array.isArray(v.hourly) || v.hourly.length !== 0 || !Array.isArray(v.daily) || v.daily.length !== 0)
         throw Error("Invalid empty forecast");
-    const alertFreshness = v.alerts.freshness === undefined ? (v.alerts.status === "available" ? "current" : v.alerts.status) : v.alerts.freshness;
-    if (["current", "stale", "pending", "unavailable", "not_supported_here"].indexOf(alertFreshness) < 0 || (v.alerts.refreshing !== undefined && typeof v.alerts.refreshing !== "boolean"))
-        throw Error("Invalid alert freshness");
-    if (v.alerts.freshness !== undefined && (((alertFreshness === "current" || alertFreshness === "stale") && (v.alerts.status !== "available" || alertsFetchedAt === null)) || (alertFreshness === "pending" && (v.alerts.status !== "unavailable" || v.alerts.refreshing !== true || alertsFetchedAt !== null)) || (alertFreshness === "unavailable" && v.alerts.status !== "unavailable")))
-        throw Error("Inconsistent alert freshness");
-    let alerts = [];
-    for (let a of v.alerts.items) {
-        if (!object(a))
-            throw Error("Invalid alert");
-        if (a.text_truncated !== undefined && typeof a.text_truncated !== "boolean")
-            throw Error("Invalid alert truncation flag");
-        const text = (value, limit, multiline) => value === null || value === undefined ? "" : string(value, limit, multiline);
-        alerts.push({
-            id: text(a.id, 256),
-            event: text(a.event, 160) || "Weather alert",
-            headline: text(a.headline, 512),
-            description: text(a.description, 4096, true),
-            instruction: text(a.instruction, 2048, true),
-            severity: text(a.severity, 40) || "Unknown",
-            urgency: text(a.urgency, 40) || "Unknown",
-            expires: a.expires === undefined ? null : time(a.expires),
-            expires_label: text(a.expires_label, 64),
-            text_truncated: a.text_truncated === true
-        });
-    }
     if (!object(v.effect_status) || ["stopped", "starting", "running", "cleanup_failed"].indexOf(v.effect_status.state) < 0)
         throw Error("Invalid effects state");
     const remaining = v.effect_status.remaining_seconds === undefined ? 0 : number(v.effect_status.remaining_seconds, 0, 300);
@@ -1113,15 +1134,7 @@ function snapshot(v) {
         timezone: string(v.location.timezone, 80),
         controls: controls,
         atmosphere: atmosphere(v.atmosphere),
-        alerts: {
-            status: v.alerts.status,
-            freshness: alertFreshness,
-            refreshing: v.alerts.refreshing === true,
-            items: alerts,
-            source: alertSource,
-            coverage: coverage,
-            fetched_at: alertsFetchedAt
-        },
+        alerts: officialAlerts(v.alerts),
         source: {
             name: string(v.source.name, 80),
             attribution: string(v.source.attribution, 240),

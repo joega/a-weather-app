@@ -1060,5 +1060,6 @@
   "Severity: %1": "Gravité : %1",
   "Home opens at startup and supplies the bar and notifications. Viewing controls the forecast and Live desktop.": "Le domicile s’ouvre au démarrage et fournit la météo de la barre et des notifications. Le lieu affiché détermine les prévisions et le bureau animé.",
   "Bar and notifications use Home: %1": "La barre et les notifications utilisent le domicile : %1",
-  "Weather times use each location’s timezone.": "Les heures météo utilisent le fuseau horaire de chaque lieu."
+  "Weather times use each location’s timezone.": "Les heures météo utilisent le fuseau horaire de chaque lieu.",
+  "View Home alerts": "Voir les alertes du domicile"
 }

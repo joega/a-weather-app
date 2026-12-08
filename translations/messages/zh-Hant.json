@@ -1050,5 +1050,6 @@
   "Severity: %1": "嚴重程度：%1",
   "Home opens at startup and supplies the bar and notifications. Viewing controls the forecast and Live desktop.": "啟動時開啟主要位置，列中天氣和通知使用主要位置。正在檢視的位置決定天氣預報和即時桌面。",
   "Bar and notifications use Home: %1": "列中天氣和通知使用主要位置：%1",
-  "Weather times use each location’s timezone.": "天氣時間使用各位置的時區。"
+  "Weather times use each location’s timezone.": "天氣時間使用各位置的時區。",
+  "View Home alerts": "查看主要位置警報"
 }

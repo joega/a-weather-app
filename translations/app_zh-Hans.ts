@@ -619,6 +619,7 @@ Until %3 · %4</source>
     </message>
     <message>
       <location filename="../ui/qml/Forecast.js" />
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>Alert status unavailable</source>
       <translation>警报状态不可用</translation>
@@ -685,6 +686,7 @@ Until %3 · %4</source>
       <translation>4月</translation>
     </message>
     <message>
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>As of </source>
       <translation>截至 </translation>
@@ -808,6 +810,7 @@ Until %3 · %4</source>
       <translation>缓存警报信息 · 正在检查更新…</translation>
     </message>
     <message>
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>Cached alert feed · current alert status unavailable</source>
       <translation>缓存警报信息 · 当前警报状态不可用</translation>
@@ -1038,6 +1041,7 @@ Astronomical (−18°): %3</source>
     <message>
       <location filename="../quickshell/a-weather-app.weather/WeatherWidget.qml" />
       <location filename="../translations/extra-sources.json" />
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <source>Close</source>
       <translation>关闭</translation>
     </message>
@@ -2765,6 +2769,7 @@ Chance %4 · %5</source>
       <translation>模型未预测积累</translation>
     </message>
     <message>
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>No active NWS alerts reported</source>
       <translation>未报告生效中的 NWS 警报</translation>
@@ -2936,6 +2941,7 @@ Chance %4 · %5</source>
       <translation>美国官方警报</translation>
     </message>
     <message>
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>Official alerts are not supported here</source>
       <translation>此地区不支持官方警报</translation>
@@ -3784,6 +3790,7 @@ Modeled hours with at least 50% precipitation chance.</source>
       <translation>严重和极端</translation>
     </message>
     <message>
+      <location filename="../internal/app/bar.go" />
       <location filename="../ui/qml/Forecast.js" />
       <source>Severity: %1</source>
       <translation>严重程度：%1</translation>
@@ -4601,6 +4608,12 @@ Try again.</source>
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>View </source>
       <translation>查看 </translation>
+    </message>
+    <message>
+      <location filename="../quickshell/a-weather-app.weather/WeatherWidget.qml" />
+      <location filename="../ui/qml/HomeAlerts.qml" />
+      <source>View Home alerts</source>
+      <translation>查看主位置预警</translation>
     </message>
     <message>
       <location filename="../native/qt/desktopwarnings.cpp" />

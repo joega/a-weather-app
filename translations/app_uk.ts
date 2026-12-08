@@ -631,6 +631,7 @@ Until %3 · %4</source>
     </message>
     <message>
       <location filename="../ui/qml/Forecast.js" />
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>Alert status unavailable</source>
       <translation>Стан попереджень недоступний</translation>
@@ -697,6 +698,7 @@ Until %3 · %4</source>
       <translation>Кві</translation>
     </message>
     <message>
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>As of </source>
       <translation>Станом на </translation>
@@ -822,6 +824,7 @@ Until %3 · %4</source>
       <translation>Кешовані попередження · перевірка оновлень…</translation>
     </message>
     <message>
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>Cached alert feed · current alert status unavailable</source>
       <translation>Кешовані попередження · поточний стан недоступний</translation>
@@ -1052,6 +1055,7 @@ Astronomical (−18°): %3</source>
     <message>
       <location filename="../quickshell/a-weather-app.weather/WeatherWidget.qml" />
       <location filename="../translations/extra-sources.json" />
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <source>Close</source>
       <translation>Закрити</translation>
     </message>
@@ -2785,6 +2789,7 @@ Chance %4 · %5</source>
       <translation>Накопичення не змодельовано</translation>
     </message>
     <message>
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>No active NWS alerts reported</source>
       <translation>Активних попереджень NWS не повідомлено</translation>
@@ -2956,6 +2961,7 @@ Chance %4 · %5</source>
       <translation>Офіційні попередження США</translation>
     </message>
     <message>
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>Official alerts are not supported here</source>
       <translation>Офіційні попередження тут не підтримуються</translation>
@@ -3804,6 +3810,7 @@ Modeled hours with at least 50% precipitation chance.</source>
       <translation>Серйозні й надзвичайні</translation>
     </message>
     <message>
+      <location filename="../internal/app/bar.go" />
       <location filename="../ui/qml/Forecast.js" />
       <source>Severity: %1</source>
       <translation>Серйозність: %1</translation>
@@ -4621,6 +4628,12 @@ Try again.</source>
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>View </source>
       <translation>Переглянути </translation>
+    </message>
+    <message>
+      <location filename="../quickshell/a-weather-app.weather/WeatherWidget.qml" />
+      <location filename="../ui/qml/HomeAlerts.qml" />
+      <source>View Home alerts</source>
+      <translation>Переглянути попередження для Домівки</translation>
     </message>
     <message>
       <location filename="../native/qt/desktopwarnings.cpp" />

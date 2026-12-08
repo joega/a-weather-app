@@ -334,7 +334,7 @@ QtObject {
         if (!effectsOpen)
             Qt.callLater(() => {
                 const target = root.settingsReturnFocus || settingsButton;
-                if (!root.locationsOpen && !root.warningOpen && target && target.visible && target.enabled)
+                if (!root.locationsOpen && !root.homeAlertsOpen && !root.warningOpen && target && target.visible && target.enabled)
                     target.forceActiveFocus();
                 root.settingsReturnFocus = null;
             });
@@ -388,7 +388,7 @@ QtObject {
     readonly property var mapSection: dashboardLayout.mapItem
     readonly property real mapContentTop: forecastColumn.y + dashboardLayout.y + dashboardLayout.mapTop
     readonly property bool mapsNearViewport: mapSection !== null && mapSection.height > 100 && mapContentTop + mapSection.height > forecastScroll.flickable.contentY - 64 && mapContentTop < forecastScroll.flickable.contentY + forecastScroll.height + 64
-    readonly property bool mapActive: window.visible && window.visibility !== Window.Hidden && window.visibility !== Window.Minimized && !root.effectsOpen && !root.locationsOpen && !root.warningOpen && !root.outdoorOpen && !root.dashboardOpen && !root.changesOpen && !root.astronomyOpen && !root.precipitationOpen && !root.airOutlookOpen && !root.shareOpen && !details.visible && bridge.available && root.hasMapLocation && !bridge.snapshot.location_settings.busy && root.mapsNearViewport
+    readonly property bool mapActive: window.visible && window.visibility !== Window.Hidden && window.visibility !== Window.Minimized && !root.effectsOpen && !root.locationsOpen && !root.homeAlertsOpen && !root.warningOpen && !root.outdoorOpen && !root.dashboardOpen && !root.changesOpen && !root.astronomyOpen && !root.precipitationOpen && !root.airOutlookOpen && !root.shareOpen && !details.visible && bridge.available && root.hasMapLocation && !bridge.snapshot.location_settings.busy && root.mapsNearViewport
     readonly property bool forecastMapActive: root.mapActive && mapSection !== null && mapSection.selectedLayer !== "radar"
     readonly property bool radarActive: root.mapActive && mapSection !== null && mapSection.selectedLayer === "radar"
     onForecastMapActiveChanged: {
@@ -452,9 +452,35 @@ QtObject {
         if ((root.liveDesktop || root.watchingPrecipitation || root.watchingWarnings) && bridge.available) {
             root.effectsOpen = false;
             root.locationsOpen = false;
+            root.homeAlertFeed = null;
             window.hide();
         } else
             bridge.shutdown();
+    }
+    property var homeAlertFeed: null
+    readonly property bool homeAlertsOpen: homeAlertFeed !== null
+    function openHomeAlerts(feed) {
+        details.close();
+        effectsOpen = false;
+        locationsOpen = false;
+        if (warningOpen)
+            closeWarning();
+        if (changesOpen)
+            closeChanges();
+        if (outdoorOpen)
+            closeOutdoor();
+        if (dashboardOpen)
+            closeDashboard();
+        if (shareOpen)
+            closeShare();
+        if (astronomyOpen)
+            closeAstronomy();
+        if (precipitationOpen)
+            closePrecipitation();
+        if (airOutlookOpen)
+            closeAirOutlook();
+        revealWindow();
+        homeAlertFeed = feed;
     }
     property bool alertsExpanded: false
     readonly property var activeAlerts: bridge.snapshot && bridge.snapshot.alerts ? bridge.snapshot.alerts.items : []
@@ -539,8 +565,9 @@ QtObject {
         weatherTransport: root.weatherTransport
         onBusyChanged: Qt.callLater(root.showUpdateNotice)
         presentationActive: window.visible && window.visibility !== Window.Hidden && window.visibility !== Window.Minimized
-        forecastVisible: presentationActive && !root.effectsOpen && !root.locationsOpen && !root.warningOpen && !root.outdoorOpen && !root.dashboardOpen && !root.changesOpen && !root.astronomyOpen && !root.precipitationOpen && !root.airOutlookOpen && !root.shareOpen && !details.visible && forecastScroll.flickable.contentY < forecastColumn.y + headerBody.height - 80
+        forecastVisible: presentationActive && !root.effectsOpen && !root.locationsOpen && !root.homeAlertsOpen && !root.warningOpen && !root.outdoorOpen && !root.dashboardOpen && !root.changesOpen && !root.astronomyOpen && !root.precipitationOpen && !root.airOutlookOpen && !root.shareOpen && !details.visible && forecastScroll.flickable.contentY < forecastColumn.y + headerBody.height - 80
         onClosed: exitCode => Qt.exit(exitCode)
+        onHomeAlertsRequested: feed => root.openHomeAlerts(feed)
         onShowWindow: root.revealWindow()
         onHideWindow: root.dismissWindow()
         onToggleWindow: {
@@ -652,6 +679,8 @@ QtObject {
             flick.contentY = Math.max(0, Math.min(next, Math.max(0, flick.contentHeight - flick.height)));
         })
         onVisibilityChanged: {
+            if (window.visibility === Window.Minimized)
+                root.homeAlertFeed = null;
             if (window.visibility === Window.Minimized && root.precipitationOpen)
                 root.closePrecipitation();
             if (window.visibility === Window.Minimized && root.airOutlookOpen)
@@ -669,6 +698,7 @@ QtObject {
         }
         onVisibleChanged: {
             if (!visible) {
+                root.homeAlertFeed = null;
                 if (root.precipitationOpen)
                     root.closePrecipitation();
                 if (root.airOutlookOpen)
@@ -715,7 +745,7 @@ QtObject {
             id: forecastAtmosphere
             objectName: "forecastAtmosphere"
             anchors.fill: parent
-            presentationActive: bridge.available && window.visible && !root.effectsOpen && !root.locationsOpen && !root.warningOpen && !root.outdoorOpen && !root.dashboardOpen && !root.changesOpen && !root.astronomyOpen && !root.precipitationOpen && !root.airOutlookOpen && !root.shareOpen && !details.visible
+            presentationActive: bridge.available && window.visible && !root.effectsOpen && !root.locationsOpen && !root.homeAlertsOpen && !root.warningOpen && !root.outdoorOpen && !root.dashboardOpen && !root.changesOpen && !root.astronomyOpen && !root.precipitationOpen && !root.airOutlookOpen && !root.shareOpen && !details.visible
             condition: root.current ? root.current.condition : "unknown"
             isDay: root.current ? root.current.is_day : true
             cloudCover: root.atmosphere ? root.atmosphere.cloud_cover : 0.5
@@ -1032,7 +1062,7 @@ QtObject {
             anchors.bottomMargin: 18
             iconName: "chevron-up"
             accessibleLabel: I18n.t("Back to top")
-            visible: bridge.presentationActive && !root.effectsOpen && !root.locationsOpen && !root.warningOpen && !root.outdoorOpen && !root.dashboardOpen && !root.changesOpen && !root.astronomyOpen && !root.precipitationOpen && !root.airOutlookOpen && !root.shareOpen && !details.visible && forecastScroll.flickable.contentY > Math.max(240, forecastScroll.height * 0.65)
+            visible: bridge.presentationActive && !root.effectsOpen && !root.locationsOpen && !root.homeAlertsOpen && !root.warningOpen && !root.outdoorOpen && !root.dashboardOpen && !root.changesOpen && !root.astronomyOpen && !root.precipitationOpen && !root.airOutlookOpen && !root.shareOpen && !details.visible && forecastScroll.flickable.contentY > Math.max(240, forecastScroll.height * 0.65)
             background: Rectangle {
                 radius: 12
                 color: backToTopButton.down ? "#365a76" : "#263f55"
@@ -1429,6 +1459,15 @@ QtObject {
                     if (root.outdoorOpen)
                         root.closeOutdoor();
                 }
+            }
+        }
+        Loader {
+            id: homeAlertsLoader
+            active: root.homeAlertsOpen
+            onLoaded: item.open()
+            sourceComponent: HomeAlerts {
+                feed: root.homeAlertFeed
+                onClosed: root.homeAlertFeed = null
             }
         }
         Loader {

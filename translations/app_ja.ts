@@ -619,6 +619,7 @@ Until %3 · %4</source>
     </message>
     <message>
       <location filename="../ui/qml/Forecast.js" />
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>Alert status unavailable</source>
       <translation>警報の状況を確認できません</translation>
@@ -685,6 +686,7 @@ Until %3 · %4</source>
       <translation>4月</translation>
     </message>
     <message>
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>As of </source>
       <translation>時点：</translation>
@@ -808,6 +810,7 @@ Until %3 · %4</source>
       <translation>保存済み警報 · 更新を確認中…</translation>
     </message>
     <message>
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>Cached alert feed · current alert status unavailable</source>
       <translation>保存済み警報 · 現在の警報状況なし</translation>
@@ -1038,6 +1041,7 @@ Astronomical (−18°): %3</source>
     <message>
       <location filename="../quickshell/a-weather-app.weather/WeatherWidget.qml" />
       <location filename="../translations/extra-sources.json" />
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <source>Close</source>
       <translation>閉じる</translation>
     </message>
@@ -2765,6 +2769,7 @@ Chance %4 · %5</source>
       <translation>モデルに積算なし</translation>
     </message>
     <message>
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>No active NWS alerts reported</source>
       <translation>有効なNWS警報は報告されていません</translation>
@@ -2936,6 +2941,7 @@ Chance %4 · %5</source>
       <translation>米国の公式警報</translation>
     </message>
     <message>
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>Official alerts are not supported here</source>
       <translation>この地域の公式警報には対応していません</translation>
@@ -3784,6 +3790,7 @@ Modeled hours with at least 50% precipitation chance.</source>
       <translation>重大・非常に重大</translation>
     </message>
     <message>
+      <location filename="../internal/app/bar.go" />
       <location filename="../ui/qml/Forecast.js" />
       <source>Severity: %1</source>
       <translation>重大度: %1</translation>
@@ -4601,6 +4608,12 @@ Try again.</source>
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>View </source>
       <translation>表示：</translation>
+    </message>
+    <message>
+      <location filename="../quickshell/a-weather-app.weather/WeatherWidget.qml" />
+      <location filename="../ui/qml/HomeAlerts.qml" />
+      <source>View Home alerts</source>
+      <translation>ホームの警報を表示</translation>
     </message>
     <message>
       <location filename="../native/qt/desktopwarnings.cpp" />

@@ -45,6 +45,7 @@ type Effects interface {
 // UpdateStatus returns a caller-owned snapshot and should not block.
 // Offline suppresses automatic fetches and update checks.
 type Options struct {
+	OpenHomeAlerts            bool
 	UpdateStatus              func() M
 	AcknowledgeUpdate         func(string) error
 	CheckUpdates              func(context.Context, bool) error

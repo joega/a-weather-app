@@ -619,6 +619,7 @@ Until %3 · %4</source>
     </message>
     <message>
       <location filename="../ui/qml/Forecast.js" />
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>Alert status unavailable</source>
       <translation>특보 상태를 확인할 수 없음</translation>
@@ -685,6 +686,7 @@ Until %3 · %4</source>
       <translation>4월</translation>
     </message>
     <message>
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>As of </source>
       <translation>기준 시각: </translation>
@@ -808,6 +810,7 @@ Until %3 · %4</source>
       <translation>저장된 특보 정보 · 업데이트 확인 중…</translation>
     </message>
     <message>
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>Cached alert feed · current alert status unavailable</source>
       <translation>저장된 특보 정보 · 현재 특보 상태를 확인할 수 없음</translation>
@@ -1038,6 +1041,7 @@ Astronomical (−18°): %3</source>
     <message>
       <location filename="../quickshell/a-weather-app.weather/WeatherWidget.qml" />
       <location filename="../translations/extra-sources.json" />
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <source>Close</source>
       <translation>닫기</translation>
     </message>
@@ -2765,6 +2769,7 @@ Chance %4 · %5</source>
       <translation>모델상 누적 없음</translation>
     </message>
     <message>
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>No active NWS alerts reported</source>
       <translation>발표된 활성 NWS 특보 없음</translation>
@@ -2936,6 +2941,7 @@ Chance %4 · %5</source>
       <translation>미국 공식 특보</translation>
     </message>
     <message>
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>Official alerts are not supported here</source>
       <translation>이 지역은 공식 특보를 지원하지 않음</translation>
@@ -3784,6 +3790,7 @@ Modeled hours with at least 50% precipitation chance.</source>
       <translation>심각 및 매우 심각</translation>
     </message>
     <message>
+      <location filename="../internal/app/bar.go" />
       <location filename="../ui/qml/Forecast.js" />
       <source>Severity: %1</source>
       <translation>심각도: %1</translation>
@@ -4601,6 +4608,12 @@ Try again.</source>
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>View </source>
       <translation>보기: </translation>
+    </message>
+    <message>
+      <location filename="../quickshell/a-weather-app.weather/WeatherWidget.qml" />
+      <location filename="../ui/qml/HomeAlerts.qml" />
+      <source>View Home alerts</source>
+      <translation>홈 기상특보 보기</translation>
     </message>
     <message>
       <location filename="../native/qt/desktopwarnings.cpp" />

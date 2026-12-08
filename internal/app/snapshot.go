@@ -139,6 +139,37 @@ func (a *App) snapshot() M {
 			alerts["refreshing"] = pending
 		}
 	}
+	var fetched any
+	if forecast != nil {
+		fetched = forecast["fetched_at"]
+	}
+	notifications := M{"settings": M{"enabled": false, "quiet_enabled": true, "quiet_start": 22.0, "quiet_end": 7.0, "probability": 50.0}, "state": "off", "snoozed_until": nil, "delivery": "none", "supported": false}
+	if a.notifications != nil {
+		notifications = a.notifications.Snapshot()
+	}
+	result := M{"schema_version": 1.0, "location": safeio.Clone(location), "location_settings": M{"mode": a.mode, "zip_code": a.zip, "busy": a.locationBusy, "error": a.locationError}, "current": current, "hourly": hourly, "daily": daily, "alerts": alertPresentation(alerts, a.country, zone), "source": M{"name": "Open-Meteo", "attribution": "Weather data by Open-Meteo.com (CC BY 4.0)", "fetched_at": fetched, "freshness": live["freshness"], "age_seconds": live["age_seconds"], "error": a.errorCode, "refreshing": a.fetchBusy}, "notifications": notifications, "controls": safeio.Clone(a.controls), "atmosphere": live["effects"], "preview": M{"current": preview["current"], "effects": preview["effects"], "freshness": preview["freshness"]}, "effect_status": a.effectsStatus(), "effects_setup": a.setupStatus(), "launcher_status": a.launcherStatus}
+	result["language"] = M{"choice": a.controls["language"], "effective": a.effectiveLanguage()}
+	settings := object(result["location_settings"])
+	settings["country_code"], settings["place"] = a.country, nil
+	if a.place != nil {
+		settings["place"] = safeio.Clone(a.place)
+	}
+	result["place_search"] = a.searchSnapshot()
+	result["saved_locations"] = a.savedLocationsSnapshot()
+	result["warning_notifications"] = a.warningSnapshot()
+	result["update"] = a.updateSnapshot()
+	result["air_quality"] = a.airQualitySnapshot()
+	result["dashboard"] = a.dashboardSnapshot()
+	result["appearance"] = a.appearanceSnapshot()
+	result["briefing"] = []any{}
+	if forecast != nil && (live["freshness"] == "fresh" || live["freshness"] == "stale") {
+		result["briefing"] = a.displayRows.briefing
+	}
+	capSnapshotAlertText(result)
+	return result
+}
+
+func alertPresentation(alerts M, country any, zone *time.Location) M {
 	ranked := []M{}
 	items, _ := alerts["items"].([]any)
 	for _, v := range items {
@@ -188,42 +219,15 @@ func (a *App) snapshot() M {
 	var alertSource any
 	coverage := "unknown"
 	var alertFetched any
-	if a.country == "US" {
+	if country == "US" {
 		coverage, alertSource, alertFetched = "US", "National Weather Service", alerts["fetched_at"]
 	} else {
 		status, display = "unavailable", []any{}
-		if a.country != nil {
+		if country != nil {
 			status, coverage = "not_supported_here", "unsupported"
 		}
 	}
-	var fetched any
-	if forecast != nil {
-		fetched = forecast["fetched_at"]
-	}
-	notifications := M{"settings": M{"enabled": false, "quiet_enabled": true, "quiet_start": 22.0, "quiet_end": 7.0, "probability": 50.0}, "state": "off", "snoozed_until": nil, "delivery": "none", "supported": false}
-	if a.notifications != nil {
-		notifications = a.notifications.Snapshot()
-	}
-	result := M{"schema_version": 1.0, "location": safeio.Clone(location), "location_settings": M{"mode": a.mode, "zip_code": a.zip, "busy": a.locationBusy, "error": a.locationError}, "current": current, "hourly": hourly, "daily": daily, "alerts": M{"status": status, "items": display}, "source": M{"name": "Open-Meteo", "attribution": "Weather data by Open-Meteo.com (CC BY 4.0)", "fetched_at": fetched, "freshness": live["freshness"], "age_seconds": live["age_seconds"], "error": a.errorCode, "refreshing": a.fetchBusy}, "notifications": notifications, "controls": safeio.Clone(a.controls), "atmosphere": live["effects"], "preview": M{"current": preview["current"], "effects": preview["effects"], "freshness": preview["freshness"]}, "effect_status": a.effectsStatus(), "effects_setup": a.setupStatus(), "launcher_status": a.launcherStatus}
-	result["language"] = M{"choice": a.controls["language"], "effective": a.effectiveLanguage()}
-	settings := object(result["location_settings"])
-	settings["country_code"], settings["place"] = a.country, nil
-	if a.place != nil {
-		settings["place"] = safeio.Clone(a.place)
-	}
-	result["place_search"] = a.searchSnapshot()
-	result["saved_locations"] = a.savedLocationsSnapshot()
-	result["warning_notifications"] = a.warningSnapshot()
-	result["update"] = a.updateSnapshot()
-	result["air_quality"] = a.airQualitySnapshot()
-	result["dashboard"] = a.dashboardSnapshot()
-	result["appearance"] = a.appearanceSnapshot()
-	result["briefing"] = []any{}
-	if forecast != nil && (live["freshness"] == "fresh" || live["freshness"] == "stale") {
-		result["briefing"] = a.displayRows.briefing
-	}
-	result["alerts"] = M{"status": status, "items": display, "source": alertSource, "coverage": coverage, "fetched_at": alertFetched}
-	envelope := object(result["alerts"])
+	envelope := M{"status": status, "items": display, "source": alertSource, "coverage": coverage, "fetched_at": alertFetched}
 	freshness := alerts["freshness"]
 	if freshness == nil {
 		if status == "available" {
@@ -232,12 +236,11 @@ func (a *App) snapshot() M {
 			freshness = status
 		}
 	}
-	if a.country != "US" {
+	if country != "US" {
 		freshness = status
 	}
 	envelope["freshness"], envelope["refreshing"] = freshness, alerts["refreshing"] == true
-	capSnapshotAlertText(result)
-	return result
+	return envelope
 }
 
 // Forecast rows are immutable after publication. Keep their normalized display

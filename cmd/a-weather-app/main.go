@@ -149,6 +149,7 @@ func launch(args []string) error {
 			defer state.Close()
 		}
 		value := app.Bar(state, time.Now())
+		value["home_alerts_action"] = true
 		value["window_actions"] = []string{"show", "hide", "toggle"}
 		// Observational only: unlike snapshot, this request never starts a fetch.
 		ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
@@ -253,6 +254,8 @@ func launch(args []string) error {
 		op := "show_window"
 		if options.toggle {
 			op = "toggle_window"
+		} else if options.showHomeAlerts {
+			op = "show_home_alerts"
 		} else if options.hide {
 			op = "hide_window"
 		}
@@ -280,7 +283,7 @@ func launch(args []string) error {
 		if options.stop || options.quit || options.hide || options.existingWindow {
 			return errors.New("weather service unavailable")
 		}
-		if (options.toggle || options.show) && !mayStartAfterIPCError(socket, err) {
+		if (options.toggle || options.show || options.showHomeAlerts) && !mayStartAfterIPCError(socket, err) {
 			return fmt.Errorf("toggle unavailable: %w", err)
 		}
 	}
@@ -320,6 +323,9 @@ func launch(args []string) error {
 		if options.offline {
 			childArgs = append(childArgs, "--offline")
 		}
+		if options.showHomeAlerts {
+			childArgs = append(childArgs, "--show-home-alerts")
+		}
 		if options.headless {
 			childArgs = append(childArgs, "--headless")
 		}
@@ -335,7 +341,7 @@ func launch(args []string) error {
 	manager := effects.New(root, statePath, options.instance, options.output)
 	radarClient := radar.New()
 	defer radarClient.CloseIdleConnections()
-	a, e := app.New(state, app.Options{Root: root, Effects: manager, Offline: options.offline, Radar: radarClient,
+	a, e := app.New(state, app.Options{Root: root, OpenHomeAlerts: options.showHomeAlerts, Effects: manager, Offline: options.offline, Radar: radarClient,
 		UpdateStatus:       func() M { return updates.PresentationStatus().Map() },
 		AcknowledgeUpdate:  updates.AcknowledgeUpdate,
 		CheckUpdates:       func(ctx context.Context, force bool) error { _, err := updates.Check(ctx, force); return err },

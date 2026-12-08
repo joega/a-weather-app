@@ -399,7 +399,9 @@ cards use the same colors and show severity beside the alert count; hover for it
 status and severity, also included in screen-reader descriptions. Colors and counts
 update as individual alerts expire. Older
 runtimes without severity data use the neutral blue until the runtime is updated.
-Hover for the saved location, full condition and alert details. `◷` marks stale
+Hover for the saved location, conditions, and highest active severity. When
+there is an alert, right-click and choose **View Home alerts** to read it in
+the app. Your currently viewed forecast stays selected. `◷` marks stale
 weather, and `?` means the current alert status is unknown. To use full text, right-click and disable **Compact bar
 display**, or run `omarchy bar set a-weather-app.weather compact false --json`
 (use `true` to restore compact mode). Explicit display preferences are preserved.

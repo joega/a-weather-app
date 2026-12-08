@@ -625,6 +625,7 @@ Hasta %3 · %4</translation>
     </message>
     <message>
       <location filename="../ui/qml/Forecast.js" />
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>Alert status unavailable</source>
       <translation>Estado de alertas no disponible</translation>
@@ -691,6 +692,7 @@ Hasta %3 · %4</translation>
       <translation>abr</translation>
     </message>
     <message>
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>As of </source>
       <translation>A fecha de </translation>
@@ -815,6 +817,7 @@ Hasta %3 · %4</translation>
       <translation>Alertas en caché · buscando actualizaciones…</translation>
     </message>
     <message>
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>Cached alert feed · current alert status unavailable</source>
       <translation>Alertas en caché · estado actual no disponible</translation>
@@ -1045,6 +1048,7 @@ Astronómico (−18°): %3</translation>
     <message>
       <location filename="../quickshell/a-weather-app.weather/WeatherWidget.qml" />
       <location filename="../translations/extra-sources.json" />
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <source>Close</source>
       <translation>Cerrar</translation>
     </message>
@@ -2775,6 +2779,7 @@ Probabilidad %4 · %5</translation>
       <translation>No se modela acumulación</translation>
     </message>
     <message>
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>No active NWS alerts reported</source>
       <translation>No se han comunicado alertas activas del NWS</translation>
@@ -2946,6 +2951,7 @@ Probabilidad %4 · %5</translation>
       <translation>Avisos oficiales de EE. UU.</translation>
     </message>
     <message>
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>Official alerts are not supported here</source>
       <translation>Las alertas oficiales no están disponibles aquí</translation>
@@ -3794,6 +3800,7 @@ Horas modeladas con al menos un 50% de probabilidad de precipitación.</translat
       <translation>Graves y extremos</translation>
     </message>
     <message>
+      <location filename="../internal/app/bar.go" />
       <location filename="../ui/qml/Forecast.js" />
       <source>Severity: %1</source>
       <translation>Gravedad: %1</translation>
@@ -4611,6 +4618,12 @@ Reintenta.</translation>
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>View </source>
       <translation>Ver </translation>
+    </message>
+    <message>
+      <location filename="../quickshell/a-weather-app.weather/WeatherWidget.qml" />
+      <location filename="../ui/qml/HomeAlerts.qml" />
+      <source>View Home alerts</source>
+      <translation>Ver alertas de Inicio</translation>
     </message>
     <message>
       <location filename="../native/qt/desktopwarnings.cpp" />

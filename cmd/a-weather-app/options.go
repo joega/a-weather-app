@@ -18,6 +18,7 @@ type launchOptions struct {
 	refreshBar       bool
 	toggle           bool
 	show             bool
+	showHomeAlerts   bool
 	hide             bool
 	existingWindow   bool
 	stop             bool
@@ -49,6 +50,7 @@ func parseLaunchOptions(args []string) (launchOptions, error) {
 	fs.BoolVar(&options.bar, "bar", false, "print cached bar status")
 	fs.BoolVar(&options.refreshBar, "refresh-bar", false, "refresh saved bar weather without a window")
 	fs.BoolVar(&options.toggle, "toggle-window", false, "open or toggle the forecast window")
+	fs.BoolVar(&options.showHomeAlerts, "show-home-alerts", false, "show official alerts for Home")
 	fs.BoolVar(&options.show, "show-window", false, "show and focus the forecast window")
 	fs.BoolVar(&options.hide, "hide-window", false, "dismiss the forecast window without stopping background work")
 	fs.BoolVar(&options.existingWindow, "existing-window", false, "control an existing window without starting a service")
@@ -82,10 +84,10 @@ func parseLaunchOptions(args []string) (launchOptions, error) {
 	if options.version {
 		return options, nil
 	}
-	if options.show && options.toggle || options.show && options.hide || options.hide && options.toggle {
+	if (options.show || options.showHomeAlerts) && (options.toggle || options.hide) || options.show && options.showHomeAlerts || options.hide && options.toggle {
 		return options, errors.New("choose one window action")
 	}
-	if options.existingWindow && (options.service || !options.show && !options.hide && !options.toggle) {
+	if options.existingWindow && (options.service || !options.show && !options.showHomeAlerts && !options.hide && !options.toggle) {
 		return options, errors.New("existing-window requires a window action without service mode")
 	}
 	if options.measureFrames && (!options.service || options.headless) {

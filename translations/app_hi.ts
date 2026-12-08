@@ -625,6 +625,7 @@ Until %3 · %4</source>
     </message>
     <message>
       <location filename="../ui/qml/Forecast.js" />
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>Alert status unavailable</source>
       <translation>चेतावनी की स्थिति उपलब्ध नहीं</translation>
@@ -691,6 +692,7 @@ Until %3 · %4</source>
       <translation>अप्रैल</translation>
     </message>
     <message>
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>As of </source>
       <translation>की स्थिति </translation>
@@ -815,6 +817,7 @@ Until %3 · %4</source>
       <translation>सहेजी चेतावनियाँ · अपडेट की जाँच…</translation>
     </message>
     <message>
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>Cached alert feed · current alert status unavailable</source>
       <translation>सहेजी चेतावनियाँ · वर्तमान स्थिति उपलब्ध नहीं</translation>
@@ -1045,6 +1048,7 @@ Astronomical (−18°): %3</source>
     <message>
       <location filename="../quickshell/a-weather-app.weather/WeatherWidget.qml" />
       <location filename="../translations/extra-sources.json" />
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <source>Close</source>
       <translation>बंद करें</translation>
     </message>
@@ -2775,6 +2779,7 @@ Chance %4 · %5</source>
       <translation>मॉडल में जमाव नहीं</translation>
     </message>
     <message>
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>No active NWS alerts reported</source>
       <translation>कोई सक्रिय NWS चेतावनी दर्ज नहीं</translation>
@@ -2946,6 +2951,7 @@ Chance %4 · %5</source>
       <translation>अमेरिका की आधिकारिक चेतावनियाँ</translation>
     </message>
     <message>
+      <location filename="../ui/qml/HomeAlerts.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>Official alerts are not supported here</source>
       <translation>यहाँ आधिकारिक चेतावनियाँ समर्थित नहीं हैं</translation>
@@ -3794,6 +3800,7 @@ Modeled hours with at least 50% precipitation chance.</source>
       <translation>गंभीर और अत्यधिक</translation>
     </message>
     <message>
+      <location filename="../internal/app/bar.go" />
       <location filename="../ui/qml/Forecast.js" />
       <source>Severity: %1</source>
       <translation>गंभीरता: %1</translation>
@@ -4611,6 +4618,12 @@ Try again.</source>
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>View </source>
       <translation>देखें </translation>
+    </message>
+    <message>
+      <location filename="../quickshell/a-weather-app.weather/WeatherWidget.qml" />
+      <location filename="../ui/qml/HomeAlerts.qml" />
+      <source>View Home alerts</source>
+      <translation>होम की मौसम चेतावनियाँ देखें</translation>
     </message>
     <message>
       <location filename="../native/qt/desktopwarnings.cpp" />

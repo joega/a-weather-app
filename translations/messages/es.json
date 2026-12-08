@@ -1060,5 +1060,6 @@
   "Severity: %1": "Gravedad: %1",
   "Home opens at startup and supplies the bar and notifications. Viewing controls the forecast and Live desktop.": "Inicio se abre al arrancar y proporciona el tiempo de la barra y las notificaciones. La ubicación en vista controla el pronóstico y el escritorio en vivo.",
   "Bar and notifications use Home: %1": "La barra y las notificaciones usan Inicio: %1",
-  "Weather times use each location’s timezone.": "Las horas del tiempo usan la zona horaria de cada ubicación."
+  "Weather times use each location’s timezone.": "Las horas del tiempo usan la zona horaria de cada ubicación.",
+  "View Home alerts": "Ver alertas de Inicio"
 }

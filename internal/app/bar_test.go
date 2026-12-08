@@ -128,7 +128,7 @@ func TestBarFreshnessAndAlerts(t *testing.T) {
 		}
 	}
 	s := Bar(d, now)
-	if s["tooltip"] != "New York, NY · Clear · Rain" {
+	if s["tooltip"] != "New York, NY · Clear · Severity: Moderate · Rain" {
 		t.Fatal(s)
 	}
 	if _, e := d.Read("controls.json", 8192); e != nil {
