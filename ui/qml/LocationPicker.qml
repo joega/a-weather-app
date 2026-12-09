@@ -296,6 +296,7 @@ GlassPanel {
                 readonly property string label: I18n.observe(Forecast.savedName(modelData))
                 readonly property bool home: modelData.id === root.registry.primary
                 readonly property bool viewing: modelData.id === root.registry.viewed
+                readonly property string summaryRefresh: modelData.summary_refresh || ""
                 Button {
                     id: viewButton
                     objectName: "viewSaved_" + placeRow.index
@@ -392,6 +393,32 @@ GlassPanel {
                             color: Tokens.secondary
                             wrapMode: Text.Wrap
                             elide: Text.ElideNone
+                        }
+                        PlainLabel {
+                            objectName: "savedWeatherRefreshStatus_" + placeRow.index
+                            Layout.fillWidth: true
+                            visible: !root.editing && text !== ""
+                            text: placeRow.summaryRefresh === "refreshing" ? I18n.t("Refreshing weather…") : placeRow.summaryRefresh === "failed" ? I18n.t("Weather refresh failed") : ["queued", "requested"].indexOf(placeRow.summaryRefresh) >= 0 ? I18n.t("Weather refresh queued…") : ""
+                            color: placeRow.summaryRefresh === "failed" ? Tokens.gold : Tokens.secondary
+                            font.pixelSize: Tokens.fontSize(12)
+                            wrapMode: Text.Wrap
+                            elide: Text.ElideNone
+                        }
+                        ActionButton {
+                            id: refreshWeather
+                            objectName: "refreshSavedWeather_" + placeRow.index
+                            visible: !root.editing && ["idle", "queued", "failed"].indexOf(placeRow.summaryRefresh) >= 0
+                            enabled: root.canAct
+                            text: I18n.t("Refresh weather")
+                            accessibleLabel: I18n.t("%1 · %2").arg(refreshWeather.text).arg(placeRow.label)
+                            onClicked: {
+                                root.selectPlace(placeRow.modelData.id);
+                                places.forceActiveFocus();
+                                root.actionRequested({
+                                    action: "refresh",
+                                    id: placeRow.modelData.id
+                                });
+                            }
                         }
                         PlainLabel {
                             id: alertBadge

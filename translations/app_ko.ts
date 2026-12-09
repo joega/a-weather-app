@@ -251,6 +251,7 @@ Issued %2
     </message>
     <message>
       <location filename="../ui/qml/Forecast.js" />
+      <location filename="../ui/qml/LocationPicker.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>%1 · %2</source>
       <translation>%1 · %2</translation>
@@ -3542,9 +3543,19 @@ Modeled hours with at least 50% precipitation chance.</source>
       <translation>공유하려면 예보를 새로 고침해 주세요.</translation>
     </message>
     <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Refresh weather</source>
+      <translation>날씨 새로 고침</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/shell.qml" />
       <source>Refreshing live forecast…</source>
       <translation>실시간 예보 새로 고치는 중…</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Refreshing weather…</source>
+      <translation>날씨 업데이트 중…</translation>
     </message>
     <message>
       <location filename="../ui/qml/Forecast.js" />
@@ -4781,6 +4792,16 @@ Try again.</source>
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>Weather not loaded or expired</source>
       <translation>날씨를 불러오지 않았거나 기한이 지남</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Weather refresh failed</source>
+      <translation>날씨 업데이트 실패</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Weather refresh queued…</source>
+      <translation>날씨 업데이트 대기 중…</translation>
     </message>
     <message>
       <location filename="../ui/qml/backend/Bridge.qml" />

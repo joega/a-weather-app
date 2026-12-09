@@ -251,6 +251,7 @@ Presipitasi total %4 · Angin hingga %5 · Hembusan %6</translation>
     </message>
     <message>
       <location filename="../ui/qml/Forecast.js" />
+      <location filename="../ui/qml/LocationPicker.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>%1 · %2</source>
       <translation>%1 · %2</translation>
@@ -3542,9 +3543,19 @@ Jam model dengan setidaknya 50% peluang presipitasi.</translation>
       <translation>Segarkan prakiraan untuk membagikannya.</translation>
     </message>
     <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Refresh weather</source>
+      <translation>Perbarui cuaca</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/shell.qml" />
       <source>Refreshing live forecast…</source>
       <translation>Menyegarkan prakiraan langsung…</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Refreshing weather…</source>
+      <translation>Memperbarui cuaca…</translation>
     </message>
     <message>
       <location filename="../ui/qml/Forecast.js" />
@@ -4781,6 +4792,16 @@ Coba lagi.</translation>
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>Weather not loaded or expired</source>
       <translation>Cuaca belum dimuat atau kedaluwarsa</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Weather refresh failed</source>
+      <translation>Gagal memperbarui cuaca</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Weather refresh queued…</source>
+      <translation>Pembaruan cuaca dalam antrean…</translation>
     </message>
     <message>
       <location filename="../ui/qml/backend/Bridge.qml" />

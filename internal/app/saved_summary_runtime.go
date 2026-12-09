@@ -27,6 +27,12 @@ type savedSummaryWork struct {
 	err      error
 }
 
+type savedSummaryAttempt struct {
+	next   time.Time
+	failed bool
+	manual bool
+}
+
 func validateCurrentSummary(summary M) error {
 	if !savedFields(summary, "fetched_at", "valid_at", "temperature_c", "condition", "is_day") {
 		return errors.New("invalid current summary fields")
@@ -87,10 +93,55 @@ func (a *App) savedSummaryDue(entry M, now time.Time) time.Time {
 			}
 		}
 	}
-	if retry := a.summaryRetry[stringOf(entry["id"])]; retry.After(due) {
-		due = retry
+	attempt := a.summaryAttempts[stringOf(entry["id"])]
+	if attempt.manual {
+		return now
+	}
+	if attempt.next.After(due) {
+		return attempt.next
 	}
 	return due
+}
+
+func (a *App) requestSavedSummary(id string) bool {
+	if !a.savedSummariesEnabled() {
+		return false
+	}
+	entry := savedEntry(a.saved.doc, id)
+	if entry == nil || !a.savedSummaryEligible(entry) {
+		return false
+	}
+	if work := a.summaryWork; work != nil && work.id == id && !work.canceled {
+		return true
+	}
+	if a.summaryAttempts == nil {
+		a.summaryAttempts = make(map[string]savedSummaryAttempt)
+	}
+	attempt := a.summaryAttempts[id]
+	attempt.manual = true
+	a.summaryAttempts[id] = attempt
+	return true
+}
+
+func (a *App) savedSummaryRefreshStatus(entry M, now time.Time) string {
+	if !a.savedSummariesEnabled() || !a.savedSummaryEligible(entry) {
+		return ""
+	}
+	id := stringOf(entry["id"])
+	if work := a.summaryWork; work != nil && work.id == id && !work.canceled && reflect.DeepEqual(entry["profile"], work.identity) {
+		return "refreshing"
+	}
+	attempt := a.summaryAttempts[id]
+	if attempt.manual {
+		return "requested"
+	}
+	if attempt.failed {
+		return "failed"
+	}
+	if !now.Before(a.savedSummaryDue(entry, now)) {
+		return "queued"
+	}
+	return "idle"
 }
 
 func (a *App) cancelSavedSummary() {
@@ -111,11 +162,32 @@ func (a *App) reconcileSavedSummary() {
 			a.cancelSavedSummary()
 		}
 	}
-	for id := range a.summaryRetry {
-		if savedEntry(a.saved.doc, id) == nil {
-			delete(a.summaryRetry, id)
+	for id, attempt := range a.summaryAttempts {
+		entry := savedEntry(a.saved.doc, id)
+		if entry == nil {
+			delete(a.summaryAttempts, id)
+		} else if attempt.manual && (!a.savedSummariesEnabled() || !a.savedSummaryEligible(entry)) {
+			attempt.manual = false
+			a.summaryAttempts[id] = attempt
 		}
 	}
+}
+
+func (a *App) nextSavedSummary(now time.Time) M {
+	var next M
+	for _, value := range a.saved.doc["places"].([]any) {
+		entry := object(value)
+		if !a.savedSummaryEligible(entry) || now.Before(a.savedSummaryDue(entry, now)) {
+			continue
+		}
+		if a.summaryAttempts[stringOf(entry["id"])].manual {
+			return entry
+		}
+		if next == nil {
+			next = entry
+		}
+	}
+	return next
 }
 
 func (a *App) tickSavedSummaries() {
@@ -132,41 +204,40 @@ func (a *App) tickSavedSummaries() {
 	if len(a.forecastJobs) != 0 || a.forecastPoint.pending != nil || a.primary.pending != nil {
 		return
 	}
-	for _, value := range a.saved.doc["places"].([]any) {
-		entry := object(value)
-		if !a.savedSummaryEligible(entry) || now.Before(a.savedSummaryDue(entry, now)) {
-			continue
-		}
-		if a.summaryDone == nil {
-			a.summaryDone = make(chan *savedSummaryWork, 1)
-		}
-		if a.summaryRetry == nil {
-			a.summaryRetry = make(map[string]time.Time)
-		}
-		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-		work := &savedSummaryWork{id: stringOf(entry["id"]), identity: safeio.Clone(object(entry["profile"])), cancel: cancel}
-		a.summaryWork = work
-		a.summaryNext = now.Add(savedSummarySpacing)
-		a.summaryRetry[work.id] = now.Add(savedSummaryRetry)
-		fetch, done, location := a.options.FetchCurrentSummary, a.summaryDone, safeio.Clone(object(work.identity["location"]))
-		go func() {
-			defer cancel()
-			summary, err := fetch(ctx, location, now)
-			if err == nil {
-				err = validateCurrentSummaryTime(summary, now)
-			}
-			if ctx.Err() != nil {
-				err = ctx.Err()
-			}
-			if err == nil {
-				summary = safeio.Clone(summary)
-			}
-			work.summary, work.err = summary, err
-			done <- work
-			a.signal()
-		}()
+	entry := a.nextSavedSummary(now)
+	if entry == nil {
 		return
 	}
+	if a.summaryDone == nil {
+		a.summaryDone = make(chan *savedSummaryWork, 1)
+	}
+	if a.summaryAttempts == nil {
+		a.summaryAttempts = make(map[string]savedSummaryAttempt)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	work := &savedSummaryWork{id: stringOf(entry["id"]), identity: safeio.Clone(object(entry["profile"])), cancel: cancel}
+	a.summaryWork = work
+	a.summaryNext = now.Add(savedSummarySpacing)
+	attempt := a.summaryAttempts[work.id]
+	attempt.next, attempt.manual = now.Add(savedSummaryRetry), false
+	a.summaryAttempts[work.id] = attempt
+	fetch, done, location := a.options.FetchCurrentSummary, a.summaryDone, safeio.Clone(object(work.identity["location"]))
+	go func() {
+		defer cancel()
+		summary, err := fetch(ctx, location, now)
+		if err == nil {
+			err = validateCurrentSummaryTime(summary, now)
+		}
+		if ctx.Err() != nil {
+			err = ctx.Err()
+		}
+		if err == nil {
+			summary = safeio.Clone(summary)
+		}
+		work.summary, work.err = summary, err
+		done <- work
+		a.signal()
+	}()
 }
 
 func (a *App) pollSavedSummaries() {
@@ -177,7 +248,14 @@ func (a *App) pollSavedSummaries() {
 		}
 		a.summaryWork = nil
 		entry := savedEntry(a.saved.doc, work.id)
-		if !work.canceled && work.err == nil && a.savedSummariesEnabled() && entry != nil && a.savedSummaryEligible(entry) && reflect.DeepEqual(entry["profile"], work.identity) && validateCurrentSummaryTime(work.summary, a.options.Now()) == nil {
+		if !work.canceled && a.savedSummariesEnabled() && entry != nil && a.savedSummaryEligible(entry) && reflect.DeepEqual(entry["profile"], work.identity) {
+			now := a.options.Now()
+			if work.err != nil || validateCurrentSummaryTime(work.summary, now) != nil {
+				attempt := a.summaryAttempts[work.id]
+				attempt.failed = true
+				a.summaryAttempts[work.id] = attempt
+				return
+			}
 			// A full forecast may have arrived during this request. Never replace
 			// newer weather or refresh independent alert metadata.
 			old := a.overlaySavedSummary(entry)
@@ -185,7 +263,7 @@ func (a *App) pollSavedSummaries() {
 			oldValid, _ := weather.Instant(old["valid_at"])
 			newFetched, _ := weather.Instant(work.summary["fetched_at"])
 			oldFetched, _ := weather.Instant(old["fetched_at"])
-			futureLimit := a.options.Now().Add(5 * time.Minute)
+			futureLimit := now.Add(5 * time.Minute)
 			if old == nil || oldValid.After(futureLimit) || oldFetched.After(futureLimit) || (!newValid.Before(oldValid) && !newFetched.Before(oldFetched)) {
 				a.savedSummaries[work.id] = savedCurrentSummary{identity: work.identity, summary: work.summary}
 				a.savedList.items = nil
@@ -193,7 +271,7 @@ func (a *App) pollSavedSummaries() {
 				// full forecast as saved or drops last-good data.
 				_ = a.persistSavedSummaries()
 			}
-			a.summaryRetry[work.id] = a.options.Now().Add(savedSummaryRefresh)
+			a.summaryAttempts[work.id] = savedSummaryAttempt{next: now.Add(savedSummaryRefresh)}
 		}
 	default:
 	}

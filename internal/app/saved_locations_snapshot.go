@@ -1,6 +1,7 @@
 package app
 
 import (
+	"maps"
 	"math"
 	"time"
 
@@ -39,7 +40,30 @@ func (a *App) savedLocationsSnapshot() any {
 			cache.items = append(cache.items, row)
 		}
 	}
-	return M{"schema_version": 1.0, "primary": a.saved.doc["primary"], "viewed": a.saved.doc["viewed"], "items": cache.items, "primary_forecast_available": a.primary != nil && a.primary.forecast != nil}
+	var items []any
+	if a.savedSummariesEnabled() {
+		entries := a.saved.doc["places"].([]any)
+		for i, value := range cache.items {
+			row := object(value)
+			if object(row["summary"])["freshness"] == "fresh" {
+				continue
+			}
+			status := a.savedSummaryRefreshStatus(object(entries[i]), now)
+			if status == "" {
+				continue
+			}
+			if items == nil {
+				items = append([]any(nil), cache.items...)
+			}
+			updated := maps.Clone(row)
+			updated["summary_refresh"] = status
+			items[i] = updated
+		}
+	}
+	if items == nil {
+		items = cache.items
+	}
+	return M{"schema_version": 1.0, "primary": a.saved.doc["primary"], "viewed": a.saved.doc["viewed"], "items": items, "primary_forecast_available": a.primary != nil && a.primary.forecast != nil}
 }
 
 func savedSummaryPresentation(summary M, now time.Time, expires *time.Time) M {

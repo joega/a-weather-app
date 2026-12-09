@@ -253,6 +253,7 @@ Suma opadów %4 · Wiatr do %5 · Porywy %6</translation>
     </message>
     <message>
       <location filename="../ui/qml/Forecast.js" />
+      <location filename="../ui/qml/LocationPicker.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>%1 · %2</source>
       <translation>%1 · %2</translation>
@@ -3562,9 +3563,19 @@ Modelowane godziny z co najmniej 50% prawdopodobieństwem opadów.</translation>
       <translation>Odśwież prognozę, aby ją udostępnić.</translation>
     </message>
     <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Refresh weather</source>
+      <translation>Odśwież pogodę</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/shell.qml" />
       <source>Refreshing live forecast…</source>
       <translation>Odświeżanie prognozy na żywo…</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Refreshing weather…</source>
+      <translation>Odświeżanie pogody…</translation>
     </message>
     <message>
       <location filename="../ui/qml/Forecast.js" />
@@ -4801,6 +4812,16 @@ Spróbuj ponownie.</translation>
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>Weather not loaded or expired</source>
       <translation>Pogoda niezaładowana lub wygasła</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Weather refresh failed</source>
+      <translation>Nie udało się odświeżyć pogody</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Weather refresh queued…</source>
+      <translation>Odświeżanie pogody czeka w kolejce…</translation>
     </message>
     <message>
       <location filename="../ui/qml/backend/Bridge.qml" />

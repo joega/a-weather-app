@@ -3774,6 +3774,39 @@ class FrontendTest : public QObject {
             deliver(transport, {{"version", 1}, {"event", "snapshot"}, {"snapshot", state}});
             QCoreApplication::processEvents();
         };
+        auto oldBoston = boston["summary"].toObject();
+        oldBoston["freshness"] = "stale";
+        const auto publishBostonRefresh = [&](const QString& status) {
+            auto row = boston;
+            if (!status.isEmpty()) {
+                row["summary"] = oldBoston;
+                row["summary_refresh"] = status;
+            }
+            locations[0] = row;
+            publishRegistry();
+        };
+        const auto refreshStatus = [&] {
+            return visualItem(picker, "savedWeatherRefreshStatus_1");
+        };
+        publishBostonRefresh("failed");
+        QTRY_VERIFY(refreshStatus() && refreshStatus()->isVisible());
+        QCOMPARE(refreshStatus()->property("text").toString(), QString("Weather refresh failed"));
+        activate("refreshSavedWeather_1");
+        QCOMPARE(transport.requests.size(), 1);
+        QCOMPARE(transport.requests.last()["op"].toString(), QString("saved_location"));
+        const QVariantMap refreshAction{{"action", "refresh"}, {"id", "place-101"}};
+        QCOMPARE(transport.requests.last()["location"].toMap(), refreshAction);
+        QVERIFY(root->property("locationsOpen").toBool());
+        QCOMPARE(evaluate(engine, root, "savedLocations.viewed").toString(), QString("place-100"));
+        ack();
+        publishBostonRefresh("requested");
+        QCOMPARE(refreshStatus()->property("text").toString(), QString("Weather refresh queued…"));
+        QVERIFY(!visualItem(picker, "refreshSavedWeather_1")->isVisible());
+        publishBostonRefresh("refreshing");
+        QCOMPARE(refreshStatus()->property("text").toString(), QString("Refreshing weather…"));
+        publishBostonRefresh("");
+        QVERIFY(!refreshStatus()->isVisible());
+        transport.requests.clear();
         auto* toggle = picker->findChild<QQuickItem*>("toggleLocationEditing");
         QVERIFY(toggle && toggle->isVisible());
         QVERIFY(!picker->property("editing").toBool());

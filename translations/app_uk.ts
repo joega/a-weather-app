@@ -253,6 +253,7 @@ Issued %2
     </message>
     <message>
       <location filename="../ui/qml/Forecast.js" />
+      <location filename="../ui/qml/LocationPicker.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>%1 · %2</source>
       <translation>%1 · %2</translation>
@@ -3562,9 +3563,19 @@ Modeled hours with at least 50% precipitation chance.</source>
       <translation>Оновіть прогноз, щоб поширити його.</translation>
     </message>
     <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Refresh weather</source>
+      <translation>Оновити погоду</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/shell.qml" />
       <source>Refreshing live forecast…</source>
       <translation>Оновлення поточного прогнозу…</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Refreshing weather…</source>
+      <translation>Оновлення погоди…</translation>
     </message>
     <message>
       <location filename="../ui/qml/Forecast.js" />
@@ -4801,6 +4812,16 @@ Try again.</source>
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>Weather not loaded or expired</source>
       <translation>Погоду не завантажено або вона втратила чинність</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Weather refresh failed</source>
+      <translation>Не вдалося оновити погоду</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Weather refresh queued…</source>
+      <translation>Оновлення погоди в черзі…</translation>
     </message>
     <message>
       <location filename="../ui/qml/backend/Bridge.qml" />

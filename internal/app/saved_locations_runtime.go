@@ -185,7 +185,7 @@ func (a *App) setPresented(active bool) {
 	}
 	a.presented = active
 	if !active {
-		a.cancelSavedSummary()
+		a.reconcileSavedSummary()
 		a.closeMap()
 		a.closeRadar()
 		// Socket-owned detail demand is closed by that exact peer's hide or

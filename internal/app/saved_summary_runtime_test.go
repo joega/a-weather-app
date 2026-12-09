@@ -81,13 +81,62 @@ func finishCurrentSummary(t *testing.T, a *App) {
 
 func summaryCard(t *testing.T, a *App, id string) M {
 	t.Helper()
+	return object(summaryRow(t, a, id)["summary"])
+}
+
+func summaryRow(t *testing.T, a *App, id string) M {
+	t.Helper()
 	for _, value := range object(a.savedLocationsSnapshot())["items"].([]any) {
 		row := object(value)
 		if row["id"] == id {
-			return object(row["summary"])
+			return row
 		}
 	}
 	return nil
+}
+
+func TestSavedCurrentSummaryManualRetryPreservesForecast(t *testing.T) {
+	now := savedRuntimeNow.Add(46 * time.Minute)
+	probe := newCurrentSummaryProbe(t)
+	a, full := summaryRuntime(t, &now, probe.fetch, 0)
+	const target = "place-102"
+	a.summaryAttempts = map[string]savedSummaryAttempt{target: {next: now.Add(savedSummaryRetry), failed: true}}
+	if row := summaryRow(t, a, target); row["summary_refresh"] != "failed" || object(row["summary"])["temperature_c"] != 22.0 {
+		t.Fatal("failed refresh lost stale weather", row)
+	}
+	if row := summaryRow(t, a, "place-101"); row["summary_refresh"] != "queued" {
+		t.Fatal("due city did not show queued", row)
+	}
+	for range 2 {
+		locationAction(t, a, M{"action": "refresh", "id": target})
+	}
+	if row := summaryRow(t, a, target); row["summary_refresh"] != "requested" {
+		t.Fatal("manual retry was not reported", row)
+	}
+	a.tickSavedSummaries()
+	call := probe.next(t)
+	if call.location["name"] != "City 2" || summaryRow(t, a, target)["summary_refresh"] != "refreshing" {
+		t.Fatal("retry did not prioritize the selected card", call.location)
+	}
+	locationAction(t, a, M{"action": "refresh", "id": target})
+	close(call.release)
+	finishCurrentSummary(t, a)
+	if row := summaryRow(t, a, target); row["summary_refresh"] != nil || object(row["summary"])["temperature_c"] != 41.0 {
+		t.Fatal("successful retry did not return a fresh card", row)
+	}
+	now = now.Add(savedSummarySpacing)
+	a.tickSavedSummaries()
+	other := probe.next(t)
+	if other.location["name"] != "City 1" || a.id != "place-100" || full.Load() != 0 {
+		t.Fatal("manual refresh repeated or changed the viewed forecast", other.location, a.id, full.Load())
+	}
+	close(other.release)
+	finishCurrentSummary(t, a)
+	locationAction(t, a, M{"action": "refresh", "id": target})
+	a.setPresented(false)
+	if a.summaryAttempts[target].manual || summaryRow(t, a, target)["summary_refresh"] != nil {
+		t.Fatal("manual refresh survived hiding the app")
+	}
 }
 
 func summaryRuntime(t *testing.T, now *time.Time, fetch func(context.Context, M, time.Time) (M, error), viewed int) (*App, *atomic.Int32) {
@@ -174,7 +223,7 @@ func TestSavedCurrentSummarySingleWorkerSpacingAndRefresh(t *testing.T) {
 func TestSavedCurrentSummaryFailureAndInvalidDataRetry(t *testing.T) {
 	for _, bad := range []string{"fetch error", "invalid temperature", "missing field", "extra field"} {
 		t.Run(bad, func(t *testing.T) {
-			now := savedRuntimeNow.Add(31 * time.Minute)
+			now := savedRuntimeNow.Add(46 * time.Minute)
 			calls := make(chan time.Time, 4)
 			var attempts atomic.Int32
 			a, full := summaryRuntime(t, &now, func(_ context.Context, _ M, at time.Time) (M, error) {
@@ -199,7 +248,8 @@ func TestSavedCurrentSummaryFailureAndInvalidDataRetry(t *testing.T) {
 			}
 			a.tickSavedSummaries()
 			finishCurrentSummary(t, a)
-			if len(calls) != 1 || summaryCard(t, a, "place-101")["temperature_c"] != 21.0 {
+			row := summaryRow(t, a, "place-101")
+			if len(calls) != 1 || object(row["summary"])["temperature_c"] != 21.0 || row["summary_refresh"] != "failed" {
 				t.Fatal("failed or invalid summary replaced cached weather")
 			}
 			now = now.Add(5*time.Minute - time.Second)

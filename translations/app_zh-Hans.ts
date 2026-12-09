@@ -251,6 +251,7 @@ Issued %2
     </message>
     <message>
       <location filename="../ui/qml/Forecast.js" />
+      <location filename="../ui/qml/LocationPicker.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>%1 · %2</source>
       <translation>%1 · %2</translation>
@@ -3542,9 +3543,19 @@ Modeled hours with at least 50% precipitation chance.</source>
       <translation>请刷新预报后再分享。</translation>
     </message>
     <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Refresh weather</source>
+      <translation>刷新天气</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/shell.qml" />
       <source>Refreshing live forecast…</source>
       <translation>正在刷新实时预报…</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Refreshing weather…</source>
+      <translation>正在刷新天气…</translation>
     </message>
     <message>
       <location filename="../ui/qml/Forecast.js" />
@@ -4781,6 +4792,16 @@ Try again.</source>
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>Weather not loaded or expired</source>
       <translation>天气尚未加载或已过期</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Weather refresh failed</source>
+      <translation>天气刷新失败</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Weather refresh queued…</source>
+      <translation>等待刷新天气…</translation>
     </message>
     <message>
       <location filename="../ui/qml/backend/Bridge.qml" />

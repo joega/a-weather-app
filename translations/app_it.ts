@@ -252,6 +252,7 @@ Precipitazioni totali %4 · Vento fino a %5 · Raffiche %6</translation>
     </message>
     <message>
       <location filename="../ui/qml/Forecast.js" />
+      <location filename="../ui/qml/LocationPicker.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>%1 · %2</source>
       <translation>%1 · %2</translation>
@@ -3552,9 +3553,19 @@ Ore modellate con almeno il 50% di probabilità di precipitazioni.</translation>
       <translation>Aggiorna la previsione per condividerla.</translation>
     </message>
     <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Refresh weather</source>
+      <translation>Aggiorna il meteo</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/shell.qml" />
       <source>Refreshing live forecast…</source>
       <translation>Aggiornamento della previsione in diretta…</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Refreshing weather…</source>
+      <translation>Aggiornamento meteo in corso…</translation>
     </message>
     <message>
       <location filename="../ui/qml/Forecast.js" />
@@ -4791,6 +4802,16 @@ Riprova.</translation>
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>Weather not loaded or expired</source>
       <translation>Meteo non caricato o scaduto</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Weather refresh failed</source>
+      <translation>Aggiornamento meteo non riuscito</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Weather refresh queued…</source>
+      <translation>Aggiornamento meteo in coda…</translation>
     </message>
     <message>
       <location filename="../ui/qml/backend/Bridge.qml" />

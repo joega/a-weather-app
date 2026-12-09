@@ -714,8 +714,12 @@ notifications. Removing Home requires an explicit replacement. The existing prim
 location becomes Home without changing saved places or their order.
 The first chosen place becomes primary when starting from the unchosen default.
 The picker is constructed only while open; its list reuses compact summaries with
-freshness and warning coverage. Updating these summaries does not load a full
-forecast for each saved city. Summary timestamps use the same localized date as
+freshness and warning coverage. A saved city with old or missing conditions
+shows when its weather refresh is queued, running or failed. Use **Refresh weather**
+on an eligible card to prioritize that city or retry without switching forecasts.
+These checks keep the existing request limits and update current conditions without
+loading a full forecast. For the city you are viewing, use **Refresh forecast** in
+the toolbar. Summary timestamps use the same localized date as
 day details, followed by your regional clock format and the saved city's
 timezone. Missing or expired weather displays a dash.
 The new manifest is authoritative once migration succeeds. A damaged forecast

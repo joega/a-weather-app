@@ -140,6 +140,7 @@
   ],
   "%1 · %2": [
     "ui/qml/Forecast.js",
+    "ui/qml/LocationPicker.qml",
     "ui/qml/shell.qml"
   ],
   "%1 · %2 to %3 · %4\nHourly precipitation: up to %5 and %6\nWind up to %7 · Gusts up to %8": [
@@ -2120,8 +2121,14 @@
   "Refresh the forecast to share it.": [
     "ui/qml/ForecastShareCard.qml"
   ],
+  "Refresh weather": [
+    "ui/qml/LocationPicker.qml"
+  ],
   "Refreshing live forecast…": [
     "ui/qml/shell.qml"
+  ],
+  "Refreshing weather…": [
+    "ui/qml/LocationPicker.qml"
   ],
   "Relative humidity describes how close the air is to saturation at its temperature.": [
     "ui/qml/Forecast.js"
@@ -2881,6 +2888,12 @@
     "ui/qml/LocationPicker.qml"
   ],
   "Weather not loaded or expired": [
+    "ui/qml/LocationPicker.qml"
+  ],
+  "Weather refresh failed": [
+    "ui/qml/LocationPicker.qml"
+  ],
+  "Weather refresh queued…": [
     "ui/qml/LocationPicker.qml"
   ],
   "Weather request timed out": [

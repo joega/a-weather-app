@@ -103,7 +103,7 @@ type App struct {
 	summaryWork           *savedSummaryWork
 	summaryDone           chan *savedSummaryWork
 	summaryNext           time.Time
-	summaryRetry          map[string]time.Time
+	summaryAttempts       map[string]savedSummaryAttempt
 	primaryOnly           bool
 	barRefreshUntil       time.Time
 	presented             bool
@@ -743,7 +743,14 @@ func (a *App) handle(ctx context.Context, request M, deferSubscribe bool) (M, bo
 			a.beginLocation(v, op == "set_location")
 		}
 	case "saved_location":
-		e = a.savedLocationAction(object(request["location"]))
+		action := object(request["location"])
+		if action["action"] == "refresh" {
+			if !presented || !savedFields(action, "action", "id") || !a.requestSavedSummary(stringOf(action["id"])) {
+				e = errInvalidSavedAction
+			}
+			break
+		}
+		e = a.savedLocationAction(action)
 		if e != nil && !errors.Is(e, errInvalidSavedAction) {
 			code = "state_io_failed"
 			if errors.Is(e, errSavedLocationsUnconfirmed) {

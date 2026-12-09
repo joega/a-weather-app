@@ -820,8 +820,14 @@ function savedLocations(v) {
         throw Error("Invalid saved locations");
     let ids = [];
     const items = v.items.map(row => {
-        if (!exact(row, ["id", "name", "label", "mode", "country_code", "timezone", "summary"]) || !validId(row.id) || ids.indexOf(row.id) >= 0 || ["default", "auto", "zip", "place", "custom"].indexOf(row.mode) < 0)
+        const fields = ["id", "name", "label", "mode", "country_code", "timezone", "summary"];
+        const refresh = object(row) && Object.prototype.hasOwnProperty.call(row, "summary_refresh");
+        if (refresh)
+            fields.push("summary_refresh");
+        if (!exact(row, fields) || !validId(row.id) || ids.indexOf(row.id) >= 0 || ["default", "auto", "zip", "place", "custom"].indexOf(row.mode) < 0)
             throw Error("Invalid saved place");
+        if (refresh && ["idle", "queued", "requested", "refreshing", "failed"].indexOf(row.summary_refresh) < 0)
+            throw Error("Invalid saved weather refresh status");
         ids.push(row.id);
         if ((row.mode === "auto" && row.id !== "current") || (row.mode === "default" && row.id !== "default") || (["zip", "place", "custom"].indexOf(row.mode) >= 0 && row.id.indexOf(row.mode + "-") !== 0))
             throw Error("Invalid saved identity");
@@ -874,7 +880,8 @@ function savedLocations(v) {
             mode: row.mode,
             country_code: country,
             timezone: zone,
-            summary: summary
+            summary: summary,
+            summary_refresh: refresh ? row.summary_refresh : ""
         };
     });
     if (ids.indexOf(v.primary) < 0 || ids.indexOf(v.viewed) < 0)

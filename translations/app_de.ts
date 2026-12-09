@@ -252,6 +252,7 @@ Schweregrad %3 · %4 · %5</translation>
     </message>
     <message>
       <location filename="../ui/qml/Forecast.js" />
+      <location filename="../ui/qml/LocationPicker.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>%1 · %2</source>
       <translation>%1 · %2</translation>
@@ -3552,9 +3553,19 @@ Modellierte Stunden mit mindestens 50% Niederschlagswahrscheinlichkeit.</transla
       <translation>Aktualisieren Sie die Vorhersage, um sie zu teilen.</translation>
     </message>
     <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Refresh weather</source>
+      <translation>Wetter aktualisieren</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/shell.qml" />
       <source>Refreshing live forecast…</source>
       <translation>Live-Vorhersage wird aktualisiert…</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Refreshing weather…</source>
+      <translation>Wetter wird aktualisiert…</translation>
     </message>
     <message>
       <location filename="../ui/qml/Forecast.js" />
@@ -4791,6 +4802,16 @@ Versuchen Sie es erneut.</translation>
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>Weather not loaded or expired</source>
       <translation>Wetter nicht geladen oder abgelaufen</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Weather refresh failed</source>
+      <translation>Wetteraktualisierung fehlgeschlagen</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Weather refresh queued…</source>
+      <translation>Wetteraktualisierung steht an…</translation>
     </message>
     <message>
       <location filename="../ui/qml/backend/Bridge.qml" />

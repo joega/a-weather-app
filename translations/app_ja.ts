@@ -251,6 +251,7 @@ Issued %2
     </message>
     <message>
       <location filename="../ui/qml/Forecast.js" />
+      <location filename="../ui/qml/LocationPicker.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>%1 · %2</source>
       <translation>%1 · %2</translation>
@@ -3542,9 +3543,19 @@ Modeled hours with at least 50% precipitation chance.</source>
       <translation>共有するには予報を更新してください。</translation>
     </message>
     <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Refresh weather</source>
+      <translation>天気を更新</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/shell.qml" />
       <source>Refreshing live forecast…</source>
       <translation>最新予報を更新中…</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Refreshing weather…</source>
+      <translation>天気を更新中…</translation>
     </message>
     <message>
       <location filename="../ui/qml/Forecast.js" />
@@ -4781,6 +4792,16 @@ Try again.</source>
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>Weather not loaded or expired</source>
       <translation>天気は未読み込みか期限切れ</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Weather refresh failed</source>
+      <translation>天気の更新に失敗しました</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/LocationPicker.qml" />
+      <source>Weather refresh queued…</source>
+      <translation>天気の更新を待機中…</translation>
     </message>
     <message>
       <location filename="../ui/qml/backend/Bridge.qml" />

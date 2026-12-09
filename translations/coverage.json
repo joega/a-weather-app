@@ -1,6 +1,6 @@
 {
   "en": {
-    "translated": 1025,
+    "translated": 1029,
     "missing": [],
     "obsolete": [],
     "identical_source": [
@@ -664,7 +664,9 @@
       "Reduced motion",
       "Refresh forecast",
       "Refresh the forecast to share it.",
+      "Refresh weather",
       "Refreshing live forecast…",
+      "Refreshing weather…",
       "Relative humidity describes how close the air is to saturation at its temperature.",
       "Reload saved",
       "Remove %1",
@@ -896,6 +898,8 @@
       "Weather maps",
       "Weather not loaded",
       "Weather not loaded or expired",
+      "Weather refresh failed",
+      "Weather refresh queued…",
       "Weather request timed out",
       "Weather service connection closed",
       "Weather service connection timed out",
@@ -1022,7 +1026,7 @@
     ]
   },
   "es": {
-    "translated": 1025,
+    "translated": 1029,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1062,7 +1066,7 @@
     ]
   },
   "fr": {
-    "translated": 1025,
+    "translated": 1029,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1113,7 +1117,7 @@
     ]
   },
   "de": {
-    "translated": 1025,
+    "translated": 1029,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1171,7 +1175,7 @@
     ]
   },
   "pt": {
-    "translated": 1025,
+    "translated": 1029,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1215,7 +1219,7 @@
     ]
   },
   "ja": {
-    "translated": 1025,
+    "translated": 1029,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1242,7 +1246,7 @@
     ]
   },
   "zh-Hans": {
-    "translated": 1025,
+    "translated": 1029,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1269,7 +1273,7 @@
     ]
   },
   "zh-Hant": {
-    "translated": 1025,
+    "translated": 1029,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1296,7 +1300,7 @@
     ]
   },
   "uk": {
-    "translated": 1025,
+    "translated": 1029,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1328,7 +1332,7 @@
     ]
   },
   "hi": {
-    "translated": 1025,
+    "translated": 1029,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1360,7 +1364,7 @@
     ]
   },
   "it": {
-    "translated": 1025,
+    "translated": 1029,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1403,7 +1407,7 @@
     ]
   },
   "ko": {
-    "translated": 1025,
+    "translated": 1029,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1431,7 +1435,7 @@
     ]
   },
   "id": {
-    "translated": 1025,
+    "translated": 1029,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1476,7 +1480,7 @@
     ]
   },
   "pl": {
-    "translated": 1025,
+    "translated": 1029,
     "missing": [],
     "obsolete": [
       " AM",
