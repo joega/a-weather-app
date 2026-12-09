@@ -610,6 +610,8 @@ QtObject {
         minimumHeight: 650
         visible: true
         property bool forecastSuspended: false
+        onForecastSuspendedChanged: if (forecastSuspended)
+            effectsLoader.retainUntilSuspended = false
         Timer {
             interval: 1500
             running: !window.visible && !window.forecastSuspended
@@ -671,7 +673,8 @@ QtObject {
                 return;
             }
             if (root.effectsOpen) {
-                effects.revealFocus(item);
+                if (effects)
+                    effects.revealFocus(item);
                 return;
             }
             let flick = forecastScroll.contentItem, ancestor = item;
@@ -1218,7 +1221,16 @@ QtObject {
         }
         Loader {
             id: effectsLoader
-            active: !window.forecastSuspended || root.effectsOpen
+            // Preserve the drawer's section and focus across closes while
+            // the forecast stays open. Reopening the forecast needs no drawer.
+            property bool retainUntilSuspended: false
+            active: root.effectsOpen || retainUntilSuspended
+            onLoaded: {
+                retainUntilSuspended = true;
+                item.forceActiveFocus();
+            }
+            onVisibleChanged: if (visible && item)
+                item.forceActiveFocus()
             enabled: !bridge.closing
             visible: root.effectsOpen
             anchors.right: parent.right
@@ -1230,8 +1242,6 @@ QtObject {
                 objectName: "effectsDrawer"
                 presentationActive: bridge.presentationActive
                 effectiveVisualQuality: forecastAtmosphere.effectiveQuality
-                onVisibleChanged: if (visible)
-                    forceActiveFocus()
                 controls: root.controls
                 appearance: root.appearance
                 plannerAvailable: bridge.available && !bridge.busy && root.hours.length > 0 && bridge.snapshot !== null && !bridge.snapshot.location_settings.busy && ["fresh", "stale"].indexOf(bridge.snapshot.source.freshness) >= 0

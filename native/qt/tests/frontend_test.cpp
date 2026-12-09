@@ -2104,8 +2104,7 @@ class FrontendTest : public QObject {
         for (const char* name :
              {"openOutdoorPlanner", "openForecastChanges", "openDashboardEditor"}) {
             auto* tool = root->findChild<QQuickItem*>(name);
-            QVERIFY(tool);
-            QVERIFY(!tool->isVisible());
+            QVERIFY(!tool || !tool->isVisible());
         }
         auto* refresh = root->findChild<QQuickItem*>("refreshForecast");
         auto* location = root->findChild<QQuickItem*>("openLocation");
@@ -2232,10 +2231,6 @@ class FrontendTest : public QObject {
                  qPrintable(evaluate(engine, root, "backend.error").toString()));
         root->setProperty("effectsOpen", false);
         QVERIFY(!root->property("primaryForecastAvailable").toBool());
-        auto* drawer = root->findChild<QObject*>("effectsDrawer");
-        QVERIFY(drawer);
-        QVERIFY(drawer->property("forecastAvailable").toBool());
-        QVERIFY(drawer->property("canStart").toBool());
         auto ack = [&] {
             deliver(transport, {{"version", 1},
                                 {"request_id", transport.requests.last()["request_id"].toInt()},
@@ -2258,6 +2253,7 @@ class FrontendTest : public QObject {
         // to exercise a window moving between monitors at each explicit action.
         root->setProperty("windowOutputName", "DP-1");
         activate("liveDesktop");
+        QVERIFY(!transport.requests.isEmpty());
         QCOMPARE(transport.requests.last()["op"].toString(), QString("start_live_effects"));
         QCOMPARE(transport.requests.last()["monitor_hint"].toString(), QString("DP-1"));
         ack();
@@ -2267,6 +2263,10 @@ class FrontendTest : public QObject {
         ack();
 
         root->setProperty("effectsOpen", true);
+        auto* drawer = root->findChild<QObject*>("effectsDrawer");
+        QVERIFY(drawer);
+        QVERIFY(drawer->property("forecastAvailable").toBool());
+        QVERIFY(drawer->property("canStart").toBool());
         auto* choice = root->findChild<QObject*>("effectsMonitor");
         QVERIFY(choice);
         QCOMPARE(choice->property("count").toInt(), 4);
@@ -2367,6 +2367,7 @@ class FrontendTest : public QObject {
         QVERIFY(window);
         QTRY_VERIFY(window->isExposed());
         auto snapshot = metricSnapshot(1);
+        snapshot["location_settings"] = selectedSnapshot(1, "Metric fixture")["location_settings"];
         snapshot["appearance"] = QJsonObject{{"schema_version", 1},
                                              {"text_scale", textScale},
                                              {"high_contrast", false},
@@ -2376,6 +2377,12 @@ class FrontendTest : public QObject {
         window->resize(width, 850);
         QTest::qWait(120);
         auto* settings = root->findChild<QQuickItem*>("openEffects");
+        QVERIFY(settings);
+        QVERIFY(!root->findChild<QQuickItem*>("effectsDrawer"));
+        const auto requests = transport.requests.size();
+        settings->forceActiveFocus();
+        QTest::keyClick(window, Qt::Key_Space);
+        QTRY_VERIFY(root->property("effectsOpen").toBool());
         auto* drawer = root->findChild<QQuickItem*>("effectsDrawer");
         auto* tab = root->findChild<QQuickItem*>("settingsExperimentalSection");
         auto* section = root->findChild<QQuickItem*>("experimentalSection");
@@ -2384,9 +2391,9 @@ class FrontendTest : public QObject {
         auto* textSize = root->findChild<QQuickItem*>("textSizePreference");
         auto* shareLoader = root->findChild<QQuickItem*>("forecastShareLoader");
         auto* saveLoader = root->findChild<QQuickItem*>("forecastSaveDialogLoader");
-        QVERIFY(settings && drawer && tab && section && scroll && share && textSize &&
-                shareLoader && saveLoader);
-        QVERIFY(!share->isVisible());
+        QVERIFY(drawer && tab && section && scroll && share && textSize && shareLoader &&
+                saveLoader);
+        QTRY_VERIFY(drawer->hasActiveFocus());
         QCOMPARE(share->property("text").toString(), QString("Share forecast"));
         QCOMPARE(QAccessible::queryAccessibleInterface(share)->text(QAccessible::Name),
                  QString("Share forecast"));
@@ -2394,10 +2401,6 @@ class FrontendTest : public QObject {
                      ->findChild<QQuickItem*>("openForecastShare"));
         QVERIFY(!shareLoader->property("item").value<QObject*>());
         QVERIFY(!saveLoader->property("item").value<QObject*>());
-        const auto requests = transport.requests.size();
-        settings->forceActiveFocus();
-        QTest::keyClick(window, Qt::Key_Space);
-        QTRY_VERIFY(root->property("effectsOpen").toBool());
         QTest::qWait(80); // Render the newly visible drawer before activating its section nav.
         tab->forceActiveFocus();
         QTest::keyClick(window, Qt::Key_Space);
@@ -4002,11 +4005,12 @@ class FrontendTest : public QObject {
         root->setProperty("effectsOpen", false);
         QCoreApplication::processEvents();
         auto* location = root->findChild<QQuickItem*>("openLocation");
-        auto* query = root->findChild<QQuickItem*>("placeQuery");
-        QVERIFY(location && query);
+        QVERIFY(location);
         window->resize(700, 650);
         location->forceActiveFocus();
         QTest::keyClick(window, Qt::Key_Space);
+        auto* query = root->findChild<QQuickItem*>("placeQuery");
+        QVERIFY(query);
         QTRY_VERIFY(query->hasActiveFocus());
         const auto point = query->mapToScene(QPointF(0, 0));
         QVERIFY(point.y() >= 0 && point.y() + query->height() <= window->height());
@@ -5990,10 +5994,10 @@ class FrontendTest : public QObject {
         QVERIFY(window);
         deliver(transport,
                 {{"version", 1}, {"event", "snapshot"}, {"snapshot", warningSnapshot(1, false)}});
+        QVERIFY(!root->findChild<QObject*>("warningSettingsLoader"));
+        root->setProperty("effectsOpen", true);
         auto* settingsLoader = root->findChild<QObject*>("warningSettingsLoader");
         QVERIFY(settingsLoader);
-        QVERIFY(!settingsLoader->property("active").toBool());
-        root->setProperty("effectsOpen", true);
         QTRY_VERIFY(settingsLoader->property("item").value<QObject*>());
         auto* drawer = root->findChild<QObject*>("effectsDrawer");
         QVERIFY(

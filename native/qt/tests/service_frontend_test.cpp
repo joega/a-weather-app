@@ -629,8 +629,12 @@ class ServiceFrontendTest : public QObject {
         auto* hourlySection = named("dashboardSection_hourly");
         QVERIFY(hourlySection);
         QPointer<QObject> initialHourly = hourlySection->property("item").value<QObject*>();
+        QVERIFY(eval("effects === null").toBool());
+        eval("root.openSettings(false)");
         QPointer<QObject> initialSettings = named("effectsDrawer");
         QVERIFY(initialHourly && initialSettings);
+        eval("root.effectsOpen=false");
+        QCOMPARE(named("effectsDrawer"), initialSettings.get());
         window->hide();
         window->showNormal();
         QCOMPARE(hourlySection->property("item").value<QObject*>(), initialHourly.get());
@@ -659,7 +663,10 @@ class ServiceFrontendTest : public QObject {
         QVERIFY(changedRevision > hiddenRevision);
         window->showNormal();
         QTRY_VERIFY(hourlySection->property("item").value<QObject*>());
-        QVERIFY(named("effectsDrawer"));
+        QVERIFY(eval("effects === null").toBool());
+        eval("root.openSettings(false)");
+        QTRY_VERIFY(named("effectsDrawer"));
+        eval("root.effectsOpen=false");
         QTRY_VERIFY_WITH_TIMEOUT(eval("backend.presentationActive").toBool() &&
                                      eval("backend.pending<0").toBool(),
                                  3000);
@@ -1132,7 +1139,7 @@ class ServiceFrontendTest : public QObject {
         QTRY_VERIFY_WITH_TIMEOUT(eval("root.automaticUnits").toBool(), 3000);
         checkBar(celsiusLabel);
         QCOMPARE(fixture.saved("controls.json")["units_mode"].toString(), QString("auto"));
-        eval("root.openSettings(false)");
+        showSettingsSection("settingsLocationSection");
         selectUnits("C", "settingsUnitsChoice");
         QTRY_VERIFY_WITH_TIMEOUT(!eval("root.automaticUnits").toBool(), 3000);
         QCOMPARE(named("unitsChoice")->property("displayText").toString(), QString("°C"));
@@ -1274,7 +1281,6 @@ class ServiceFrontendTest : public QObject {
             eval("forecastScroll.flickable.contentY=0");
         }
         for (int i = 0; i < 40; i++) {
-            named("openDashboardEditor");
             eval("root.openDashboard()");
             QPointer<QObject> editor = named("dashboardEditor");
             if (i % 2 == 0)
@@ -1797,11 +1803,10 @@ class ServiceFrontendTest : public QObject {
         QTRY_VERIFY_WITH_TIMEOUT(eval("backend.snapshot!==null && !backend.busy").toBool(), 5000);
         QCOMPARE(eval("root.appearance.text_scale").toDouble(), 1.5);
         QVERIFY(eval("root.appearance.high_contrast").toBool());
+        showSettingsSection("settingsAppearanceSection");
         selector = qobject_cast<QQuickItem*>(named("textSizePreference"));
         temperature = qobject_cast<QQuickItem*>(named("currentTemperature"));
         QVERIFY(selector && temperature);
-        activate("openEffects");
-        activate("settingsAppearanceSection");
         selector->forceActiveFocus();
         QTest::keyClick(window, Qt::Key_Home);
         QTRY_COMPARE(eval("root.appearance.text_scale").toDouble(), 1.0);
@@ -2089,8 +2094,6 @@ class ServiceFrontendTest : public QObject {
             item->forceActiveFocus();
             QTest::keyClick(window, Qt::Key_Space);
         };
-        auto* entry = qobject_cast<QQuickItem*>(named("openForecastShare"));
-        QVERIFY(entry);
         // Finish the forecast's normal first-frame acknowledgement before
         // measuring requests caused by entering Settings or sharing.
         QTRY_VERIFY_WITH_TIMEOUT(
@@ -2100,6 +2103,8 @@ class ServiceFrontendTest : public QObject {
         const auto beforeSettings = eval("backend.nextId").toInt();
         showSettingsSection("settingsExperimentalSection");
         QCOMPARE(eval("backend.nextId").toInt(), beforeSettings);
+        auto* entry = qobject_cast<QQuickItem*>(named("openForecastShare"));
+        QVERIFY(entry);
         QVERIFY(!loader->property("item").value<QObject*>());
         QVERIFY(!named("forecastSaveDialogLoader")->property("item").value<QObject*>());
         activate("openForecastShare");
@@ -3041,6 +3046,8 @@ class ServiceFrontendTest : public QObject {
         QCOMPARE(named("detailMetricValue_dew_point")->property("text").toString(), QString("10°"));
         QCOMPARE(named("detailMetricValue_pressure")->property("text").toString(),
                  QString("1,009 hPa"));
+        click("closeForecastDetails");
+        showSettingsSection("settingsLocationSection");
         auto* windChoice = named("windUnitsChoice");
         QVERIFY(windChoice);
         QCOMPARE(windChoice->property("currentIndex").toInt(),
@@ -3052,6 +3059,9 @@ class ServiceFrontendTest : public QObject {
         QCOMPARE(named("currentMetricValue_wind")->property("text").toString(), QString("S 2 kn"));
         QCOMPARE(named("currentMetricDetail_wind")->property("text").toString(),
                  QString("Gusts 4 kn"));
+        click("closeEffects");
+        eval("details.showHour(root.hours[0])");
+        QTRY_VERIFY(named("forecastDetails")->property("visible").toBool());
         eval("details.metric='wind_speed_m_s'");
         auto* trend = named("forecastTrend");
         QVERIFY(trend);
@@ -3290,6 +3300,7 @@ class ServiceFrontendTest : public QObject {
         QVERIFY(!eval("root.controls.window_physics").toBool());
         QVERIFY(eval("root.watchingPrecipitation").toBool());
         QCOMPARE(eval("bridge.snapshot.notifications.state").toString(), QString("paused"));
+        eval("root.openSettings(false)");
         eval("effects.notificationsPatch({enabled:false})");
         QTRY_VERIFY_WITH_TIMEOUT(!eval("root.watchingPrecipitation").toBool(), 3000);
         QSignalSpy finalExit(engine.get(), SIGNAL(exit(int)));

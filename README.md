@@ -475,7 +475,8 @@ disable precipitation/lightning effects. Closing a forecast-only window quits
 its UI/service; explicitly enabled watching or live effects keep the app running
 while hidden. After a short delay, the app releases most forecast cards, the
 closed Settings drawer and window rendering resources. The cards rebuild from
-cached weather when you reopen the window. No autostart service is installed.
+cached weather when you reopen the window. The Settings drawer loads when you
+open Settings. No autostart service is installed.
 
 Qt rendering uses CPU, GPU and memory even without desktop effects. Native
 effects also consume compositor resources; Reduced motion is not a guarantee
