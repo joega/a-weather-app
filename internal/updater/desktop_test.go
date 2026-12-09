@@ -193,6 +193,7 @@ func testDesktopUpdateFromSource(t *testing.T, standalone bool, failure string, 
 	hash := fmt.Sprintf("%x", sha256.Sum256([]byte(state)))
 	socket := filepath.Join(os.Getenv("XDG_RUNTIME_DIR"), fmt.Sprintf("a-weather-app-%d-%s", os.Geteuid(), hash[:16]), "service.sock")
 	l := &LinuxInstallation{Config: c, RuntimeRoot: oldRoot, DataRoot: data, Socket: socket, Source: source}
+	watchDesktopFixture(t, root)
 	log, err := os.Create(filepath.Join(root, "old-app.log"))
 	if err != nil {
 		t.Fatal(err)
