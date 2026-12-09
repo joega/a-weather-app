@@ -210,6 +210,7 @@ func TestLegacyInstallPermissionsMigrateBeforePreparingUpdate(t *testing.T) {
 type fileInstallation struct {
 	*LinuxInstallation
 	failStartup bool
+	realStart   bool
 	started     []bool
 	beforeStop  func()
 }
@@ -223,8 +224,11 @@ func (f *fileInstallation) Stop(ctx context.Context, t Transaction) error {
 	return f.LinuxInstallation.Stop(ctx, t)
 }
 
-func (f *fileInstallation) Start(_ context.Context, _ Transaction, rollback bool) error {
+func (f *fileInstallation) Start(ctx context.Context, t Transaction, rollback bool) error {
 	f.started = append(f.started, rollback)
+	if f.realStart {
+		return f.LinuxInstallation.Start(ctx, t, rollback)
+	}
 	return nil
 }
 func (f *fileInstallation) Ready(_ context.Context, t Transaction, rollback bool) error {
