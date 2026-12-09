@@ -626,6 +626,14 @@ class ServiceFrontendTest : public QObject {
         QTRY_VERIFY_WITH_TIMEOUT(
             eval("backend.subscribed&&backend.snapshot!==null&&backend.pending<0").toBool(), 5000);
         QVERIFY(eval("backend.snapshot.notifications.settings.enabled").toBool());
+        auto* hourlySection = named("dashboardSection_hourly");
+        QVERIFY(hourlySection);
+        QPointer<QObject> initialHourly = hourlySection->property("item").value<QObject*>();
+        QPointer<QObject> initialSettings = named("effectsDrawer");
+        QVERIFY(initialHourly && initialSettings);
+        window->hide();
+        window->showNormal();
+        QCOMPARE(hourlySection->property("item").value<QObject*>(), initialHourly.get());
         window->hide();
         QTRY_VERIFY_WITH_TIMEOUT(!eval("backend.presentationActive").toBool() &&
                                      eval("backend.pending<0").toBool(),
@@ -633,6 +641,10 @@ class ServiceFrontendTest : public QObject {
         const auto hiddenRevision = eval("backend.lastSnapshotRevision").toDouble();
         events.clear();
         QTest::qWait(6200);
+        QVERIFY(initialHourly.isNull() && initialSettings.isNull());
+        QVERIFY(!hourlySection->property("item").value<QObject*>());
+        QVERIFY(
+            eval("backend.subscribed && backend.snapshot.notifications.settings.enabled").toBool());
         QCOMPARE(eval("backend.lastSnapshotRevision").toDouble(), hiddenRevision);
         for (const auto& event : events) {
             const auto message =
@@ -646,6 +658,8 @@ class ServiceFrontendTest : public QObject {
         const auto changedRevision = eval("backend.lastSnapshotRevision").toDouble();
         QVERIFY(changedRevision > hiddenRevision);
         window->showNormal();
+        QTRY_VERIFY(hourlySection->property("item").value<QObject*>());
+        QVERIFY(named("effectsDrawer"));
         QTRY_VERIFY_WITH_TIMEOUT(eval("backend.presentationActive").toBool() &&
                                      eval("backend.pending<0").toBool(),
                                  3000);
@@ -739,7 +753,10 @@ class ServiceFrontendTest : public QObject {
         QTest::keyClick(window, Qt::Key_Down);
         QTest::keyClick(window, Qt::Key_Return);
         QTRY_COMPARE(eval("root.location").toString(), QString("City 1"));
+        window->hide();
+        QTRY_VERIFY(window->property("forecastSuspended").toBool());
         showHome();
+        QTRY_VERIFY(window->isVisible());
         QTRY_VERIFY(eval("homeAlertsLoader.item && homeAlertsLoader.item.opened").toBool());
         QCOMPARE(eval("root.location").toString(), QString("City 1"));
         QCOMPARE(named("homeAlertsPlace")->property("text").toString(), QString("City 0"));

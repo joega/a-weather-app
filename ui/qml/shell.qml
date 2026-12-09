@@ -332,6 +332,7 @@ QtObject {
     }
     property Item settingsReturnFocus: null
     property bool effectsOpen: false
+    readonly property var effects: effectsLoader.item
     onEffectsOpenChanged: {
         Qt.callLater(showUpdateNotice);
         if (!effectsOpen)
@@ -608,6 +609,12 @@ QtObject {
         minimumWidth: 700
         minimumHeight: 650
         visible: true
+        property bool forecastSuspended: false
+        Timer {
+            interval: 1500
+            running: !window.visible && !window.forecastSuspended
+            onTriggered: window.forecastSuspended = true
+        }
         color: "#263f55"
         property Connections comparisonFrames: Connections {
             target: window
@@ -720,12 +727,14 @@ QtObject {
                     root.closeOutdoor();
                 if (root.warningOpen)
                     root.closeWarning();
-            } else
+            } else {
+                window.forecastSuspended = false;
                 Qt.callLater(() => {
                     root.showUpdateNotice();
                     if (forecastScroll.contentItem)
                         forecastScroll.flickable.contentY = 0;
                 });
+            }
         }
         onClosing: event => {
             event.accepted = false;
@@ -1065,6 +1074,7 @@ QtObject {
                     id: dashboardLayout
                     objectName: "forecastCards"
                     Layout.fillWidth: true
+                    panelsActive: !window.forecastSuspended
                     preferences: root.dashboardPreferences
                     paired: window.width >= 1200 * Tokens.textScale && root.days.length > 0
                     components: ({
@@ -1206,104 +1216,107 @@ QtObject {
                 onClicked: root.effectsOpen = false
             }
         }
-        EffectsDrawer {
-            id: effects
-            presentationActive: bridge.presentationActive
-            effectiveVisualQuality: forecastAtmosphere.effectiveQuality
+        Loader {
+            id: effectsLoader
+            active: !window.forecastSuspended || root.effectsOpen
             enabled: !bridge.closing
-            objectName: "effectsDrawer"
             visible: root.effectsOpen
             anchors.right: parent.right
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             anchors.margins: 18
             width: Math.min(610, window.width - 36)
-            onVisibleChanged: if (visible)
-                forceActiveFocus()
-            controls: root.controls
-            appearance: root.appearance
-            plannerAvailable: bridge.available && !bridge.busy && root.hours.length > 0 && bridge.snapshot !== null && !bridge.snapshot.location_settings.busy && ["fresh", "stale"].indexOf(bridge.snapshot.source.freshness) >= 0
-            forecastChangesAvailable: bridge.available && bridge.forecastContext !== "" && (bridge.changesResult !== null || bridge.changesState === "unavailable")
-            shareAvailable: bridge.snapshot !== null && !bridge.snapshot.location_settings.busy && ["fresh", "stale"].indexOf(bridge.snapshot.source.freshness) >= 0
-            dashboardAvailable: bridge.available && !bridge.dashboardSaving && bridge.snapshot !== null
-            onOutdoorRequested: root.openOutdoor()
-            onForecastChangesRequested: root.openChanges()
-            onShareRequested: root.openShare()
-            onDashboardRequested: root.openDashboard()
-            onAppearanceRequested: values => bridge.send("set_appearance", values)
-            location: root.location
-            primaryLocation: root.primaryName
-            hasSavedLocations: root.savedLocations !== null
-            onManageLocationsRequested: root.openLocations()
-            busy: bridge.busy
-            forecastAvailable: root.forecast !== null
-            locationSettings: bridge.snapshot ? bridge.snapshot.location_settings : ({
-                    mode: "default",
-                    zip_code: null,
-                    busy: false,
-                    error: null
-                })
-            placeSearch: bridge.snapshot ? bridge.snapshot.place_search : ({
-                    generation: 0,
-                    status: "idle",
-                    results: [],
-                    error: null
-                })
-            setup: bridge.snapshot ? bridge.snapshot.effects_setup : ({
-                    status: "unchecked",
-                    reason: "not_checked",
-                    outputs: [],
-                    selected_output: null,
-                    output_selection: "automatic"
-                })
-            notifications: bridge.snapshot ? bridge.snapshot.notifications : I18n.observe(Forecast.notifications())
-            officialWarnings: bridge.snapshot ? bridge.snapshot.warning_notifications : I18n.observe(Forecast.warningNotifications())
-            timezone: root.primaryTimezone
-            actionError: bridge.error
-            canStart: bridge.available && root.forecast !== null && bridge.snapshot !== null && bridge.snapshot.effect_status !== "cleanup_failed" && setup.status === "ready"
-            serviceAvailable: bridge.available
-            effectsRunning: bridge.snapshot !== null && bridge.snapshot.effect_status !== "stopped"
-            persistent: root.liveDesktop
-            serviceStatus: bridge.disconnected ? (root.forecast ? I18n.t("Disconnected · cached forecast") : I18n.t("Disconnected · forecast unavailable")) : root.forecast ? (bridge.snapshot.source.freshness === "fresh" ? I18n.t("Ready") : (bridge.snapshot.source.freshness === "stale" ? I18n.t("Stale forecast") : I18n.t("Expired forecast"))) : I18n.t("Unavailable")
-            rendererStatus: {
-                if (bridge.disconnected)
-                    return bridge.snapshot && bridge.snapshot.effect_status !== "stopped" ? I18n.t("Status unknown · cleanup pending") : I18n.t("Unavailable · close and reopen");
-                if (!bridge.snapshot || bridge.snapshot.effect_status === "stopped")
-                    return I18n.t("Stopped");
-                if (bridge.snapshot.effect_status === "running") {
-                    if (root.liveDesktop)
-                        return I18n.t("Live desktop · On");
-                    let seconds = Math.ceil(bridge.snapshot.effect_remaining_seconds);
-                    return I18n.t("Running · ") + Math.floor(seconds / 60) + ":" + (seconds % 60 < 10 ? "0" : "") + (seconds % 60) + I18n.t(" remaining");
+            sourceComponent: EffectsDrawer {
+                objectName: "effectsDrawer"
+                presentationActive: bridge.presentationActive
+                effectiveVisualQuality: forecastAtmosphere.effectiveQuality
+                onVisibleChanged: if (visible)
+                    forceActiveFocus()
+                controls: root.controls
+                appearance: root.appearance
+                plannerAvailable: bridge.available && !bridge.busy && root.hours.length > 0 && bridge.snapshot !== null && !bridge.snapshot.location_settings.busy && ["fresh", "stale"].indexOf(bridge.snapshot.source.freshness) >= 0
+                forecastChangesAvailable: bridge.available && bridge.forecastContext !== "" && (bridge.changesResult !== null || bridge.changesState === "unavailable")
+                shareAvailable: bridge.snapshot !== null && !bridge.snapshot.location_settings.busy && ["fresh", "stale"].indexOf(bridge.snapshot.source.freshness) >= 0
+                dashboardAvailable: bridge.available && !bridge.dashboardSaving && bridge.snapshot !== null
+                onOutdoorRequested: root.openOutdoor()
+                onForecastChangesRequested: root.openChanges()
+                onShareRequested: root.openShare()
+                onDashboardRequested: root.openDashboard()
+                onAppearanceRequested: values => bridge.send("set_appearance", values)
+                location: root.location
+                primaryLocation: root.primaryName
+                hasSavedLocations: root.savedLocations !== null
+                onManageLocationsRequested: root.openLocations()
+                busy: bridge.busy
+                forecastAvailable: root.forecast !== null
+                locationSettings: bridge.snapshot ? bridge.snapshot.location_settings : ({
+                        mode: "default",
+                        zip_code: null,
+                        busy: false,
+                        error: null
+                    })
+                placeSearch: bridge.snapshot ? bridge.snapshot.place_search : ({
+                        generation: 0,
+                        status: "idle",
+                        results: [],
+                        error: null
+                    })
+                setup: bridge.snapshot ? bridge.snapshot.effects_setup : ({
+                        status: "unchecked",
+                        reason: "not_checked",
+                        outputs: [],
+                        selected_output: null,
+                        output_selection: "automatic"
+                    })
+                notifications: bridge.snapshot ? bridge.snapshot.notifications : I18n.observe(Forecast.notifications())
+                officialWarnings: bridge.snapshot ? bridge.snapshot.warning_notifications : I18n.observe(Forecast.warningNotifications())
+                timezone: root.primaryTimezone
+                actionError: bridge.error
+                canStart: bridge.available && root.forecast !== null && bridge.snapshot !== null && bridge.snapshot.effect_status !== "cleanup_failed" && setup.status === "ready"
+                serviceAvailable: bridge.available
+                effectsRunning: bridge.snapshot !== null && bridge.snapshot.effect_status !== "stopped"
+                persistent: root.liveDesktop
+                serviceStatus: bridge.disconnected ? (root.forecast ? I18n.t("Disconnected · cached forecast") : I18n.t("Disconnected · forecast unavailable")) : root.forecast ? (bridge.snapshot.source.freshness === "fresh" ? I18n.t("Ready") : (bridge.snapshot.source.freshness === "stale" ? I18n.t("Stale forecast") : I18n.t("Expired forecast"))) : I18n.t("Unavailable")
+                rendererStatus: {
+                    if (bridge.disconnected)
+                        return bridge.snapshot && bridge.snapshot.effect_status !== "stopped" ? I18n.t("Status unknown · cleanup pending") : I18n.t("Unavailable · close and reopen");
+                    if (!bridge.snapshot || bridge.snapshot.effect_status === "stopped")
+                        return I18n.t("Stopped");
+                    if (bridge.snapshot.effect_status === "running") {
+                        if (root.liveDesktop)
+                            return I18n.t("Live desktop · On");
+                        let seconds = Math.ceil(bridge.snapshot.effect_remaining_seconds);
+                        return I18n.t("Running · ") + Math.floor(seconds / 60) + ":" + (seconds % 60 < 10 ? "0" : "") + (seconds % 60) + I18n.t(" remaining");
+                    }
+                    return bridge.snapshot.effect_status === "cleanup_failed" ? I18n.t("Cleanup needs attention") : I18n.t("Starting…");
                 }
-                return bridge.snapshot.effect_status === "cleanup_failed" ? I18n.t("Cleanup needs attention") : I18n.t("Starting…");
+                onCloseRequested: root.effectsOpen = false
+                onPatch: values => bridge.send("set_controls", values)
+                onLocationRequested: values => bridge.send(root.savedLocations ? "add_location" : "set_location", values)
+                onPlaceSearchRequested: values => bridge.send("search_places", values)
+                onPlaceSearchCancelRequested: bridge.send("cancel_place_search")
+                onStartRequested: bridge.send("start_effects", root.effectsMonitorPatch())
+                onStopRequested: bridge.send("stop_effects")
+                onCheckRequested: bridge.send("check_effects", root.effectsMonitorPatch())
+                onOutputRequested: output => {
+                    const patch = root.effectsMonitorPatch();
+                    patch.output = output;
+                    bridge.send("select_output", patch);
+                }
+                onNotificationsPatch: values => bridge.send("set_notifications", values)
+                onNotificationPauseRequested: bridge.send("snooze_notifications")
+                onNotificationResumeRequested: bridge.send("resume_notifications")
+                onWarningPatch: values => bridge.send("set_warning_notifications", values)
+                onWarningPauseRequested: bridge.send("pause_warning_notifications")
+                onWarningResumeRequested: bridge.send("resume_warning_notifications")
+                onWarningDetailRequested: reference => root.openWarning(reference, false)
+                launcherStatus: bridge.snapshot ? bridge.snapshot.launcher_status : "ready"
+                updateStatus: bridge.snapshot ? bridge.snapshot.update : I18n.observe(Forecast.updateStatus(null))
+                onCheckUpdatesRequested: bridge.send("check_updates")
+                onInstallUpdateRequested: bridge.send("install_update")
+                onInstallLauncherRequested: bridge.send("install_launcher")
+                onQuitRequested: bridge.shutdown()
             }
-            onCloseRequested: root.effectsOpen = false
-            onPatch: values => bridge.send("set_controls", values)
-            onLocationRequested: values => bridge.send(root.savedLocations ? "add_location" : "set_location", values)
-            onPlaceSearchRequested: values => bridge.send("search_places", values)
-            onPlaceSearchCancelRequested: bridge.send("cancel_place_search")
-            onStartRequested: bridge.send("start_effects", root.effectsMonitorPatch())
-            onStopRequested: bridge.send("stop_effects")
-            onCheckRequested: bridge.send("check_effects", root.effectsMonitorPatch())
-            onOutputRequested: output => {
-                const patch = root.effectsMonitorPatch();
-                patch.output = output;
-                bridge.send("select_output", patch);
-            }
-            onNotificationsPatch: values => bridge.send("set_notifications", values)
-            onNotificationPauseRequested: bridge.send("snooze_notifications")
-            onNotificationResumeRequested: bridge.send("resume_notifications")
-            onWarningPatch: values => bridge.send("set_warning_notifications", values)
-            onWarningPauseRequested: bridge.send("pause_warning_notifications")
-            onWarningResumeRequested: bridge.send("resume_warning_notifications")
-            onWarningDetailRequested: reference => root.openWarning(reference, false)
-            launcherStatus: bridge.snapshot ? bridge.snapshot.launcher_status : "ready"
-            updateStatus: bridge.snapshot ? bridge.snapshot.update : I18n.observe(Forecast.updateStatus(null))
-            onCheckUpdatesRequested: bridge.send("check_updates")
-            onInstallUpdateRequested: bridge.send("install_update")
-            onInstallLauncherRequested: bridge.send("install_launcher")
-            onQuitRequested: bridge.shutdown()
         }
         Rectangle {
             anchors.fill: parent

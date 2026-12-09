@@ -7,6 +7,7 @@
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
+#include <QQmlProperty>
 #include <QCommandLineParser>
 #include <QSocketNotifier>
 #include <QQuickWindow>
@@ -25,6 +26,9 @@
 #include <fcntl.h>
 #include <unistd.h>
 #include <cstdio>
+#ifdef __GLIBC__
+#include <malloc.h>
+#endif
 
 namespace {
 volatile std::sig_atomic_t signalWrite = -1;
@@ -155,11 +159,29 @@ int main(int argc, char** argv) {
     });
     std::signal(SIGTERM, termination);
     std::signal(SIGINT, termination);
+    QTimer hiddenMemory;
+    hiddenMemory.setSingleShot(true);
+    hiddenMemory.setInterval(50);
     engine.load(QUrl("qrc:/ui/qml/shell.qml"));
     if (!engine.rootObjects().isEmpty())
         if (auto* quick = qobject_cast<QQuickWindow*>(
-                engine.rootObjects().first()->property("weatherWindow").value<QObject*>()))
+                engine.rootObjects().first()->property("weatherWindow").value<QObject*>())) {
+            quick->setPersistentGraphics(false);
+            quick->setPersistentSceneGraph(false);
             graphics.observe(quick);
+            // Wait for the unloaded panels' deferred deletes and skip the
+            // collection if the user has already reopened the window.
+            QQmlProperty(quick, "forecastSuspended")
+                .connectNotifySignal(&hiddenMemory, SLOT(start()));
+            QObject::connect(&hiddenMemory, &QTimer::timeout, &engine, [&engine, quick] {
+                if (quick->isVisible() || !quick->property("forecastSuspended").toBool())
+                    return;
+                engine.collectGarbage();
+#ifdef __GLIBC__
+                malloc_trim(0);
+#endif
+            });
+        }
     if (args.isSet("diagnostic"))
         fprintf(stderr, "Weather frontend roots: %lld\n",
                 static_cast<long long>(engine.rootObjects().size()));

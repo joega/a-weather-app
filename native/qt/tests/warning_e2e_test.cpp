@@ -237,6 +237,7 @@ class WarningE2ETest final : public QObject {
         QVERIFY(!transport->findChild<DesktopWarnings*>());
         QCOMPARE(service.command({{"op", "status"}}).value("requests").toInt(), 0);
         QVERIFY(enable());
+        QTRY_VERIFY(window->property("forecastSuspended").toBool());
         const auto before = service.command({{"op", "stage"}, {"stage", "new"}});
         QVERIFY(cycle(service, daemon, 1));
         QVERIFY(!window->isVisible());

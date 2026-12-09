@@ -473,7 +473,9 @@ continues with north/south winds. In-app rendering does not require Live desktop
 or compositor compatibility. Unsupported shader backends use a static sky. Enable Reduced motion to stop that animation and
 disable precipitation/lightning effects. Closing a forecast-only window quits
 its UI/service; explicitly enabled watching or live effects keep the app running
-while hidden. No autostart service is installed.
+while hidden. After a short delay, the app releases most forecast cards, the
+closed Settings drawer and window rendering resources. The cards rebuild from
+cached weather when you reopen the window. No autostart service is installed.
 
 Qt rendering uses CPU, GPU and memory even without desktop effects. Native
 effects also consume compositor resources; Reduced motion is not a guarantee

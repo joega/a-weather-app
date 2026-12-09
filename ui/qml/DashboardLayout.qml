@@ -7,6 +7,7 @@ ColumnLayout {
     id: root
     property var preferences: I18n.observe(Dashboard.defaults())
     property bool paired: false
+    property bool panelsActive: true
     property var components: ({})
     property var mapItem: null
     property var rows: []
@@ -41,6 +42,9 @@ ColumnLayout {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     Layout.preferredWidth: root.paired && row.modelData.length === 2 ? (modelData === "daily" ? 54 : 44) : 1
+                    // Keep the map's selected layer. Its inactive path already
+                    // cancels playback, tiles and provider requests.
+                    active: root.panelsActive || modelData === "maps"
                     sourceComponent: root.components[modelData] || null
                     onItemChanged: if (modelData === "maps")
                         root.mapItem = item

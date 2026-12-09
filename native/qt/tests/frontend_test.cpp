@@ -2423,9 +2423,9 @@ class FrontendTest : public QObject {
             auto* tool = root->findChild<QQuickItem*>(name);
             QVERIFY(tool && tool->isVisible());
             QVERIFY(tool->mapToScene(QPointF()).y() > section->mapToScene(QPointF()).y());
-            const auto left = tool->mapToScene(QPointF()).x();
-            QVERIFY(left >= drawer->x());
-            QVERIFY(left + tool->width() <= drawer->x() + drawer->width());
+            const auto left = tool->mapToItem(drawer, QPointF()).x();
+            QVERIFY(left >= 0);
+            QVERIFY(left + tool->width() <= drawer->width());
             if (QLatin1String(name) == QLatin1String("openOutdoorPlanner") ||
                 (width == 1200 && textScale == 1.0)) {
                 const auto top = tool->mapToScene(QPointF()).y();
