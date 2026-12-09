@@ -195,13 +195,13 @@ int main(int argc, char** argv) {
         QObject::connect(opener, &QTimer::timeout, &app, [root, bridge, opener] {
             if (!bridge->property("snapshot").isValid() || bridge->property("snapshot").isNull())
                 return;
-            auto* section = root->findChild<QObject*>("weatherMaps");
             auto* scroll = root->findChild<QObject*>("forecastScroll");
             auto* flick = scroll ? scroll->property("contentItem").value<QObject*>() : nullptr;
-            if (!section || !flick)
+            const auto mapTop = root->property("mapContentTop").toReal();
+            if (!flick || mapTop <= 0)
                 return;
             root->setProperty("effectsOpen", false);
-            flick->setProperty("contentY", section->property("y").toReal() + 40);
+            flick->setProperty("contentY", mapTop + 40);
             if (!bridge->property("mapWanted").toBool())
                 return;
             fprintf(stderr, "Weather map measurement opened\n");

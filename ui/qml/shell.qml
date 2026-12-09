@@ -390,7 +390,7 @@ QtObject {
     }
     readonly property bool hasMapLocation: bridge.snapshot !== null && bridge.snapshot.location_settings.mode !== "default"
     readonly property var mapSection: dashboardLayout.mapItem
-    readonly property real mapContentTop: forecastColumn.y + dashboardLayout.y + dashboardLayout.mapTop
+    readonly property real mapContentTop: dashboardLayout.mapSlot ? forecastColumn.y + dashboardLayout.y + dashboardLayout.mapTop : 0
     readonly property bool mapsNearViewport: mapSection !== null && mapSection.height > 100 && mapContentTop + mapSection.height > forecastScroll.flickable.contentY - 64 && mapContentTop < forecastScroll.flickable.contentY + forecastScroll.height + 64
     readonly property bool mapActive: window.visible && window.visibility !== Window.Hidden && window.visibility !== Window.Minimized && !root.effectsOpen && !root.locationsOpen && !root.homeAlertsOpen && !root.warningOpen && !root.outdoorOpen && !root.dashboardOpen && !root.changesOpen && !root.astronomyOpen && !root.precipitationOpen && !root.airOutlookOpen && !root.shareOpen && !details.visible && bridge.available && root.hasMapLocation && !bridge.snapshot.location_settings.busy && root.mapsNearViewport
     readonly property bool forecastMapActive: root.mapActive && mapSection !== null && mapSection.selectedLayer !== "radar"
@@ -731,12 +731,10 @@ QtObject {
                 if (root.warningOpen)
                     root.closeWarning();
             } else {
+                if (forecastScroll && forecastScroll.contentItem)
+                    forecastScroll.flickable.contentY = forecastScroll.flickable.originY;
                 window.forecastSuspended = false;
-                Qt.callLater(() => {
-                    root.showUpdateNotice();
-                    if (forecastScroll.contentItem)
-                        forecastScroll.flickable.contentY = 0;
-                });
+                Qt.callLater(root.showUpdateNotice);
             }
         }
         onClosing: event => {
@@ -1078,6 +1076,8 @@ QtObject {
                     objectName: "forecastCards"
                     Layout.fillWidth: true
                     panelsActive: !window.forecastSuspended
+                    viewportTop: forecastScroll.flickable.contentY - forecastColumn.y - y
+                    viewportHeight: forecastScroll.height
                     preferences: root.dashboardPreferences
                     paired: window.width >= 1200 * Tokens.textScale && root.days.length > 0
                     components: ({

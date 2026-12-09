@@ -10,6 +10,7 @@
 #include <future>
 #include "transport.h"
 #include "radarservicefixture.h"
+#include "dashboardfixture.h"
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQmlExpression>
@@ -211,6 +212,7 @@ class RadarImagesTest : public QObject {
         };
         measure("never_opened");
         QCOMPARE(fixture.command().value("calls").toInt(), 0);
+        scrollToForecastCard(root, "maps");
         QTRY_VERIFY(shellItem(root, "weatherMaps"));
         auto* panel = shellItem(root, "weatherMaps");
         auto* flick =
@@ -291,6 +293,7 @@ class RadarImagesTest : public QObject {
         };
         QTRY_VERIFY(eval(root, "backend.available && backend.pending < 0").toBool());
         QCOMPARE(fixture.command().value("calls").toInt(), 0);
+        scrollToForecastCard(root, "maps");
         QTRY_VERIFY(shellItem(root, "weatherMaps"));
         auto* panel = shellItem(root, "weatherMaps");
         QVERIFY(panel);
