@@ -252,6 +252,7 @@ Schweregrad %3 · %4 · %5</translation>
     </message>
     <message>
       <location filename="../ui/qml/Forecast.js" />
+      <location filename="../ui/qml/ForecastChanges.qml" />
       <location filename="../ui/qml/LocationPicker.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>%1 · %2</source>
@@ -4637,6 +4638,11 @@ Versuchen Sie es erneut.</translation>
       <location filename="../ui/qml/HomeAlerts.qml" />
       <source>View Home alerts</source>
       <translation>Warnungen für Zuhause anzeigen</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/ForecastChanges.qml" />
+      <source>View affected hours</source>
+      <translation>Betroffene Stunden ansehen</translation>
     </message>
     <message>
       <location filename="../native/qt/desktopwarnings.cpp" />

@@ -1466,7 +1466,12 @@ QtObject {
             onLoaded: item.open()
             sourceComponent: ForecastChanges {
                 onRetryRequested: bridge.retryChanges()
+                onHoursRequested: (hour, metric) => {
+                    root.closeChanges();
+                    details.showAffectedHour(hour, metric);
+                }
                 result: bridge.changesResult
+                hours: root.forecast ? root.forecast.hourly : []
                 state: bridge.changesState
                 units: root.units
                 windUnits: root.windUnits

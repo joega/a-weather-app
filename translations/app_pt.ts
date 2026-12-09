@@ -252,6 +252,7 @@ Precipitação total %4 · Vento até %5 · Rajadas %6</translation>
     </message>
     <message>
       <location filename="../ui/qml/Forecast.js" />
+      <location filename="../ui/qml/ForecastChanges.qml" />
       <location filename="../ui/qml/LocationPicker.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>%1 · %2</source>
@@ -4637,6 +4638,11 @@ Tente novamente.</translation>
       <location filename="../ui/qml/HomeAlerts.qml" />
       <source>View Home alerts</source>
       <translation>Ver alertas de Início</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/ForecastChanges.qml" />
+      <source>View affected hours</source>
+      <translation>Ver horas afetadas</translation>
     </message>
     <message>
       <location filename="../native/qt/desktopwarnings.cpp" />

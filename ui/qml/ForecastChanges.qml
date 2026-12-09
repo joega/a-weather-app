@@ -17,16 +17,32 @@ Popup {
     focus: true
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
     property var result: null
+    property var hours: []
     property string state: "loading"
     property string units: "F"
     property string windUnits: "auto"
     property string place: ""
     signal retryRequested
+    signal hoursRequested(var hour, string metric)
     onOpened: closeButton.forceActiveFocus()
     function revealFocus(item) {
         const flick = scroll.contentItem as Flickable;
-        if (item === closeButton && flick)
+        if (!flick || !flick.contentItem)
+            return;
+        if (item === closeButton) {
             flick.contentY = 0;
+            return;
+        }
+        let ancestor = item;
+        while (ancestor && ancestor !== body)
+            ancestor = ancestor.parent;
+        if (!ancestor)
+            return;
+        const point = item.mapToItem(flick.contentItem, 0, 0);
+        if (point.y < flick.contentY || point.y + item.height > flick.contentY + flick.height) {
+            const top = point.y < flick.contentY ? point.y : point.y + item.height - flick.height;
+            flick.contentY = Math.max(0, Math.min(top, flick.contentHeight - flick.height));
+        }
     }
     background: Rectangle {
         color: "#2c455a"
@@ -103,6 +119,8 @@ Popup {
                 delegate: ColumnLayout {
                     id: changeRow
                     required property var modelData
+                    required property int index
+                    readonly property var chartTarget: Changes.chartTarget(modelData, root.hours)
                     Layout.fillWidth: true
                     spacing: 6
                     PlainLabel {
@@ -125,6 +143,14 @@ Popup {
                         text: I18n.observe(Changes.values(changeRow.modelData, root.units, root.windUnits, root.result.timezone))
                         wrapMode: Text.Wrap
                         elide: Text.ElideNone
+                    }
+                    ActionButton {
+                        id: viewHours
+                        objectName: "viewAffectedHours_" + changeRow.index
+                        visible: changeRow.chartTarget !== null
+                        text: I18n.t("View affected hours")
+                        accessibleLabel: I18n.t("%1 · %2").arg(viewHours.text).arg(I18n.observe(Changes.title(changeRow.modelData, root.units)))
+                        onClicked: root.hoursRequested(changeRow.chartTarget.hour, changeRow.chartTarget.metric)
                     }
                 }
             }

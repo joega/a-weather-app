@@ -77,6 +77,27 @@ function result(v, q) {
     }
     return v;
 }
+function chartTarget(change, hours) {
+    const metric = {
+        temperature: "temperature_c",
+        probability: "precipitation_probability",
+        precipitation: "precipitation_rate_mm_hr",
+        gusts: "wind_gust_m_s",
+        wet_hours: "precipitation_probability"
+    }[change.kind];
+    // Temperature is sampled at the hour. Other changes use the preceding
+    // hour, so their first affected row is stamped at the end of that interval.
+    const first = Date.parse(change.start) + (change.kind === "temperature" ? 0 : 3600000);
+    const last = Date.parse(change.end);
+    const hour = hours.find(row => {
+        const time = Date.parse(row.time);
+        return row.local_date && time >= first && time <= last && Number.isFinite(row[metric]);
+    });
+    return hour ? {
+        hour: hour,
+        metric: metric
+    } : null;
+}
 function title(r, units) {
     const higher = r.after > r.before;
     if (r.kind === "temperature") {

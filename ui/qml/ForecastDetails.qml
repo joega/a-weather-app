@@ -62,6 +62,12 @@ Popup {
         metric = "temperature_c";
         open();
     }
+    function showAffectedHour(row, key) {
+        selectedDate = row.local_date;
+        selectedTime = row.time;
+        metric = key;
+        open();
+    }
     onOpened: {
         closeButton.forceActiveFocus();
         if (scroll.contentItem instanceof Flickable)

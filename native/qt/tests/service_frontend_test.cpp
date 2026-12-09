@@ -2679,7 +2679,7 @@ class ServiceFrontendTest : public QObject {
             const auto stamp = start.addSecs(i * 3600).toString(Qt::ISODate);
             row["time"] = stamp;
             hours.append(row);
-            oldHours.append(QJsonArray{stamp, 10, .6, 2, 2});
+            oldHours.append(QJsonArray{stamp, i < 28 ? 15 : 10, .6, 2, 2});
         }
         forecast["hourly"] = hours;
         fixture.save("forecast.json", forecast);
@@ -2792,6 +2792,31 @@ class ServiceFrontendTest : public QObject {
         QTRY_VERIFY(eval("backend.changesState==='ready'").toBool());
         QCOMPARE(window->activeFocusItem()->objectName(), QString("openForecastChanges"));
         QVERIFY(eval("root.effectsOpen").toBool());
+        const QHash<QString, QString> metrics{{"temperature", "temperature_c"},
+                                              {"probability", "precipitation_probability"},
+                                              {"precipitation", "precipitation_rate_mm_hr"}};
+        for (int i = 0; i < 3; ++i) {
+            activate("openForecastChanges");
+            QTRY_VERIFY(loader->property("item").value<QObject*>());
+            const auto change = QString("backend.changesResult.changes[%1]").arg(i);
+            const auto kind = eval(change + ".kind").toString();
+            const auto first = eval("Date.parse(" + change + ".start)").toLongLong() +
+                               (kind == "temperature" ? 0 : 3600000);
+            if (kind == "temperature")
+                QVERIFY(first > start.addSecs(24 * 3600).toMSecsSinceEpoch());
+            const auto button = QString("viewAffectedHours_%1").arg(i).toLatin1();
+            activate(button.constData());
+            QTRY_VERIFY(eval("details.visible && !root.changesOpen").toBool());
+            QCOMPARE(eval("details.metric").toString(), metrics.value(kind));
+            QCOMPARE(eval("Date.parse(details.hour.time)").toLongLong(), first);
+            QCOMPARE(eval("details.selectedDate").toString(),
+                     QDateTime::fromMSecsSinceEpoch(first, QTimeZone("America/New_York"))
+                         .date()
+                         .toString(Qt::ISODate));
+            QTest::keyClick(window, Qt::Key_Escape);
+            QTRY_VERIFY(!eval("details.visible").toBool());
+            QTRY_VERIFY(eval("backend.changesState==='ready'").toBool());
+        }
         for (int i = 0; i < (probe ? 40 : 5); ++i) {
             eval("root.openChanges()");
             QTRY_VERIFY(loader->property("item").value<QObject*>());

@@ -140,6 +140,7 @@
   ],
   "%1 · %2": [
     "ui/qml/Forecast.js",
+    "ui/qml/ForecastChanges.qml",
     "ui/qml/LocationPicker.qml",
     "ui/qml/shell.qml"
   ],
@@ -2788,6 +2789,9 @@
   "View Home alerts": [
     "quickshell/a-weather-app.weather/WeatherWidget.qml",
     "ui/qml/HomeAlerts.qml"
+  ],
+  "View affected hours": [
+    "ui/qml/ForecastChanges.qml"
   ],
   "View details": [
     "native/qt/desktopwarnings.cpp",

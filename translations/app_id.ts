@@ -251,6 +251,7 @@ Presipitasi total %4 · Angin hingga %5 · Hembusan %6</translation>
     </message>
     <message>
       <location filename="../ui/qml/Forecast.js" />
+      <location filename="../ui/qml/ForecastChanges.qml" />
       <location filename="../ui/qml/LocationPicker.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>%1 · %2</source>
@@ -4627,6 +4628,11 @@ Coba lagi.</translation>
       <location filename="../ui/qml/HomeAlerts.qml" />
       <source>View Home alerts</source>
       <translation>Lihat peringatan Rumah</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/ForecastChanges.qml" />
+      <source>View affected hours</source>
+      <translation>Lihat jam yang terdampak</translation>
     </message>
     <message>
       <location filename="../native/qt/desktopwarnings.cpp" />

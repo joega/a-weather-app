@@ -1,6 +1,6 @@
 {
   "en": {
-    "translated": 1029,
+    "translated": 1030,
     "missing": [],
     "obsolete": [],
     "identical_source": [
@@ -866,6 +866,7 @@
       "Very unhealthy",
       "View ",
       "View Home alerts",
+      "View affected hours",
       "View details",
       "Viewing",
       "Viewing · %1",
@@ -1026,7 +1027,7 @@
     ]
   },
   "es": {
-    "translated": 1029,
+    "translated": 1030,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1066,7 +1067,7 @@
     ]
   },
   "fr": {
-    "translated": 1029,
+    "translated": 1030,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1117,7 +1118,7 @@
     ]
   },
   "de": {
-    "translated": 1029,
+    "translated": 1030,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1175,7 +1176,7 @@
     ]
   },
   "pt": {
-    "translated": 1029,
+    "translated": 1030,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1219,7 +1220,7 @@
     ]
   },
   "ja": {
-    "translated": 1029,
+    "translated": 1030,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1246,7 +1247,7 @@
     ]
   },
   "zh-Hans": {
-    "translated": 1029,
+    "translated": 1030,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1273,7 +1274,7 @@
     ]
   },
   "zh-Hant": {
-    "translated": 1029,
+    "translated": 1030,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1300,7 +1301,7 @@
     ]
   },
   "uk": {
-    "translated": 1029,
+    "translated": 1030,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1332,7 +1333,7 @@
     ]
   },
   "hi": {
-    "translated": 1029,
+    "translated": 1030,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1364,7 +1365,7 @@
     ]
   },
   "it": {
-    "translated": 1029,
+    "translated": 1030,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1407,7 +1408,7 @@
     ]
   },
   "ko": {
-    "translated": 1029,
+    "translated": 1030,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1435,7 +1436,7 @@
     ]
   },
   "id": {
-    "translated": 1029,
+    "translated": 1030,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1480,7 +1481,7 @@
     ]
   },
   "pl": {
-    "translated": 1029,
+    "translated": 1030,
     "missing": [],
     "obsolete": [
       " AM",

@@ -252,6 +252,7 @@ Issued %2
     </message>
     <message>
       <location filename="../ui/qml/Forecast.js" />
+      <location filename="../ui/qml/ForecastChanges.qml" />
       <location filename="../ui/qml/LocationPicker.qml" />
       <location filename="../ui/qml/shell.qml" />
       <source>%1 · %2</source>
@@ -4637,6 +4638,11 @@ Try again.</translation>
       <location filename="../ui/qml/HomeAlerts.qml" />
       <source>View Home alerts</source>
       <translation>View Home alerts</translation>
+    </message>
+    <message>
+      <location filename="../ui/qml/ForecastChanges.qml" />
+      <source>View affected hours</source>
+      <translation>View affected hours</translation>
     </message>
     <message>
       <location filename="../native/qt/desktopwarnings.cpp" />
