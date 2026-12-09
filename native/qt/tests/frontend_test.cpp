@@ -7395,20 +7395,39 @@ class FrontendTest : public QObject {
         const QString prefix = qEnvironmentVariable("WEATHER_QT_DOC_SCREENSHOT_PREFIX");
         if (prefix.isEmpty())
             QSKIP("Set WEATHER_QT_DOC_SCREENSHOT_PREFIX to capture documented sample data");
+        // Match the production launcher's desktop GL format for the sky shader.
+        QSurfaceFormat format;
+        format.setVersion(3, 3);
+        format.setProfile(QSurfaceFormat::CoreProfile);
+        QSurfaceFormat::setDefaultFormat(format);
         FakeTransport transport;
+        GraphicsCapabilities capabilities;
         QQmlApplicationEngine engine;
         NativeI18n nativeLanguage(&engine, QLocale("en_US"));
         engine.rootContext()->setContextProperty("nativeI18n", &nativeLanguage);
         engine.setInitialProperties(
             {{"weatherTransport", QVariant::fromValue<QObject*>(&transport)},
+             {"graphicsCapabilities", QVariant::fromValue<QObject*>(&capabilities)},
              {"mapTiles", QVariant::fromValue<QObject*>(nullptr)}});
         engine.load(QUrl("qrc:/ui/qml/shell.qml"));
         QCOMPARE(engine.rootObjects().size(), 1);
         auto* root = engine.rootObjects().first();
         auto* window = root->findChild<QQuickWindow*>("weatherWindow");
         QVERIFY(window);
-        window->resize(900, 950);
+        capabilities.observe(window);
+        const auto sizeCaptureWindow = [window](const QSize& size) {
+            window->setMaximumSize(QSize(1600, 1200));
+            window->setMinimumSize(size);
+            window->setMaximumSize(size);
+            window->resize(size);
+        };
+        sizeCaptureWindow(QSize(900, 950));
         QTRY_VERIFY(window->isExposed());
+        QTRY_COMPARE(window->size(), QSize(900, 950));
+        QTRY_VERIFY(capabilities.shaderSupported());
+        qInfo() << "Documentation sky renderer:" << capabilities.renderer();
+        auto* sky = root->findChild<QQuickItem*>("forecastAtmosphere");
+        QVERIFY(sky);
         auto state = metricSnapshot(1);
         const auto saved = savedSnapshot(1, 3);
         state["location_settings"] = saved["location_settings"];
@@ -7504,14 +7523,20 @@ class FrontendTest : public QObject {
         QVERIFY(QFileInfo(prefix).absoluteDir().mkpath("."));
         const auto capture = [&](const QString& suffix) {
             QTest::qWait(180);
-            return window->grabWindow().save(prefix + suffix + ".png");
+            QTRY_VERIFY(sky->property("shaderAvailable").toBool());
+            const auto frame = window->contentItem()->grabToImage(window->size());
+            QVERIFY(frame);
+            QTRY_VERIFY(!frame->image().isNull());
+            QVERIFY(!sky->property("pipelineFailed").toBool());
+            QVERIFY(frame->image().save(prefix + suffix + ".png"));
         };
-        QVERIFY(capture("-forecast"));
+        capture("-forecast");
         evaluate(engine, root, "openLocations()");
         QTRY_VERIFY(shellItem(root, "savedLocationRoles"));
-        QVERIFY(capture("-locations"));
+        capture("-locations");
         root->setProperty("locationsOpen", false);
-        window->resize(700, 850);
+        sizeCaptureWindow(QSize(700, 850));
+        QTRY_COMPARE(window->size(), QSize(700, 850));
         auto* scroll = root->findChild<QQuickItem*>("forecastScroll");
         QVERIFY(scroll);
         auto* flick = scroll->property("contentItem").value<QQuickItem*>();
@@ -7522,10 +7547,10 @@ class FrontendTest : public QObject {
         const auto dayTop =
             day->mapToItem(flick, QPointF()).y() + flick->property("contentY").toReal();
         flick->setProperty("contentY", qMax(0.0, dayTop - 65));
-        QVERIFY(capture("-dates"));
+        capture("-dates");
         evaluate(engine, root, "details.showDay(root.days[0])");
         QTRY_VERIFY(root->findChild<QObject*>("forecastDetails")->property("visible").toBool());
-        QVERIFY(capture("-day"));
+        capture("-day");
         window->hide();
     }
     void renderPointMetricsScreenshots() {

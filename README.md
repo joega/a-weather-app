@@ -21,9 +21,9 @@ Live desktop rain demo. [Watch the video](media/demo.mp4).
 
 ## Screenshots
 
-These current UI captures use **illustrative sample weather and alerts**, rendered
-on December 7, 2026. They show the date formats, severity colors and independent
-Home/Viewing locations; they are not live forecasts or warnings.
+These UI captures use **illustrative sample weather and alerts** dated December
+7, 2026. They show the date formats, severity colors and independent Home and
+Viewing locations.
 
 **Boston · forecast, with San Diego as Home for the bar and notifications**
 
