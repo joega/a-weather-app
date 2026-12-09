@@ -449,6 +449,9 @@
   "Available precipitation chances reach %1 (%2).": [
     "ui/qml/Forecast.js"
   ],
+  "Back to forecast changes": [
+    "ui/qml/ForecastDetails.qml"
+  ],
   "Back to locations": [
     "ui/qml/LocationPicker.qml"
   ],

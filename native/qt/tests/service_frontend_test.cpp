@@ -2795,9 +2795,13 @@ class ServiceFrontendTest : public QObject {
         const QHash<QString, QString> metrics{{"temperature", "temperature_c"},
                                               {"probability", "precipitation_probability"},
                                               {"precipitation", "precipitation_rate_mm_hr"}};
+        activate("openForecastChanges");
+        QTRY_VERIFY(loader->property("item").value<QObject*>());
+        auto* comparison = loader->property("item").value<QObject*>();
+        auto* comparisonScroll =
+            named("forecastChangesScroll")->property("contentItem").value<QObject*>();
+        QVERIFY(comparisonScroll);
         for (int i = 0; i < 3; ++i) {
-            activate("openForecastChanges");
-            QTRY_VERIFY(loader->property("item").value<QObject*>());
             const auto change = QString("backend.changesResult.changes[%1]").arg(i);
             const auto kind = eval(change + ".kind").toString();
             const auto first = eval("Date.parse(" + change + ".start)").toLongLong() +
@@ -2805,18 +2809,36 @@ class ServiceFrontendTest : public QObject {
             if (kind == "temperature")
                 QVERIFY(first > start.addSecs(24 * 3600).toMSecsSinceEpoch());
             const auto button = QString("viewAffectedHours_%1").arg(i).toLatin1();
+            auto* chartLink = qobject_cast<QQuickItem*>(named(button.constData()));
+            QVERIFY(chartLink);
+            chartLink->forceActiveFocus();
+            QCoreApplication::processEvents();
+            if (i == 2)
+                QTest::keyClick(window, Qt::Key_End);
+            const auto returnScroll = comparisonScroll->property("contentY").toReal();
+            if (i == 2)
+                QVERIFY(returnScroll > 0);
             activate(button.constData());
-            QTRY_VERIFY(eval("details.visible && !root.changesOpen").toBool());
+            QTRY_VERIFY(eval("details.visible && root.changesOpen").toBool());
             QCOMPARE(eval("details.metric").toString(), metrics.value(kind));
             QCOMPARE(eval("Date.parse(details.hour.time)").toLongLong(), first);
             QCOMPARE(eval("details.selectedDate").toString(),
                      QDateTime::fromMSecsSinceEpoch(first, QTimeZone("America/New_York"))
                          .date()
                          .toString(Qt::ISODate));
-            QTest::keyClick(window, Qt::Key_Escape);
+            QTRY_COMPARE(window->activeFocusItem()->objectName(), QString("backToForecastChanges"));
+            if (i == 1)
+                QTest::keyClick(window, Qt::Key_Escape);
+            else
+                activate("backToForecastChanges");
             QTRY_VERIFY(!eval("details.visible").toBool());
+            QCOMPARE(loader->property("item").value<QObject*>(), comparison);
+            QTRY_VERIFY(chartLink->hasActiveFocus());
+            QCOMPARE(comparisonScroll->property("contentY").toReal(), returnScroll);
             QTRY_VERIFY(eval("backend.changesState==='ready'").toBool());
         }
+        QTest::keyClick(window, Qt::Key_Escape);
+        QTRY_VERIFY(!loader->property("item").value<QObject*>());
         for (int i = 0; i < (probe ? 40 : 5); ++i) {
             eval("root.openChanges()");
             QTRY_VERIFY(loader->property("item").value<QObject*>());
@@ -2830,8 +2852,12 @@ class ServiceFrontendTest : public QObject {
         }
         QCOMPARE(fixture.saved("forecast-history.json"), saved);
         eval("root.openChanges()");
+        QTRY_VERIFY(loader->property("item").value<QObject*>());
+        activate("viewAffectedHours_0");
+        QTRY_VERIFY(eval("details.visible").toBool());
         window->hide();
         QTRY_VERIFY(!loader->property("item").value<QObject*>());
+        QTRY_VERIFY(!eval("details.visible || details.fromChanges").toBool());
         phase("hidden");
         window->show();
         QTRY_VERIFY(eval("backend.changesState==='ready'").toBool());

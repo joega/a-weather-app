@@ -790,6 +790,11 @@ Until %3 · %4</source>
       <translation>उपलब्ध वर्षण संभावनाएँ %1 (%2) तक हैं।</translation>
     </message>
     <message>
+      <location filename="../ui/qml/ForecastDetails.qml" />
+      <source>Back to forecast changes</source>
+      <translation>पूर्वानुमान के बदलावों पर वापस जाएँ</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>Back to locations</source>
       <translation>स्थानों पर वापस जाएँ</translation>

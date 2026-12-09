@@ -797,6 +797,11 @@ Do %3 · %4</translation>
       <translation>Dostępne prawdopodobieństwa opadów sięgają %1 (%2).</translation>
     </message>
     <message>
+      <location filename="../ui/qml/ForecastDetails.qml" />
+      <source>Back to forecast changes</source>
+      <translation>Wróć do zmian prognozy</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>Back to locations</source>
       <translation>Wróć do lokalizacji</translation>

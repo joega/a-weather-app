@@ -783,6 +783,11 @@ Until %3 · %4</source>
       <translation>利用可能な降水確率は%2に最大%1。</translation>
     </message>
     <message>
+      <location filename="../ui/qml/ForecastDetails.qml" />
+      <source>Back to forecast changes</source>
+      <translation>予報の変更に戻る</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>Back to locations</source>
       <translation>場所一覧に戻る</translation>

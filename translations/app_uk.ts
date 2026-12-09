@@ -797,6 +797,11 @@ Until %3 · %4</source>
       <translation>Доступні ймовірності опадів сягають %1 (%2).</translation>
     </message>
     <message>
+      <location filename="../ui/qml/ForecastDetails.qml" />
+      <source>Back to forecast changes</source>
+      <translation>Назад до змін прогнозу</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>Back to locations</source>
       <translation>Назад до місць</translation>

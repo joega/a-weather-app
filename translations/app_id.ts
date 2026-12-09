@@ -783,6 +783,11 @@ Hingga %3 · %4</translation>
       <translation>Peluang presipitasi yang tersedia mencapai %1 (%2).</translation>
     </message>
     <message>
+      <location filename="../ui/qml/ForecastDetails.qml" />
+      <source>Back to forecast changes</source>
+      <translation>Kembali ke perubahan prakiraan</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>Back to locations</source>
       <translation>Kembali ke lokasi</translation>

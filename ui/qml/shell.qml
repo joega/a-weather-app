@@ -165,6 +165,8 @@ QtObject {
     }
     function closeChanges() {
         changesOpen = false;
+        if (details.fromChanges)
+            details.close();
         const target = changesReturnFocus;
         changesReturnFocus = null;
         if (target && target.visible && target.enabled && window.visible)
@@ -637,6 +639,10 @@ QtObject {
                 astronomyLoader.item.revealFocus(item);
                 return;
             }
+            if (details.visible) {
+                details.revealFocus(item);
+                return;
+            }
             if (root.changesOpen && changesLoader.item) {
                 changesLoader.item.revealFocus(item);
                 return;
@@ -655,10 +661,6 @@ QtObject {
             }
             if (root.locationsOpen && locationLoader.item) {
                 locationLoader.item.revealFocus(item);
-                return;
-            }
-            if (details.visible) {
-                details.revealFocus(item);
                 return;
             }
             if (root.effectsOpen) {
@@ -1466,10 +1468,7 @@ QtObject {
             onLoaded: item.open()
             sourceComponent: ForecastChanges {
                 onRetryRequested: bridge.retryChanges()
-                onHoursRequested: (hour, metric) => {
-                    root.closeChanges();
-                    details.showAffectedHour(hour, metric);
-                }
+                onHoursRequested: (hour, metric) => details.showAffectedHour(hour, metric)
                 result: bridge.changesResult
                 hours: root.forecast ? root.forecast.hourly : []
                 state: bridge.changesState

@@ -790,6 +790,11 @@ Hasta %3 · %4</translation>
       <translation>Las probabilidades de precipitación disponibles alcanzan %1 (%2).</translation>
     </message>
     <message>
+      <location filename="../ui/qml/ForecastDetails.qml" />
+      <source>Back to forecast changes</source>
+      <translation>Volver a los cambios del pronóstico</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>Back to locations</source>
       <translation>Volver a ubicaciones</translation>

@@ -783,6 +783,11 @@ Until %3 · %4</source>
       <translation>可用降水概率達到 %1（%2）。</translation>
     </message>
     <message>
+      <location filename="../ui/qml/ForecastDetails.qml" />
+      <source>Back to forecast changes</source>
+      <translation>返回預報變化</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>Back to locations</source>
       <translation>返回地點</translation>

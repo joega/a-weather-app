@@ -790,6 +790,11 @@ Bis %3 · %4</translation>
       <translation>Die verfügbaren Niederschlagswahrscheinlichkeiten erreichen %1 (%2).</translation>
     </message>
     <message>
+      <location filename="../ui/qml/ForecastDetails.qml" />
+      <source>Back to forecast changes</source>
+      <translation>Zurück zu den Vorhersageänderungen</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>Back to locations</source>
       <translation>Zurück zu den Orten</translation>

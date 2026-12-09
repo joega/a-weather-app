@@ -790,6 +790,11 @@ Until %3 · %4</translation>
       <translation>Available precipitation chances reach %1 (%2).</translation>
     </message>
     <message>
+      <location filename="../ui/qml/ForecastDetails.qml" />
+      <source>Back to forecast changes</source>
+      <translation>Back to forecast changes</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>Back to locations</source>
       <translation>Back to locations</translation>

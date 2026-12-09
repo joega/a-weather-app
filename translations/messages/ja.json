@@ -159,6 +159,7 @@
   ],
   "Available hourly range: %1 – %2. Some hours are unavailable.": "利用可能な時間別の範囲：%1～%2。一部の時間のデータはありません。",
   "Available precipitation chances reach %1 (%2).": "利用可能な降水確率は%2に最大%1。",
+  "Back to forecast changes": "予報の変更に戻る",
   "Back to locations": "場所一覧に戻る",
   "Back to top": "先頭に戻る",
   "Browse 30 days before or after today": "今日の前後30日を表示",

@@ -783,6 +783,11 @@ Until %3 · %4</source>
       <translation>확인 가능한 강수 확률은 %2에 최대 %1입니다.</translation>
     </message>
     <message>
+      <location filename="../ui/qml/ForecastDetails.qml" />
+      <source>Back to forecast changes</source>
+      <translation>예보 변경 사항으로 돌아가기</translation>
+    </message>
+    <message>
       <location filename="../ui/qml/LocationPicker.qml" />
       <source>Back to locations</source>
       <translation>위치 목록으로 돌아가기</translation>

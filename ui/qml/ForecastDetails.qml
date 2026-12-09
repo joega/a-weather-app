@@ -24,6 +24,7 @@ Popup {
     property string selectedDate: ""
     property string selectedTime: ""
     property string metric: "temperature_c"
+    property bool fromChanges: false
     signal precipitationRequested(string date)
     readonly property var day: forecast && selectedDate ? forecast.daily.find(d => d.date === selectedDate) || null : null
     readonly property var hours: !visible || !forecast ? [] : selectedDate ? forecast.hourly.filter(h => h.local_date === selectedDate) : forecast.hourly.slice(0, 24)
@@ -63,16 +64,18 @@ Popup {
         open();
     }
     function showAffectedHour(row, key) {
+        fromChanges = true;
         selectedDate = row.local_date;
         selectedTime = row.time;
         metric = key;
         open();
     }
     onOpened: {
-        closeButton.forceActiveFocus();
+        (root.fromChanges ? backButton : closeButton).forceActiveFocus();
         if (scroll.contentItem instanceof Flickable)
             (scroll.contentItem as Flickable).contentY = 0;
     }
+    onClosed: root.fromChanges = false
     background: Rectangle {
         color: "#2c455a"
         radius: 18
@@ -96,6 +99,13 @@ Popup {
             id: detailBody
             width: scroll.availableWidth
             spacing: 16
+            ActionButton {
+                id: backButton
+                objectName: "backToForecastChanges"
+                visible: root.fromChanges
+                text: I18n.t("Back to forecast changes")
+                onClicked: root.close()
+            }
             RowLayout {
                 Layout.fillWidth: true
                 PlainLabel {
@@ -109,6 +119,7 @@ Popup {
                 ActionButton {
                     id: closeButton
                     objectName: "closeForecastDetails"
+                    visible: !root.fromChanges
                     iconName: "close"
                     accessibleLabel: I18n.t("Close forecast details")
                     onClicked: root.close()

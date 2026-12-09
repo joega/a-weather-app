@@ -155,6 +155,7 @@
   ],
   "Available hourly range: %1 – %2. Some hours are unavailable.": "可用逐小时范围：%1–%2。部分小时不可用。",
   "Available precipitation chances reach %1 (%2).": "可用降水概率达到 %1（%2）。",
+  "Back to forecast changes": "返回预报变化",
   "Back to locations": "返回地点",
   "Back to top": "返回顶部",
   "Bar and notifications use Home: %1": "栏中天气和通知使用主位置：%1",

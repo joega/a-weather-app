@@ -1,6 +1,6 @@
 {
   "en": {
-    "translated": 1030,
+    "translated": 1031,
     "missing": [],
     "obsolete": [],
     "identical_source": [
@@ -139,6 +139,7 @@
       "Available hourly range: %1 – %2.",
       "Available hourly range: %1 – %2. Some hours are unavailable.",
       "Available precipitation chances reach %1 (%2).",
+      "Back to forecast changes",
       "Back to locations",
       "Back to top",
       "Bar and notifications use Home: %1",
@@ -1027,7 +1028,7 @@
     ]
   },
   "es": {
-    "translated": 1030,
+    "translated": 1031,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1067,7 +1068,7 @@
     ]
   },
   "fr": {
-    "translated": 1030,
+    "translated": 1031,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1118,7 +1119,7 @@
     ]
   },
   "de": {
-    "translated": 1030,
+    "translated": 1031,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1176,7 +1177,7 @@
     ]
   },
   "pt": {
-    "translated": 1030,
+    "translated": 1031,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1220,7 +1221,7 @@
     ]
   },
   "ja": {
-    "translated": 1030,
+    "translated": 1031,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1247,7 +1248,7 @@
     ]
   },
   "zh-Hans": {
-    "translated": 1030,
+    "translated": 1031,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1274,7 +1275,7 @@
     ]
   },
   "zh-Hant": {
-    "translated": 1030,
+    "translated": 1031,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1301,7 +1302,7 @@
     ]
   },
   "uk": {
-    "translated": 1030,
+    "translated": 1031,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1333,7 +1334,7 @@
     ]
   },
   "hi": {
-    "translated": 1030,
+    "translated": 1031,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1365,7 +1366,7 @@
     ]
   },
   "it": {
-    "translated": 1030,
+    "translated": 1031,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1408,7 +1409,7 @@
     ]
   },
   "ko": {
-    "translated": 1030,
+    "translated": 1031,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1436,7 +1437,7 @@
     ]
   },
   "id": {
-    "translated": 1030,
+    "translated": 1031,
     "missing": [],
     "obsolete": [
       " AM",
@@ -1481,7 +1482,7 @@
     ]
   },
   "pl": {
-    "translated": 1030,
+    "translated": 1031,
     "missing": [],
     "obsolete": [
       " AM",

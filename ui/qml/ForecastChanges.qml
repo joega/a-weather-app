@@ -150,7 +150,10 @@ Popup {
                         visible: changeRow.chartTarget !== null
                         text: I18n.t("View affected hours")
                         accessibleLabel: I18n.t("%1 · %2").arg(viewHours.text).arg(I18n.observe(Changes.title(changeRow.modelData, root.units)))
-                        onClicked: root.hoursRequested(changeRow.chartTarget.hour, changeRow.chartTarget.metric)
+                        onClicked: {
+                            viewHours.forceActiveFocus();
+                            root.hoursRequested(changeRow.chartTarget.hour, changeRow.chartTarget.metric);
+                        }
                     }
                 }
             }

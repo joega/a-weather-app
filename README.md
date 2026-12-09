@@ -68,6 +68,7 @@ viewed for the same city. When it finds a significant change, a summary below
 the forecast briefing shows the strongest change. Select it to see the
 comparison, affected hours and forecast retrieval times. **View affected hours**
 opens the relevant hourly chart with the first available affected hour selected.
+Choose **Back to forecast changes** to return to the same spot in the comparison.
 Sharing copies a text summary or saves a PNG with units, timestamps, attribution
 and freshness. You can omit the place name; coordinates are never included.
 These tools open on demand and use the forecast already loaded.
