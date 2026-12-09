@@ -29,10 +29,12 @@ OmarchyUi.BarWidget {
     property string freshness: "unavailable"
     readonly property bool compact: setting("compact", true) === true && compactWeather !== null
     readonly property bool canSetCompact: !!(barHost && barHost.shell && typeof barHost.shell.updateEntryInline === "function")
-    readonly property string alertIndicator: !compact || compactWeather.alert_count === 0 ? "" : compactWeather.alert_count === null ? "?" : "!"
-    readonly property string alertSeverity: compactWeather && compactWeather.alert_count > 0 && ["Extreme", "Severe", "Moderate", "Minor", "Unknown"].indexOf(compactWeather.alert_severity) >= 0 ? compactWeather.alert_severity : "Unknown"
+    readonly property bool hasActiveAlerts: compactWeather !== null && compactWeather.alert_count > 0
+    readonly property bool canOpenHomeAlerts: configured && homeAlertsSupported && hasActiveAlerts && !updateBusy
+    readonly property string alertIndicator: hasActiveAlerts ? "!" : compact && !vertical && compactWeather?.alert_count === null ? "?" : ""
+    readonly property string alertSeverity: hasActiveAlerts && ["Extreme", "Severe", "Moderate", "Minor", "Unknown"].indexOf(compactWeather.alert_severity) >= 0 ? compactWeather.alert_severity : "Unknown"
     // Match AlertsPanel's severity palette, including neutral unknown severity.
-    readonly property color alertColor: !compactWeather || !(compactWeather.alert_count > 0) ? Commons.Color.muted : alertSeverity === "Extreme" || alertSeverity === "Severe" ? "#ffb5a7" : alertSeverity === "Moderate" ? "#f5d678" : "#8de4f6"
+    readonly property color alertColor: !hasActiveAlerts ? Commons.Color.muted : alertSeverity === "Extreme" || alertSeverity === "Severe" ? "#ffb5a7" : alertSeverity === "Moderate" ? "#f5d678" : "#8de4f6"
 
     readonly property string displayLabel: (vertical ? (compact ? conditionIcon() : "☁") : compact ? conditionIcon() + " " + compactWeather.temperature + (freshness === "stale" ? " ◷" : "") : label) + (updateNotice ? " ↑" : "")
     readonly property string shellLanguage: Commons.I18n.language
@@ -114,7 +116,7 @@ OmarchyUi.BarWidget {
     readonly property bool updateBusy: updateInstaller.running || waitingForUpdater || ["downloading", "verifying", "restarting"].indexOf(update.state) >= 0
     readonly property bool updateNotice: ["available", "failed", "rolled_back", "downloading", "verifying", "restarting"].indexOf(update.state) >= 0
     implicitWidth: barContent.implicitWidth + Commons.Style.space(14)
-    implicitHeight: barSize
+    implicitHeight: vertical ? Math.max(barSize, barContent.implicitHeight) : barSize
     activeFocusOnTab: configured
     Accessible.role: Accessible.Button
     Accessible.name: tr("Toggle A Weather App window")
@@ -135,6 +137,12 @@ OmarchyUi.BarWidget {
             updatePopup.open = !updatePopup.open;
         else
             toggle();
+    }
+    function openHomeAlerts() {
+        if (canOpenHomeAlerts) {
+            updatePopup.open = false;
+            requestWindow(true, true);
+        }
     }
 
     function safePath(value) {
@@ -586,28 +594,47 @@ OmarchyUi.BarWidget {
                 Qt.callLater(root.dispatchWindowAction);
         }
     }
-    Row {
+    Grid {
         id: barContent
         anchors.centerIn: parent
-        spacing: Commons.Style.space(4)
+        z: 1
+        columns: root.vertical ? 1 : 2
+        horizontalItemAlignment: Grid.AlignHCenter
+        verticalItemAlignment: Grid.AlignVCenter
         Text {
-            anchors.verticalCenter: parent.verticalCenter
             textFormat: Text.PlainText
             objectName: "weatherBarLabel"
             text: root.displayLabel
-            color: root.vertical && root.compact && root.compactWeather.alert_count > 0 ? root.alertColor : root.barHost ? root.barHost.barForeground : root.barColors.text
+            color: root.barHost ? root.barHost.barForeground : root.barColors.text
             font.family: root.barHost ? root.barHost.fontFamily : "monospace"
             font.pixelSize: root.fontTokens.body
         }
         Text {
-            visible: !root.vertical && root.alertIndicator !== ""
-            anchors.verticalCenter: parent.verticalCenter
+            visible: root.alertIndicator !== ""
             textFormat: Text.PlainText
             objectName: "weatherBarAlertIndicator"
             text: root.alertIndicator
             color: root.alertColor
+            leftPadding: Commons.Style.space(4)
+            rightPadding: leftPadding
             font.family: root.barHost ? root.barHost.fontFamily : "monospace"
             font.pixelSize: root.fontTokens.body
+            font.underline: activeFocus
+            activeFocusOnTab: root.canOpenHomeAlerts
+            Accessible.ignored: !root.canOpenHomeAlerts
+            Accessible.role: Accessible.Button
+            Accessible.name: root.tr("View Home alerts")
+            Accessible.onPressAction: root.openHomeAlerts()
+            Keys.onReturnPressed: root.openHomeAlerts()
+            Keys.onEnterPressed: root.openHomeAlerts()
+            Keys.onSpacePressed: root.openHomeAlerts()
+            MouseArea {
+                objectName: "weatherBarAlertInput"
+                anchors.fill: parent
+                enabled: root.canOpenHomeAlerts
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.openHomeAlerts()
+            }
         }
     }
     MouseArea {
@@ -696,13 +723,10 @@ OmarchyUi.BarWidget {
             }
             OmarchyUi.Button {
                 text: root.tr("View Home alerts")
-                visible: root.homeAlertsSupported && root.compactWeather !== null && root.compactWeather.alert_count > 0
-                enabled: !root.updateBusy
+                visible: root.homeAlertsSupported && root.hasActiveAlerts
+                enabled: root.canOpenHomeAlerts
                 focusable: true
-                onClicked: {
-                    updatePopup.open = false;
-                    root.requestWindow(true, true);
-                }
+                onClicked: root.openHomeAlerts()
             }
             OmarchyUi.Toggle {
                 width: parent.width

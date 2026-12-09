@@ -69,7 +69,7 @@ func testQuickshellWidgetUpdateActions(t *testing.T, packaged bool) {
 set -euo pipefail
 printf '%s %s\n' "$LANGUAGE" "$*" >> "$HOME/actions"
 if [[ " $* " == *' --bar '* ]]; then
-printf '%s\n' '{"schema_version":1,"label":"20°C","tooltip":"Saved weather","freshness":"fresh","update":{"state":"available","installed":"0.51.5","available":"0.51.9","message":"A new version is ready","checked_at":1}}'
+printf '%s\n' '{"schema_version":1,"label":"20°C","tooltip":"Saved weather","freshness":"fresh","home_alerts_action":true,"window_actions":["show","hide"],"compact":{"temperature":"20°","condition":"clear","is_day":true,"alert_count":1,"alert_severity":"Moderate"},"update":{"state":"available","installed":"0.51.5","available":"0.51.9","message":"A new version is ready","checked_at":1}}'
 fi
 `
 	writeRuntimeFixture(t, filepath.Join(dir, "helper/a-weather-app"), []byte(helper), 0700)
@@ -100,7 +100,6 @@ ShellRoot {
         }
         WeatherWidget {
             id: compactWidget
-            visible: false
             bar: fixtureBar
             settings: ({projectPath: "", retained: "yes"})
         }
@@ -127,12 +126,18 @@ ShellRoot {
             for (const severity of ["Minor", "Moderate", "Severe", "Extreme", "Unknown"]) {
                 snapshot.compact.alert_severity = severity; accept();
                 const expected = appAlerts.accent(severity);
-                if (!Qt.colorEqual(compactWidget.alertColor, expected) || !Qt.colorEqual(indicator.color, expected)) throw "bar severity differs from app: " + severity;
-                fixtureBar.vertical = true;
-                if (!Qt.colorEqual(label.color, expected)) throw "vertical bar lost severity: " + severity;
-                fixtureBar.vertical = false;
-                if (!Qt.colorEqual(label.color, fixtureBar.barForeground)) throw "horizontal forecast text was tinted";
+                for (const vertical of [false, true]) {
+                    fixtureBar.vertical = vertical;
+                    for (const compact of [false, true]) {
+                        compactWidget.settings = {projectPath: "", retained: "yes", compact: compact};
+                        label.parent.forceLayout();
+                        if (!indicator.visible || indicator.text !== "!" || !Qt.colorEqual(indicator.color, expected)) throw "bar severity differs from app: " + severity;
+                        if (!Qt.colorEqual(label.color, fixtureBar.barForeground)) throw "forecast text was tinted";
+                        if (vertical ? indicator.y < label.y + label.height : indicator.x < label.x + label.width) throw "alert target overlaps the forecast";
+                    }
+                }
             }
+            fixtureBar.vertical = false;
             for (const invalid of [undefined, null, "Critical", "#ff0000", "<img src=x>", 2, {severity: "Extreme"}]) {
                 snapshot.compact.alert_severity = invalid; accept();
                 if (!compactWidget.compact || compactWidget.alertSeverity !== "Unknown" || !Qt.colorEqual(indicator.color, appAlerts.accent("Unknown"))) throw "invalid severity did not stay neutral";
@@ -176,6 +181,9 @@ ShellRoot {
             if (widget.update.installed !== "0.51.5" || widget.update.available !== "0.51.9" || !widget.updateNotice) throw "missing update notice";
             if (widget.shellLanguage !== "es") throw "missing Omarchy language";
             if (widget.tr("Check for updates") === "Check for updates") throw "missing bundled translations";
+            const alertInput = fixtureWindow.named(widget, "weatherBarAlertInput");
+            if (!alertInput || !alertInput.enabled) throw "missing active Home alert target";
+            alertInput.clicked(null);
             languageWriter.setText("fr\n");
             widget.activateWidget();
             widget.checkUpdates(true);
@@ -216,7 +224,7 @@ ShellRoot {
 		}
 	}
 	actions, e := os.ReadFile(filepath.Join(dir, "actions"))
-	if e != nil || !strings.Contains(string(actions), "--force-update-check") || !strings.Contains(string(actions), "fr --state-dir") || !strings.Contains(string(actions), "--install-update") {
+	if e != nil || !strings.Contains(string(actions), "--show-home-alerts") || !strings.Contains(string(actions), "--force-update-check") || !strings.Contains(string(actions), "fr --state-dir") || !strings.Contains(string(actions), "--install-update") {
 		t.Fatal("widget actions did not invoke update helpers", e, string(actions), string(output))
 	}
 }
