@@ -58,7 +58,9 @@ func Bar(state *safeio.Directory, now time.Time) M {
 	if e != nil {
 		return r
 	}
-	selected := weather.Select(forecast, now, "live", nil, "subtle", false, false)
+	// The bar owns this decoded forecast and only reads current conditions and
+	// filtered alerts. The hourly and daily rows need no separate copy.
+	selected := weather.SelectView(forecast, now, "live", nil, "subtle", false, false)
 	fresh := stringOf(selected["freshness"])
 	r["freshness"] = fresh
 	if fresh != "fresh" && fresh != "stale" {
