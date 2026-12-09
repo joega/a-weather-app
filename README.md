@@ -21,9 +21,9 @@ Live desktop rain demo. [Watch the video](media/demo.mp4).
 
 ## Screenshots
 
-These current UI captures use **illustrative sample weather and alerts**, rendered
-on December 7, 2026. They show the date formats, severity colors and independent
-Home/Viewing locations; they are not live forecasts or warnings.
+These UI captures use **illustrative sample weather and alerts** dated December
+7, 2026. They show the date formats, severity colors and independent Home and
+Viewing locations.
 
 **Boston · forecast, with San Diego as Home for the bar and notifications**
 
@@ -180,6 +180,8 @@ For Omarchy installations, it fast-forwards only this plugin's official, clean
 main checkout and checks that its pin matches the runtime being installed.
 Linked development plugins, custom branches and local edits are preserved;
 resolve those changes locally before retrying an update.
+If the weather widget's bar entry disappears during an update, the updater
+restores its saved position and settings.
 
 A separate helper survives app shutdown and bar reloads. Updates are serialized,
 previous runtime versions are retained, and failed startup restores the previous

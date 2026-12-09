@@ -282,6 +282,7 @@ func (l *LinuxInstallation) Prepare(ctx context.Context, pin Pin, progress func(
 	if e = releasesSync(releases); e != nil {
 		return t, e
 	}
+	t.WeatherBar = l.captureWeatherPlacement()
 	return t, l.Validate(t)
 }
 
@@ -472,6 +473,17 @@ func (l *LinuxInstallation) Start(ctx context.Context, t Transaction, rollback b
 				return errors.New("could not refresh the Omarchy bar")
 			}
 			l.recoveryWarning += " The bar could not refresh. Reopen it after reviewing the plugin."
+		}
+		repaired, e := restoreWeatherPlacement(l.omarchyBarConfigPath(), t.WeatherBar)
+		if e != nil {
+			if !rollback {
+				return fmt.Errorf("could not preserve the weather bar widget: %w", e)
+			}
+			l.recoveryWarning += " Review the weather widget placement on the bar."
+		}
+		if repaired {
+			// The restarted shell also watches shell.json for atomic writes.
+			_, _ = l.run(ctx, "omarchy-shell", "-q", "shell", "reloadConfig")
 		}
 	}
 	root := t.NewRuntime
