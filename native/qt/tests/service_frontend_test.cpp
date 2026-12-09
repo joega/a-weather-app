@@ -1,5 +1,6 @@
 #include <QtTest>
 #include "i18n.h"
+#include "dashboardfixture.h"
 #include <QClipboard>
 #include <QImageReader>
 #include <QLocale>
@@ -549,6 +550,7 @@ class ServiceFrontendTest : public QObject {
         QSignalSpy tileReplies(mapTiles.get(), &MapTiles::tileReply);
         window->show();
         QTRY_VERIFY(window->isExposed());
+        scrollToForecastCard(root, "maps");
         auto* section = named("weatherMaps");
         QVERIFY(section);
         section->setProperty("layerIndex", 1); // Measure forecast maps explicitly; Radar is first.
@@ -1327,8 +1329,11 @@ class ServiceFrontendTest : public QObject {
             QVERIFY2(center.y() >= 0 && center.y() < window->height(), name);
             QTest::keyClick(window, Qt::Key_Space);
         };
+        QVERIFY(!exists("weatherMaps"));
+        scrollToForecastCard(root, "metrics");
         QVERIFY(named("currentMetric_solar"));
-        QVERIFY(named("weatherMaps"));
+        scrollToForecastCard(root, "maps");
+        auto* visitedMap = named("weatherMaps");
         QVERIFY(fixture.saved("dashboard.json").isEmpty());
         activate("openDashboardEditor");
         QTRY_VERIFY(eval("root.dashboardOpen && dashboardLoader.item !== null").toBool());
@@ -1357,7 +1362,7 @@ class ServiceFrontendTest : public QObject {
         QVERIFY(fixture.saved("dashboard.json").isEmpty());
         // Draft edits do not change the forecast or construct new map scenes.
         QVERIFY(named("currentMetric_solar"));
-        QVERIFY(named("weatherMaps"));
+        QCOMPARE(visualNamed(window->contentItem(), "weatherMaps"), visitedMap);
         const auto prefix = qEnvironmentVariable("WEATHER_QT_DASHBOARD_SCREENSHOT_PREFIX");
         if (!prefix.isEmpty()) {
             QTest::qWait(100);
@@ -1370,6 +1375,7 @@ class ServiceFrontendTest : public QObject {
         QVERIFY(!exists("weatherMaps"));
         QVERIFY(!exists("airQualityPanel"));
         QVERIFY(named("hourlyValue_0_wind_gust_m_s"));
+        scrollToForecastCard(root, "metrics");
         auto* solarTimer = named("currentMetrics")->findChild<QObject*>("metricsSolarTimer");
         QVERIFY(solarTimer);
         QVERIFY(!solarTimer->property("running").toBool());
@@ -1387,7 +1393,9 @@ class ServiceFrontendTest : public QObject {
         QVERIFY(lastMetric);
         activate("closeEffects");
         QTRY_VERIFY(!eval("root.effectsOpen").toBool());
-        QCOMPARE(lastMetric->nextItemInFocusChain(true)->objectName(), QString("forecastDay_0"));
+        lastMetric->forceActiveFocus();
+        QTest::keyClick(window, Qt::Key_Tab);
+        QTRY_COMPARE(window->activeFocusItem()->objectName(), QString("forecastDay_0"));
         if (!prefix.isEmpty()) {
             for (int width : {1200, 700}) {
                 window->resize(width, 850);
@@ -1416,8 +1424,11 @@ class ServiceFrontendTest : public QObject {
         activate("dashboardApply");
         QTRY_VERIFY_WITH_TIMEOUT(!eval("root.dashboardOpen || backend.dashboardSaving").toBool(),
                                  3000);
+        scrollToForecastCard(root, "metrics");
         QVERIFY(named("currentMetric_solar"));
+        scrollToForecastCard(root, "maps");
         QVERIFY(named("weatherMaps"));
+        scrollToForecastCard(root, "air_quality");
         QVERIFY(named("airQualityPanel"));
         QCOMPARE(fixture.saved("dashboard.json")["density"].toString(), QString("spacious"));
         // All optional sections may be hidden, but alerts, current conditions,
@@ -1488,6 +1499,7 @@ class ServiceFrontendTest : public QObject {
             QTest::qWait(50);
             QTest::keyClick(window, Qt::Key_Space);
         };
+        scrollToForecastCard(root, "daily");
         auto* dayEntry = qobject_cast<QQuickItem*>(named("forecastDay_0"));
         QVERIFY(dayEntry);
         dayEntry->forceActiveFocus();
@@ -1749,8 +1761,10 @@ class ServiceFrontendTest : public QObject {
         for (const int width : {700, 1200}) {
             window->resize(width, 650);
             QTest::qWait(50);
-            for (const char* name :
-                 {"forecastHour_0", "forecastDay_0", "currentMetrics", "weatherMaps"}) {
+            for (const auto& [id, name] :
+                 {std::pair{"hourly", "forecastHour_0"}, std::pair{"daily", "forecastDay_0"},
+                  std::pair{"metrics", "currentMetrics"}, std::pair{"maps", "weatherMaps"}}) {
+                scrollToForecastCard(root, QString::fromLatin1(id));
                 auto* item = qobject_cast<QQuickItem*>(named(name));
                 QVERIFY(item);
                 auto* scroll = named("forecastScroll");
@@ -2370,6 +2384,7 @@ class ServiceFrontendTest : public QObject {
             QTest::qWait(50);
             QTest::keyClick(window, Qt::Key_Space);
         };
+        scrollToForecastCard(root, "air_quality");
         auto* entry = qobject_cast<QQuickItem*>(named("openAirOutlook"));
         QVERIFY(entry);
         activate("openAirOutlook");
@@ -2574,6 +2589,7 @@ class ServiceFrontendTest : public QObject {
         QCOMPARE(eval("backend.astronomyState").toString(), QString("closed"));
         const auto original = fixture.saved("forecast.json");
         // Open the real solar card with the mouse; today must load on its own.
+        scrollToForecastCard(root, "metrics");
         auto* card = qobject_cast<QQuickItem*>(named("currentMetric_solar"));
         QVERIFY(card);
         card->forceActiveFocus();
@@ -3019,6 +3035,7 @@ class ServiceFrontendTest : public QObject {
         QVERIFY(attach(fixture));
         QTRY_VERIFY_WITH_TIMEOUT(eval("root.current!==null").toBool(), 5000);
         QVERIFY(eval("root.freshness").toString().startsWith("Stale forecast"));
+        scrollToForecastCard(root, "metrics");
         QCOMPARE(named("currentMetricValue_uv")->property("text").toString(), QString("0.0"));
         QCOMPARE(named("currentMetricValue_pressure")->property("text").toString(),
                  QString("29.92 inHg"));
@@ -3098,6 +3115,7 @@ class ServiceFrontendTest : public QObject {
         QCOMPARE(eval("bridge.snapshot.air_quality.freshness").toString(), freshness);
         QVERIFY(eval("bridge.snapshot.air_quality.offline").toBool());
         QCOMPARE(eval("root.current.temperature_c").toDouble(), 15.0);
+        scrollToForecastCard(root, "air_quality");
         QCOMPARE(named("airQualityValue_us")->property("text").toString(), value);
         QCOMPARE(named("airQualityValue_eu")->property("text").toString(),
                  value == "—" ? QString("—") : QString("125"));
@@ -3121,6 +3139,7 @@ class ServiceFrontendTest : public QObject {
         QVERIFY(validLabel.contains("(-04:00)") || validLabel.contains("(-05:00)"));
         if (freshness == "fresh") {
             QTest::keyClick(window, Qt::Key_Escape);
+            eval("forecastScroll.flickable.contentY=forecastScroll.flickable.originY");
             selectUnits("C");
             QTRY_COMPARE_WITH_TIMEOUT(eval("root.units").toString(), QString("C"), 3000);
             QCOMPARE(named("airQualityValue_us")->property("text").toString(), QString("0"));
@@ -3150,6 +3169,7 @@ class ServiceFrontendTest : public QObject {
         QVERIFY(eval("bridge.snapshot.air_quality.valid_label===null&&bridge.snapshot.air_quality."
                      "fetched_label===null")
                     .toBool());
+        scrollToForecastCard(root, "air_quality");
         QCOMPARE(named("airQualityValue_us")->property("text").toString(), QString("—"));
         QVERIFY(
             named("airQualityStatus")->property("text").toString().contains("Cached data invalid"));

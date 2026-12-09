@@ -1,5 +1,6 @@
 #include <QtTest>
 #include "i18n.h"
+#include "dashboardfixture.h"
 #include <QQmlEngine>
 #include <QQmlContext>
 #include <QQmlComponent>
@@ -1135,6 +1136,7 @@ class FrontendTest : public QObject {
                 .toTimeZone(QTimeZone("America/New_York"))
                 .toString("ddd MMM d, h:mm AP t");
         event["map"] = mapState;
+        scrollToForecastCard(root, "maps");
         auto* panel = qobject_cast<QQuickItem*>(shellItem(root, "weatherMaps"));
         QVERIFY(panel);
         panel->setProperty("layerIndex", 3);
@@ -1793,6 +1795,7 @@ class FrontendTest : public QObject {
                             {"snapshot", selectedSnapshot(1, "New York, NY")}});
         root->setProperty("effectsOpen", false);
         QTRY_VERIFY(window->isExposed());
+        scrollToForecastCard(root, "maps");
         auto* panel = qobject_cast<QQuickItem*>(shellItem(root, "weatherMaps"));
         auto* scroll = root->findChild<QObject*>("forecastScroll");
         QVERIFY(panel);
@@ -1966,6 +1969,7 @@ class FrontendTest : public QObject {
                 window = qobject_cast<QQuickWindow*>(candidate);
         QVERIFY(window);
         QTRY_VERIFY(window->isExposed());
+        scrollToForecastCard(root, "maps");
         auto* panel = qobject_cast<QQuickItem*>(shellItem(root, "weatherMaps"));
         QVERIFY(panel);
         panel->setProperty("layerIndex", 1);
@@ -3066,6 +3070,7 @@ class FrontendTest : public QObject {
         QVERIFY(details && loader);
         QVERIFY(!qvariant_cast<QObject*>(loader->property("item")));
         const auto requests = transport.requests.size();
+        scrollToForecastCard(root, "metrics");
         auto* card = visualItem(window->contentItem(), "currentMetric_uv");
         QVERIFY(card);
         card->forceActiveFocus();
@@ -4089,6 +4094,7 @@ class FrontendTest : public QObject {
         snapshot["location"] = location;
         deliver(transport, {{"version", 1}, {"event", "snapshot"}, {"snapshot", snapshot}});
         root->setProperty("effectsOpen", false);
+        scrollToForecastCard(root, "maps");
         auto* panel = shellItem(root, "weatherMaps");
         auto* flick =
             root->findChild<QObject*>("forecastScroll")->property("contentItem").value<QObject*>();
@@ -4439,6 +4445,7 @@ class FrontendTest : public QObject {
         deliver(transport, {{"version", 1},
                             {"event", "snapshot"},
                             {"snapshot", selectedSnapshot(1, "New York, NY")}});
+        scrollToForecastCard(root, "maps");
         auto* panel = shellItem(root, "weatherMaps");
         QVERIFY(panel);
         panel->setProperty("layerIndex", 1);
@@ -4916,6 +4923,7 @@ class FrontendTest : public QObject {
         location["longitude"] = -74.006;
         data["location"] = location;
         deliver(transport, {{"version", 1}, {"event", "snapshot"}, {"snapshot", data}});
+        scrollToForecastCard(root, "maps");
         auto* panel = shellItem(root, "weatherMaps");
         auto* flick =
             root->findChild<QObject*>("forecastScroll")->property("contentItem").value<QObject*>();
@@ -5065,6 +5073,7 @@ class FrontendTest : public QObject {
         location["longitude"] = -74.006;
         data["location"] = location;
         deliver(transport, {{"version", 1}, {"event", "snapshot"}, {"snapshot", data}});
+        scrollToForecastCard(root, "maps");
         auto* panel = shellItem(root, "weatherMaps");
         auto* flick =
             root->findChild<QObject*>("forecastScroll")->property("contentItem").value<QObject*>();
@@ -5393,6 +5402,53 @@ class FrontendTest : public QObject {
         QTRY_VERIFY(window->isVisible());
         QTRY_VERIFY(window->isExposed());
     }
+    void dashboardOnlyLoadsCardsReachedByViewport() {
+        FakeTransport transport;
+        QQmlApplicationEngine engine;
+        NativeI18n nativeLanguage(&engine, QLocale("en_US"));
+        engine.rootContext()->setContextProperty("nativeI18n", &nativeLanguage);
+        engine.setInitialProperties({{"weatherTransport", QVariant::fromValue(&transport)}});
+        engine.load(QUrl("qrc:/ui/qml/shell.qml"));
+        QCOMPARE(engine.rootObjects().size(), 1);
+        auto* root = engine.rootObjects().first();
+        auto* window =
+            qobject_cast<QQuickWindow*>(root->property("weatherWindow").value<QObject*>());
+        QVERIFY(window);
+        window->resize(700, 650);
+        deliver(transport, {{"version", 1},
+                            {"event", "snapshot"},
+                            {"snapshot", selectedSnapshot(1, "New York, NY")}});
+        QTRY_VERIFY(window->isExposed() && shellItem(root, "hourlyRail"));
+        QVERIFY(shellItem(root, "dashboardSlot_maps"));
+        QVERIFY(shellItem(root, "dashboardSlot_air_quality"));
+        QVERIFY(!shellItem(root, "weatherMaps"));
+        QVERIFY(!shellItem(root, "airQualityPanel"));
+
+        scrollToForecastCard(root, "maps");
+        QPointer<QQuickItem> map = shellItem(root, "weatherMaps");
+        QVERIFY(map);
+        map->setProperty("layerIndex", 2);
+        scrollToForecastCard(root, "air_quality");
+        QPointer<QQuickItem> airQuality = shellItem(root, "airQualityPanel");
+        QVERIFY(airQuality);
+        evaluate(engine, root,
+                 "forecastScroll.flickable.contentY=forecastScroll.flickable.originY");
+        QCOMPARE(shellItem(root, "airQualityPanel"), airQuality.get());
+
+        scrollToForecastCard(root, "air_quality");
+        window->hide();
+        QTRY_VERIFY(airQuality.isNull());
+        QCOMPARE(shellItem(root, "weatherMaps"), map.get());
+        window->showNormal();
+        QTRY_VERIFY(window->isExposed() && shellItem(root, "hourlyRail"));
+        QVERIFY(!shellItem(root, "airQualityPanel"));
+        QCOMPARE(map->property("layerIndex").toInt(), 2);
+        auto* deferred = shellItem(root, "dashboardDeferred_air_quality");
+        QVERIFY(deferred && deferred->isVisible());
+        deferred->forceActiveFocus(Qt::TabFocusReason);
+        QTRY_VERIFY(shellItem(root, "airQualityPanel"));
+        QTRY_COMPARE(window->activeFocusItem()->objectName(), QString("openAirOutlook"));
+    }
     void dashboardEditorConflictsAndReorderedMapDemand() {
         FakeTransport transport;
         FakeMapTiles tiles;
@@ -5408,9 +5464,7 @@ class FrontendTest : public QObject {
         deliver(transport, {{"version", 1}, {"event", "snapshot"}, {"snapshot", state}});
         QTest::qWait(100);
         QVERIFY(!evaluate(engine, root, "backend.mapWanted").toBool());
-        auto* map = shellItem(root, "weatherMaps");
-        QVERIFY(map);
-        map->setProperty("layerIndex", 1);
+        QVERIFY(!shellItem(root, "weatherMaps"));
         auto preferences =
             QJsonDocument::fromJson(
                 evaluate(engine, root, "JSON.stringify(Dashboard.defaults())").toString().toUtf8())
@@ -5424,7 +5478,8 @@ class FrontendTest : public QObject {
             QJsonObject{{"revision", 2}, {"error", QJsonValue::Null}, {"preferences", preferences}};
         deliver(transport, {{"version", 1}, {"event", "snapshot"}, {"snapshot", state}});
         // Reordering reconstructs dashboard rows and their section loaders.
-        map = shellItem(root, "weatherMaps");
+        QTRY_VERIFY(shellItem(root, "weatherMaps"));
+        auto* map = shellItem(root, "weatherMaps");
         QVERIFY(map);
         map->setProperty("layerIndex", 1);
         QTRY_VERIFY(evaluate(engine, root, "backend.mapWanted").toBool());
@@ -7204,6 +7259,7 @@ class FrontendTest : public QObject {
         engine.load(QUrl("qrc:/ui/qml/shell.qml"));
         QCOMPARE(engine.rootObjects().size(), 1);
         auto* root = engine.rootObjects().first();
+        scrollToForecastCard(root, "air_quality");
         auto* times = shellItem(root, "airQualityTimes");
         QVERIFY(times);
         auto show = [&](qint64 revision, const QString& zone, const QString& validLabel,
@@ -7249,6 +7305,7 @@ class FrontendTest : public QObject {
                 window = qobject_cast<QQuickWindow*>(candidate);
         QVERIFY(window);
         QTRY_VERIFY(window->isExposed());
+        scrollToForecastCard(root, "air_quality");
         auto* panel = qobject_cast<QQuickItem*>(shellItem(root, "airQualityPanel"));
         QVERIFY(panel);
         std::function<QObject*(QQuickItem*, const char*)> visualNamed =
@@ -7459,6 +7516,7 @@ class FrontendTest : public QObject {
         QVERIFY(scroll);
         auto* flick = scroll->property("contentItem").value<QQuickItem*>();
         QVERIFY(flick);
+        scrollToForecastCard(root, "daily");
         QTRY_VERIFY(visualItem(window->contentItem(), "forecastDay_0"));
         auto* day = visualItem(window->contentItem(), "forecastDay_0");
         const auto dayTop =

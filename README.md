@@ -78,6 +78,8 @@ high-contrast option with solid panels and stronger text and borders. Forecast
 rows and controls adapt to enlarged text. These preferences survive restart,
 apply to forecast image exports, and add no weather requests or polling.
 **Customize dashboard** is in the same Appearance section.
+Forecast cards below the first screen load as you scroll or reach them with the
+keyboard.
 
 The **10-day forecast** uses short weekday-and-day labels, such as **Mon 7th**
 in English. A day's details show its full date once, with a named month and
