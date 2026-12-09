@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "tag": "v0.71.11",
-  "archive_sha256": "56084be702edc5fa077d3aeee873b1b3394a215dc8e90dd00dc724c8dc60712e",
-  "source_commit": "a8de5672fb684312074c79174cb36ca3202b33c0"
+  "tag": "v0.71.12",
+  "archive_sha256": "f2cfe718364c337e4dc5492ed75cf5506bf5aeed20db0514c886d0a923dd5c63",
+  "source_commit": "de7e27e98763e4de3997bec989e232b066d1666b"
 }
