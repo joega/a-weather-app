@@ -176,7 +176,7 @@ func restoreWeatherPlacement(path string, placement *barWidgetPlacement) (bool, 
 		return false, err
 	}
 	if !os.SameFile(original, current) || !bytes.Equal(config.raw, latest) {
-		return false, errors.New("Omarchy bar configuration changed while restoring the widget")
+		return false, errors.New("bar configuration changed while restoring the weather widget")
 	}
 	if err = os.Rename(temp.Name(), path); err != nil {
 		return false, err
