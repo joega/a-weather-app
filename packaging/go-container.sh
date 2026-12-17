@@ -120,25 +120,25 @@ fi
 # the archive checksum and Arch signature are required; installation stays in
 # this disposable container, and pacman records the actual compiler version.
 compiler_start=$(date +%s%N)
-compiler_package=/var/cache/pacman/pkg/go-2:1.27.4-1-x86_64.pkg.tar.zst
-if ! printf '80efa5d5375cdfc3ed5748fc1d9ba074190233c8250c08d58e206ca3869c60ed  %s\n' "$compiler_package" | sha256sum --check --status 2>/dev/null; then
+compiler_package=/var/cache/pacman/pkg/go-2:1.27.5-1-x86_64.pkg.tar.zst
+if ! printf 'f05858fa5c272992ac1a86f46de60c0a1e6d936892d4b1d5295f05badf1dcacb  %s\n' "$compiler_package" | sha256sum --check --status 2>/dev/null; then
   compiler_download=$(mktemp /tmp/weather-go-compiler.XXXXXXXX.pkg.tar.zst)
   curl -q --proto '=https' --proto-redir '=https' --tlsv1.2 --fail --location \
     --max-time 120 --max-filesize 67108864 --silent --show-error \
-    https://archive.archlinux.org/repos/2026/11/22/extra/os/x86_64/go-2%3A1.27.4-1-x86_64.pkg.tar.zst \
+    https://archive.archlinux.org/repos/2026/12/09/extra/os/x86_64/go-2%3A1.27.5-1-x86_64.pkg.tar.zst \
     -o "$compiler_download"
   mv -- "$compiler_download" "$compiler_package"
 fi
-printf '80efa5d5375cdfc3ed5748fc1d9ba074190233c8250c08d58e206ca3869c60ed  %s\n' \
+printf 'f05858fa5c272992ac1a86f46de60c0a1e6d936892d4b1d5295f05badf1dcacb  %s\n' \
   "$compiler_package" | sha256sum --check --strict
 curl --proto '=https' --proto-redir '=https' --tlsv1.2 --fail --location \
   --max-time 60 --max-filesize 65536 --silent --show-error \
-  https://archive.archlinux.org/repos/2026/11/22/extra/os/x86_64/go-2%3A1.27.4-1-x86_64.pkg.tar.zst.sig \
+  https://archive.archlinux.org/repos/2026/12/09/extra/os/x86_64/go-2%3A1.27.5-1-x86_64.pkg.tar.zst.sig \
   -o "$compiler_package.sig"
 run_phase compiler-signature pacman-key --verify "$compiler_package.sig" "$compiler_package"
 run_phase compiler-security-update pacman -U --noconfirm "$compiler_package"
-[[ $(pacman -Q go) == 'go 2:1.27.4-1' ]]
-[[ $(go env GOVERSION) == 'go1.27.4-X:nodwarf5' ]]
+[[ $(pacman -Q go) == 'go 2:1.27.5-1' ]]
+[[ $(go env GOVERSION) == 'go1.27.5-X:nodwarf5' ]]
 printf 'compiler-pin\t%s\t0\n' "$((($(date +%s%N)-compiler_start)/1000000))" >> "$PHASE_TIMINGS"
 # Full audits analyze and exercise the widget against real, pinned Omarchy
 # modules. Routine releases rely on the already-completed local widget tests.
